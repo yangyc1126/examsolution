@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中央 110 計組作業系統詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study
+   IDEA a graded optical answer card plus a red-pen / blue-pen worked solution booklet
+   PICTURE the answer card with every correct bubble filled in graphite; each row jumps to its solution
+   COLOUR white paper, graphite, answer-card red, blue pen, highlighter yellow
+   TYPE Noto Serif TC 900 + Noto Sans TC, JetBrains Mono for bits and stages
+   LAYOUT laptop: title band, then card left + memory primer right; phone: title, card, primer */
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:8px;font-size:15px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red)}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col{padding:8px 10px 10px}
+.col+.col{border-left:1.5px solid var(--red)}
+.col h4{margin:2px 0 6px;color:var(--red);font-size:14px;line-height:1.35}
+.col h4 small{display:block;font-weight:400;font-size:13px}
+.row{display:flex;align-items:center;gap:5px;padding:4px 2px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:24px;flex:none;text-align:right;margin-right:3px;font:700 14px "JetBrains Mono",monospace;color:var(--red)}
+.bub{flex:none;width:22px;height:27px;border:1.5px solid var(--red);border-radius:50%;display:grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.dsp{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.tp{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:6px}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;display:inline-grid;vertical-align:middle;margin-right:4px}
+@media(max-width:600px){.tp{display:none}.bub{width:19px;height:24px}.row{gap:3px}.n{width:20px}.col{padding:6px}}
+.primer h2{font-size:24px;margin-bottom:8px}
+.pyr{display:grid;gap:8px;margin:14px 0}
+.lv{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.lv .bar{height:38px;border-radius:4px;display:flex;align-items:center;padding:0 12px;font-weight:700;color:#fff;white-space:nowrap}
+.lv:nth-child(1) .bar{width:34%;background:var(--red)}
+.lv:nth-child(2) .bar{width:52%;background:#d9702a}
+.lv:nth-child(3) .bar{width:74%;background:#4a6fd6}
+.lv:nth-child(4) .bar{width:100%;background:#3a3a42}
+.lv small{font-size:13px;color:var(--mute)}
+.primer ul{margin:0;padding-left:1.2em;font-size:15px}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.ansrow{display:flex;gap:4px;margin-left:auto;align-items:center}
+.ansrow::before{content:"答案";font-size:13px;color:var(--mute);margin-right:4px}
+.qa{grid-area:a}
+.qb{grid-area:b}
+.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul{margin:0;padding-left:1.2em}
+.concept li{margin-bottom:4px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.mb .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,.chip{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+input[type=number]{font:500 16px "JetBrains Mono",monospace;width:9.5em;min-height:40px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+label{font-size:14px;font-weight:700}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin-top:12px}
+.mute{color:var(--mute)}
+.bits{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fb{display:grid;border-radius:8px;padding:6px 10px;gap:0}
+.fb i{font-style:normal;font-size:13px;font-weight:700}
+.fb b{font:700 15px "JetBrains Mono",monospace;letter-spacing:.04em;overflow-wrap:anywhere}
+.fb em{font-style:normal;font-size:13px}
+.f-tag{background:var(--redbg);color:var(--red);flex:1 1 15em}
+.f-idx{background:var(--hl);color:var(--onhl)}
+.f-off{background:var(--bluebg);color:var(--blue)}
+.calc{font-size:15px;display:grid;gap:2px;margin-bottom:12px}
+.calc span{white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:30px repeat(16,minmax(0,1fr));gap:2px;font:500 13px "JetBrains Mono",monospace}
+.cgrid div{height:28px;display:grid;place-items:center;border-radius:3px}
+.cg-h{color:var(--mute)}
+.cg-h.on{background:var(--hl);color:var(--onhl);font-weight:700}
+.cg-w{color:var(--mute);font-size:13px}
+.cg-c{background:var(--panel);border:1px solid var(--line)}
+.cg-c.full{background:var(--bluebg);color:var(--blue);font-weight:700}
+.cg-c.col{border-color:var(--ink)}
+.cg-c.miss{background:var(--blue);color:#fff;animation:drop .45s ease-out}
+.cg-c.hit{background:var(--hl);color:var(--onhl);animation:pulse .5s}
+@keyframes drop{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.cg-c.miss,.cg-c.hit{animation:none}}
+@media(max-width:600px){.cgrid{grid-template-columns:repeat(16,minmax(0,1fr))}.cg-w,.cg-corner{display:none!important}}
+.pipe svg{display:block}
+.pc{font:500 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.pn{font:500 14px "JetBrains Mono",monospace;fill:var(--ink)}
+.pt{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.pt.r{fill:var(--red)}
+.pcell{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
+.phot{fill:var(--hl);stroke:var(--ink);stroke-width:1.5}
+.pst{fill:var(--redbg);stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 3}
+.par{fill:none;stroke:var(--blue);stroke-width:3}
+.tl{display:grid;gap:14px}
+.tl h5{margin:0 0 4px;font-size:15px}
+.tbar{display:flex;height:36px;border-radius:4px;overflow:hidden;background:var(--panel)}
+.sg{display:flex;align-items:center;justify-content:center;font:700 13px "JetBrains Mono",monospace;color:#fff;border-right:1.5px solid var(--bg);white-space:nowrap;overflow:hidden;flex:none}
+.s-IF{background:#c93222}.s-ID{background:#d9702a}.s-EX{background:#4a6fd6}.s-MEM{background:#2f8a62}.s-WB{background:#7a4fc0}
+.idle{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);color:var(--mute)}
+.step{justify-content:flex-start;background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px)}
+.step>span{height:100%;display:flex;align-items:center;justify-content:center}
+.ticks{display:flex;justify-content:space-between;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.fmt{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:10px 0}
+.fmt div{padding:8px 6px;border-right:2px solid var(--ink);text-align:center;font-size:14px;line-height:1.35}
+.fmt div:last-child{border:0}
+.fmt b{display:block;font-family:"JetBrains Mono",monospace}
+.bps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.bps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bs{border:1.5px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px;transition:background .25s}
+.bs b{font-size:16px}
+.bs span{font-size:13px;color:var(--mute)}
+.bs.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bs.on span{color:var(--bg)}
+.bplog{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:32px}
+.lg{font-size:13px;padding:3px 8px;border-radius:6px}
+.lg.ok{background:var(--bluebg);color:var(--blue)}
+.lg.no{background:var(--redbg);color:var(--red);font-weight:700}
+.stk{display:grid;gap:10px;margin:12px 0}
+.stk>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.stk .tbar span{font-size:13px}
+.rfs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.rf{width:30px;height:34px;display:grid;place-items:center;border-radius:6px;border:1.5px solid var(--line);font:700 15px "JetBrains Mono",monospace}
+.rf.past{color:var(--mute)}
+.rf.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lrg{display:grid;gap:14px}
+@media(min-width:700px){.lrg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.frs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fr{border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center}
+.fr i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.fr b{font:700 32px/1.2 "JetBrains Mono",monospace}
+.fr.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.fr.new i{color:#fff}
+.fr.hit{background:var(--hl);color:var(--onhl)}
+.fr.hit i{color:var(--onhl)}
+.ord{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.ord .o{display:flex;gap:4px}
+.ord .o span{font:700 18px "JetBrains Mono",monospace;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:2px 10px}
+.dep{width:100%;border-collapse:collapse;font-size:14px}
+.dep th,.dep td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中央 110 作業系統與計算機組織</h1>
+      <p class="lead">資工類碩士班考題，20 題逐選項詳解。第 1–10 題的計組從零講起，附可以自己按的動畫；看不懂的名詞先看右邊（手機在下方）那張記憶體階層圖。</p>
+    </div>
+    <div class="rules">
+      <div><b>第 1–10 題</b>每題 5 分，每個選項單獨計分，判斷錯一個選項倒扣 1 分。</div>
+      <div><b>第 11–20 題</b>全對才給 5 分，答錯不倒扣。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">正確答案卡 <span>點任一列看詳解</span></div>
+        <div class="cols">
+          <div class="col"><h4>計算機組織<small>每選項計分</small></h4><div id="c1"></div></div>
+          <div class="col"><h4>作業系統<small>全對才給分</small></h4><div id="c2"></div></div>
+        </div>
+      </div>
+      <div class="legend"><span><span class="bub on"></span>正確答案</span><span><span class="bub dsp"></span>有爭議（第 9 題 a）</span></div>
+    </div>
+    <aside class="primer">
+      <h2>先認識一張圖：記憶體階層</h2>
+      <p>CPU 要資料時由上往下找，越上層越快、越小、越貴。第 1、2、10、18 題全部在考這張圖。</p>
+      <div class="pyr">
+        <div class="lv"><div class="bar">暫存器</div><small>在 CPU 裡面，約 0.3 ns，只有幾十個</small></div>
+        <div class="lv"><div class="bar">快取 Cache</div><small>SRAM，約 1–10 ns，KB 到 MB</small></div>
+        <div class="lv"><div class="bar">主記憶體 DRAM</div><small>約 50–100 ns，GB 等級</small></div>
+        <div class="lv"><div class="bar">硬碟 / SSD</div><small>約 0.1–10 ms，TB 等級，比記憶體慢上萬倍以上</small></div>
+      </div>
+      <ul>
+        <li>在這一層找到叫 <b>hit</b>，找不到叫 <b>miss</b>，要去下一層拿，多花的時間叫 <b>miss penalty</b>。</li>
+        <li>快取一次搬一整塊資料，這一塊叫 <b>block</b>（或 line）。</li>
+        <li>主記憶體當硬碟的快取時，叫<b>虛擬記憶體</b>，那一塊改叫 <b>page</b>。</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　計算機組織</h2><p>第 1–10 題。每個選項自己判斷對錯，下面每個選項都附理由；藍色圈＝對，紅色圈＝錯。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="q" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">快取位址切割</span><div class="ansrow" data-ans="1"></div></div>
+  <div class="qa">
+    <p class="qq">位址 32 bits；快取共 64 個 block，每個 block 16 bytes，4-way set associative。（題目寫「instruction 32 bits」，就是要你當成 32 位元位址。）</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>CPU 拿一個位址去快取找資料時，會把位址切成三段：</p>
+      <ul>
+        <li><b style="color:var(--blue)">Offset</b>：要的 byte 在 block 裡的第幾個。block 16 bytes → log₂16 = <b>4 bits</b>。</li>
+        <li><b>Index</b>：要去哪一個 set 找。set 數 = block 數 ÷ 路數 = 64 ÷ 4 = 16 → <b>4 bits</b>。</li>
+        <li><b style="color:var(--red)">Tag</b>：剩下的 32 − 4 − 4 = <b>24 bits</b>，用來確認那一格放的真的是你要的。</li>
+      </ul>
+      <p style="margin-top:8px">比喻：圖書館有 16 層書架（set），每層 4 個空位（4-way）。一本書只能放在固定那一層，但那層 4 格隨便放；tag 是書名，offset 是第幾頁。</p>
+      <p>算 set：block 位址 = 位址 ÷ block 大小（取整數），set = block 位址 mod set 數。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>先 offset（看 block 大小），再 index（看 set 數，不是 block 數），剩下全給 tag。</p>
+  </div>
+  <div class="qw">
+    <div class="w" id="w-cache">
+      <h4>動手切切看</h4>
+      <p class="sub">輸入位址按「存取」，看它被切成哪三段、掉進哪個 set。格子裡的數字是 tag。試試 1215（同一塊）、1216（下一塊）、1456（同 set 不同 tag），連按到 set 11 滿了會踢掉最舊的。</p>
+      <div class="ctl"><label for="addr">位址</label><input id="addr" type="number" min="0" max="4294967295" value="1200" inputmode="numeric"><button type="button" class="pri" id="cgo">存取</button><button type="button" id="cclr">清空快取</button></div>
+      <div class="ctl" id="cpre"></div>
+      <div class="bits" id="cbits"></div>
+      <div class="calc" id="ccalc"></div>
+      <div class="cgrid" id="cgrid"></div>
+      <p class="msg" id="cmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">Byte address 1200 maps to set 11</p><p><b class="v">對</b>1200 ÷ 16 = 75（block 位址），75 mod 16 = 75 − 64 = 11。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">The index field requires 4 bits</p><p><b class="v">對</b>16 個 set → 4 bits。如果誤用 block 數 64 會算出 6 bits，那是 direct-mapped 才這樣算。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">The offset field is 12 bits</p><p><b class="v">錯</b>block 16 bytes，offset 只要 4 bits。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">The tag field is 16 bits</p><p><b class="v">錯</b>32 − 4 − 4 = 24 bits。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b>a、b 都對。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">記憶體階層</span><div class="ansrow" data-ans="2"></div></div>
+  <div class="qa">
+    <p class="qq">關於記憶體階層，哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>快取之所以有用，是因為程式存取資料有「區域性」：</p>
+      <ul>
+        <li><b>時間區域性 temporal</b>：剛用過的東西，很快又會再用。例如迴圈的計數器 i。</li>
+        <li><b>空間區域性 spatial</b>：用到某個位址，它<b>旁邊</b>的位址很快也會被用。例如依序讀陣列。所以快取一次搬一整個 block。</li>
+      </ul>
+      <p style="margin-top:8px"><b>Associativity（關聯度）</b>：一個 block 可以放進快取的幾個位置。1-way（direct-mapped）只有一個位置可放；fully associative 哪裡都能放。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>spatial＝附近，temporal＝再一次；block 變大，每次 miss 要搬的更多，penalty 一定變大。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Spatial locality: an item tends to be referenced soon once it is referenced</p><p><b class="v">錯</b>這是 temporal locality 的定義。spatial 講的是附近的位址。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Increasing block size decreases the miss penalty</p><p><b class="v">錯</b>block 越大，miss 時要從下一層搬的資料越多，miss penalty 變大。（miss rate 才是先降後升。）</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">Increasing associativity decreases the utilization of a cache</p><p><b class="v">錯</b>關聯度越高，一個 block 能放的位置越多，空位不容易閒著，利用率反而上升、conflict miss 減少。代價是要同時比對多個 tag，較慢較耗電。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">A valid bit indicates whether the data in a block is valid</p><p><b class="v">對</b>開機時快取裡是垃圾值，valid bit = 0 表示這格不能用。</p></div></li>
+    <li class="ok"><span class="mk">e</span><div><p class="en">A cache block is the basic unit for the cache storage</p><p><b class="v">對</b>快取存放與搬移的最小單位就是 block，不是單一 byte。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">管線危障</span><div class="ansrow" data-ans="3"></div></div>
+  <div class="qa">
+    <p class="qq">關於 5 階段 MIPS 管線的 hazard，哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個：五個階段</h4>
+      <p>每條指令都走五步：<b>IF</b> 抓指令 → <b>ID</b> 解碼、讀暫存器 → <b>EX</b> 用 ALU 計算 → <b>MEM</b> 讀寫記憶體 → <b>WB</b> 把結果寫回暫存器。</p>
+      <p>管線（pipeline）就像洗衣店：第一籃在烘的時候，第二籃已經在洗。重疊做事就會撞在一起，叫 <b>hazard</b>：</p>
+      <ul>
+        <li><b>結構危障</b>：兩條指令同時要用同一個硬體。</li>
+        <li><b>資料危障</b>：後面的指令要用的值，前面還沒算好。</li>
+        <li><b>控制危障</b>：branch 還沒決定跳不跳，不知道下一條要抓哪裡。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>branch 比較放在 ID 時：一般停 1 拍；前一條是 ALU 指令也停 1 拍；前一條是 lw 要停 2 拍。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>管線時脈圖</h4>
+      <p class="sub">每一列是一條指令，往右一格是一個時脈（拍）。黃色是交接資料的兩格，藍色箭頭是 forwarding 的路線，紅色虛線是停頓。按「逐拍播放」一拍一拍看。</p>
+      <div class="ctl" id="ptabs">
+        <button type="button" data-s="fwd" class="on">Forwarding</button>
+        <button type="button" data-s="lu">Load-use（停 1 拍）</button>
+        <button type="button" data-s="br">Branch 在 ID（停 1 拍）</button>
+        <button type="button" data-s="lb">lw 後接 branch（停 2 拍）</button>
+      </div>
+      <div class="ctl"><button type="button" class="pri" id="pplay">▶ 逐拍播放</button><button type="button" id="pstep">下一拍</button><span class="mute" id="pclk"></span></div>
+      <div class="pipe" id="pipe"></div>
+      <p class="msg" id="pnote"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Forwarding passes data to the previous instructions that need the data</p><p><b class="v">錯</b>forwarding 是把剛算好的結果交給<b>後面</b>的指令；時間不能倒流，不可能送給前面的指令。看動畫的箭頭方向。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Structural hazard happens when a required resource is busy</p><p><b class="v">對</b>就是結構危障的定義。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Rearranging the instructions may solve some data hazards</p><p><b class="v">對</b>編譯器可以把不相干的指令搬到 lw 後面，填掉 load-use 的那 1 拍空檔。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Comparator in ID → 2 stalls for a branch hazard</p><p><b class="v">錯</b>比較放在 ID，第 2 拍結束就知道答案，只停 <b>1</b> 拍。切到「Branch 在 ID」看。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">Comparison register comes from the immediately preceding load → 1 stall</p><p><b class="v">錯</b>要停 <b>2</b> 拍：lw 第 4 拍（MEM）結束才拿到資料，beq 的 ID 只能等到第 5 拍。切到「lw 後接 branch」看。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">單週期與多週期</span><div class="ansrow" data-ans="4"></div></div>
+  <div class="qa">
+    <p class="qq">各階段時間：IF 200、ID 100、EX 200、MEM 200、WB 100（ps）。</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>單週期</b>：每條指令用 1 個 cycle 做完。cycle 必須長到<b>最慢的指令</b>也走得完。最慢的是 lw（五步都要）：200+100+200+200+100 = <b>800 ps</b>。所有指令都花 800 ps，用不到的時間就閒著。</li>
+        <li><b>多週期</b>：每個 cycle 只做一步，cycle 取<b>最慢的階段</b> = <b>200 ps</b>。指令要幾步就花幾個 cycle，而且每一步都佔滿 200 ps，就算 ID 只需要 100 ps。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>單週期看最慢的「指令」；多週期看最慢的「階段」，再乘上步數。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>同一條指令，兩種 CPU 各花多久</h4>
+      <p class="sub">斜線是浪費掉的時間。切換指令比較看看。</p>
+      <div class="ctl" id="ktabs"><button type="button" data-k="lw" class="on">lw</button><button type="button" data-k="sw">sw</button><button type="button" data-k="R">add（R-type）</button><button type="button" data-k="beq">beq</button></div>
+      <div class="tl" id="klines"></div>
+      <p class="msg" id="kmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">Ideal cycle time of a single cycle CPU is 800 ps</p><p><b class="v">對</b>最慢的 lw 五步加總 800 ps。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Ideal execution time of “sw” for a single cycle CPU is 800 ps</p><p><b class="v">對</b>單週期 CPU 每條指令都是 1 個 cycle＝800 ps。sw 不用 WB，只代表最後 100 ps 閒著，不會提早結束。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Ideal cycle time of a multiple cycle CPU is 200 ps</p><p><b class="v">對</b>最慢的階段是 200 ps。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Ideal execution time of “lw” for a multiple cycle CPU is 800 ps</p><p><b class="v">錯</b>lw 要 5 個 cycle：5 × 200 = 1000 ps。800 是把實際時間直接相加，是陷阱。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b>a、b、c 都對。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">指令格式</span><div class="ansrow" data-ans="5"></div></div>
+  <div class="qa">
+    <p class="qq">16-bit 電腦，I-type 指令格式如下：</p>
+    <div class="fmt"><div style="flex:5">op<b>5 bits</b>2⁵ = 32 種</div><div style="flex:3">rs<b>3 bits</b>8 個</div><div style="flex:3">rt<b>3 bits</b>8 個</div><div style="flex:5">immediate<b>5 bits</b>−16 ~ 15</div></div>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>n 個 bit 可以表示 2ⁿ 種東西。op 5 bits → 32 種運算；rs、rt 各 3 bits → 能指定 8 個暫存器。</li>
+        <li>n bits 的二補數範圍是 −2ⁿ⁻¹ ~ 2ⁿ⁻¹ − 1。5 bits → −16 ~ 15。最常見的陷阱就是忘了指數要減 1。</li>
+        <li>「16-bit computer」指一個 word 是 16 bits，暫存器也是 16 bits。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>欄位 n bits → 2ⁿ 個；二補數的指數用 n − 1。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Supports at most 16 operations</p><p><b class="v">錯</b>5 bits → 最多 32 種。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">The computer has 8 registers</p><p><b class="v">對</b>暫存器欄位 3 bits → 8 個。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">Immediate range is −2⁵ to 2⁵ − 1</p><p><b class="v">錯</b>應為 −2⁴ ~ 2⁴ − 1，也就是 −16 ~ 15。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Each register is 8-bits long</p><p><b class="v">錯</b>16-bit 電腦的暫存器是 16 bits。8 是暫存器「個數」，別搞混。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b>b 對。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">動態分支預測</span><div class="ansrow" data-ans="6"></div></div>
+  <div class="qa">
+    <p class="qq">關於 dynamic branch prediction，哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>branch 要等比較完才知道跳不跳，等待會浪費時間，所以 CPU 先「猜」，猜錯再回頭。</p>
+      <ul>
+        <li><b>Branch prediction buffer（BHT）</b>：一小塊記憶體，拿 branch 指令位址（PC）的<b>最低幾個 bit</b> 當索引，每格記錄這個 branch 最近跳了沒。</li>
+        <li><b>2-bit 預測器</b>：每格有四個狀態，要<b>連續猜錯兩次</b>才改變預測，所以迴圈結尾那一次「不跳」不會害下一輪也猜錯。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>預測表只是便宜的猜測，不需要 tag；2-bit＝錯兩次才翻面。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>2-bit 預測器</h4>
+      <p class="sub">實際跳 → 往左一格；實際不跳 → 往右一格。左邊兩格猜「跳」，右邊兩格猜「不跳」。黑色是目前狀態。</p>
+      <div class="bps" id="bp-st"></div>
+      <div class="ctl" style="margin-top:12px"><button type="button" id="bpt">實際：跳</button><button type="button" id="bpn">實際：不跳</button><button type="button" class="pri" id="bpl">▶ 跑一個迴圈兩輪</button><button type="button" id="bpr">重來</button></div>
+      <div class="bplog" id="bp-log"></div>
+      <p class="msg" id="bp-msg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">BHT can be a memory indexed by the lower bits of the PC</p><p><b class="v">對</b>就是它的定義。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Branch prediction buffer must have tag and address check</p><p><b class="v">錯</b>它只是提示，猜錯頂多清掉管線重來，不影響正確性，所以省掉 tag 節省硬體。（要比對 tag 的是 branch target buffer。）</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">A 2-bit predictor must miss twice before the prediction is changed</p><p><b class="v">對</b>課本的標準說法。在動畫裡從「強烈跳」連按兩次「不跳」試試。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Misprediction can come from the history of the wrong branch</p><p><b class="v">對</b>只用低位元當索引，兩個不同 branch 可能撞同一格，拿到別人的歷史而猜錯（aliasing）。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">Correlating predictors assume a branch is not affected by other branches</p><p><b class="v">錯</b>剛好相反：correlating predictor 就是假設一個 branch 會受最近其他 branch 的結果影響，才把它們一起拿來預測。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">RISC 與 CISC</span><div class="ansrow" data-ans="7"></div></div>
+  <div class="qa">
+    <p class="qq">關於 RISC，哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>RISC</b>（MIPS、ARM、RISC-V）：指令少、簡單、長度固定，一條指令大多一個 cycle 做完。</li>
+        <li><b>CISC</b>（x86）：指令多、長度不一、定址方式花樣多。</li>
+        <li>RISC 的想法：讓每條指令簡單規則，好做 pipeline；省下的電晶體拿去放更多暫存器和快取。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>RISC＝少、簡單、規則、適合 pipeline。選項裡寫「更多、更複雜」的，都是 CISC。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">RISC has far more transistors dedicated to core logic than CISC</p><p><b class="v">錯</b>同等效能下，RISC 核心邏輯用的電晶體<b>少</b>很多。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">RISC allows designers to increase the size of the register set</p><p><b class="v">對</b>控制邏輯簡單，省下的空間可以放更多暫存器。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Uniform instruction format, opcode in the same position, less decoding</p><p><b class="v">對</b>格式固定，解碼簡單。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">RISC is not suitable for pipeline design</p><p><b class="v">錯</b>正相反，RISC 就是為 pipeline 而設計，能提高內部平行度。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">RISC supports more addressing modes than CISC</p><p><b class="v">錯</b>CISC 的定址模式才多。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">CPI 與 Amdahl 定律</span><div class="ansrow" data-ans="8"></div></div>
+  <div class="qa">
+    <p class="qq">FP 指令佔 25%，CPI 4；其他指令 CPI 1.5。改良後 FP 的 CPI 降為 2，其他不變。</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p><b>CPI</b>＝平均每條指令要幾個 clock cycle，按指令比例加權平均：</p>
+      <ul>
+        <li>改良前：0.25 × 4 + 0.75 × 1.5 = 1 + 1.125 = <b>2.125</b></li>
+        <li>改良後：0.25 × 2 + 0.75 × 1.5 = 0.5 + 1.125 = <b>1.625</b></li>
+        <li>時脈和指令數沒變，整體加速 = 2.125 ÷ 1.625。不能用計算機時化成分數：17/8 ÷ 13/8 = 17/13 ≈ <b>1.307</b>。</li>
+      </ul>
+      <p style="margin-top:8px"><b>Amdahl 定律</b>：加速 = 1 ÷ [(1 − f) + f ÷ s]。這裡的 f 必須是<b>執行時間</b>佔的比例，不是指令數比例。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>先算加權 CPI 最保險；要用 Amdahl，f 一定換成「時間比例」。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>每條指令平均花的 cycle，拆開來看</h4>
+      <p class="sub">紅色是 FP 貢獻的部分。FP 只佔 25% 的指令，卻吃掉將近一半的時間。</p>
+      <div class="stk">
+        <div><span>改良前 2.125</span><div class="tbar"><span class="sg s-IF" style="width:47.06%">FP 1.0</span><span class="sg" style="width:52.94%;background:#3a3a42">其他 1.125</span></div></div>
+        <div><span>改良後 1.625</span><div class="tbar"><span class="sg s-IF" style="width:23.53%">0.5</span><span class="sg" style="width:52.94%;background:#3a3a42">其他 1.125</span></div></div>
+      </div>
+      <p class="msg">FP 的時間比例 f = 1.0 ÷ 2.125 ≈ 0.47。代入 Amdahl：1 ÷ (0.53 + 0.47 ÷ 2) ≈ 1.307，和直接用 CPI 相除一樣。選項 b 拿 0.25 代入，所以算成 1.1428。</p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">The speedup for the FP operations is 2</p><p><b class="v">對</b>4 ÷ 2 = 2。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Total speedup = 1 / ((1 − 0.25) + 0.25/2) = 1.1428</p><p><b class="v">錯</b>0.25 是指令數比例，Amdahl 要用時間比例 ≈ 0.47。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">The total speedup is 1.307</p><p><b class="v">對</b>2.125 ÷ 1.625 = 17/13 ≈ 1.307。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">The CPI after enhancement is 1.859</p><p><b class="v">錯</b>改良後是 1.625。</p></div></li>
+    <li class="ok"><span class="mk">e</span><div><p class="en">The CPI before enhancement is 2.125</p><p><b class="v">對</b>0.25 × 4 + 0.75 × 1.5 = 2.125。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">指令層級平行</span><div class="ansrow" data-ans="9"></div></div>
+  <div class="qa">
+    <p class="qq">關於 instruction level parallelism（ILP），哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個：三種相依</h4>
+      <p>ILP＝讓多條指令重疊或同時執行，擋路的是指令之間的相依。設 i 在前、j 在後：</p>
+      <div class="scroll"><table class="dep">
+        <tr><th>名稱</th><th>發生情況</th><th>改名能解？</th></tr>
+        <tr><td>RAW 真相依（true）</td><td>i 寫、j 讀：j 真的需要 i 的結果</td><td>不能，只能等或 forwarding</td></tr>
+        <tr><td>WAR 反相依（anti）</td><td>i 讀、j 寫同一個位置</td><td>可以</td></tr>
+        <tr><td>WAW 輸出相依（output）</td><td>i、j 寫同一個位置</td><td>可以</td></tr>
+      </table></div>
+      <p style="margin-top:8px">WAR、WAW 只是剛好用到同一個暫存器「名字」，換個名字（register renaming）就沒事了，所以也叫 name dependence。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>改名只救 WAR、WAW；multiple issue 讓理想 CPI 小於 1。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="mb"><span class="mk">a</span><div><p class="en">To perform loop unrolling, iterations must be independent with no loop-carried dependence</p><p><b class="v">有爭議，傾向不選</b>迴圈展開只是把迴圈本體複製幾份、少跑幾次 branch，任何迴圈都能展開。例如 sum += a[i] 有 loop-carried dependence 照樣能展開，只是展開後的指令沒辦法互相重疊。不過課本講「展開再排程」時，第一步就是確認各次迭代互相獨立，若老師照這句出題就會算對。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">True dependencies can be resolved by register renaming</p><p><b class="v">錯</b>改名只能解 WAR、WAW；RAW 是真的需要前面的結果。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Anti-dependence: j writes a location that i reads, and i executes first</p><p><b class="v">對</b>和課本的定義一字不差。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Loop unrolling can reduce control stalls</p><p><b class="v">對</b>展開 4 份，branch 就少了四分之三，控制停頓跟著變少。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">Issuing multiple instructions per cycle cannot reduce ideal CPI</p><p><b class="v">錯</b>每拍發 4 條指令，理想 CPI 就是 0.25，小於 1。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q10">
+  <div class="qh"><h3>第 10 題</h3><span class="tag">快取與虛擬記憶體</span><div class="ansrow" data-ans="10"></div></div>
+  <div class="qa">
+    <p class="qq">關於記憶體階層，哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>Write-through</b>：每次寫都同時寫到下一層。<b>Write-back</b>：先只改快取、標成 dirty，等被踢出去時才寫回。</li>
+        <li>虛擬記憶體的下一層是硬碟，一次 miss 要幾百萬個 cycle，所以設計原則是<b>盡量減少 miss</b>：用 write-back、page 可以放在任何位置（fully associative）。</li>
+        <li>Page table 每個 page 一筆。32-bit 位址、4 KB page → 2³²÷2¹² = 2²⁰ 筆；改成 8 KB → 2¹⁹ 筆，表變小。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>虛擬記憶體＝write-back＋fully associative；page 越大，表越小。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Virtual memory usually uses write-through</p><p><b class="v">錯</b>每次寫都寫硬碟太慢，一定是 write-back。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Higher associativity can reduce conflict misses</p><p><b class="v">對</b>可以放的位置變多，多個 block 搶同一格的情況變少。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Virtual memory usually uses fully associative placement</p><p><b class="v">對</b>page 可以放進任何一個實體 frame，由 page table 記錄位置。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Larger page size → larger page table</p><p><b class="v">錯</b>page 變大，page 數變少，表反而變小。</p></div></li>
+    <li class="ok"><span class="mk">e</span><div><p class="en">With write-back, read misses can produce writes</p><p><b class="v">對</b>read miss 要騰出位置時，若被踢的 block 是 dirty，得先把它寫回下一層。讀也會引發寫。</p></div></li>
+  </ol></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　作業系統</h2><p>第 11–20 題。複選、全對才給分，所以要每個選項都有把握。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="q nw" id="q11">
+  <div class="qh"><h3>第 11 題</h3><span class="tag">分頁大小</span><div class="ansrow" data-ans="11"></div></div>
+  <div class="qa"><p class="qq">決定 page size 時要考慮哪些因素？</p>
+    <div class="concept"><h4>重點</h4><p>page 大：page table 小、一次 I/O 搬比較多（攤平尋軌時間）、page fault 次數少。page 小：內部碎片少、只載入真正需要的部分。兩邊互相拉扯，四個因素都要考慮。</p></div>
+    <p class="tip"><b>判斷口訣</b>表格大小、碎片、I/O、page fault，教科書列的全部都算。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">Size of page table</p><p><b class="v">對</b>page 越大，表越小。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Fragmentation</p><p><b class="v">對</b>最後一頁用不完的部分是內部碎片，page 越小越少。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">I/O overhead</p><p><b class="v">對</b>讀硬碟主要花在尋軌，一次搬大頁比較划算。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Number of page faults</p><p><b class="v">對</b>page 大，fault 次數通常變少。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q12">
+  <div class="qh"><h3>第 12 題</h3><span class="tag">執行緒</span><div class="ansrow" data-ans="12"></div></div>
+  <div class="qa"><p class="qq">關於 thread，哪些敘述正確？</p>
+    <div class="concept"><h4>重點</h4><ul><li><b>User-level thread</b>：由使用者空間的函式庫管理，核心看不到，建立和切換都快。</li><li><b>Kernel-level thread</b>：由作業系統管理，建立要進核心，較慢，但每條可以各自被排程。</li><li><b>Many-to-One</b>：多個 user thread 對應一個 kernel thread，一個卡住，全部卡住。</li></ul></div>
+    <p class="tip"><b>判斷口訣</b>user thread 快但一卡全卡；kernel thread 慢但互不影響。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Kernel-level threads are easier and faster to create</p><p><b class="v">錯</b>反過來，user-level 不用進核心，比較快。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">User-level threads of one process can have different priorities</p><p><b class="v">對</b>執行緒函式庫可以讓程式設計者幫各 thread 設優先權，在同一個 process 內依優先權排程。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">A blocking kernel-level thread blocks all threads in the process</p><p><b class="v">錯</b>kernel thread 由核心個別排程，一條卡住，其他照跑。這是 user-level 的問題。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Many-to-One: one thread blocking causes all to block</p><p><b class="v">對</b>大家共用同一個 kernel thread。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q13">
+  <div class="qh"><h3>第 13 題</h3><span class="tag">死結</span><div class="ansrow" data-ans="13"></div></div>
+  <div class="qa"><p class="qq">關於 deadlock，哪些敘述正確？</p>
+    <div class="concept"><h4>重點</h4><ul><li>處理死結有三招：<b>預防 prevention</b>（破壞四個必要條件之一）、<b>避免 avoidance</b>（如銀行家演算法，確保系統留在 safe state）、<b>偵測後復原</b>。還有第四招：假裝不會發生（鴕鳥法），Linux、Windows 實際上就這樣做。</li><li>Unsafe state 只是「可能」死結，不是一定。</li></ul></div>
+    <p class="tip"><b>判斷口訣</b>題目出現「一定」「沒有任何」時特別小心；銀行家＝avoidance。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">If the resource allocation graph has a cycle, the system is deadlocked</p><p><b class="v">錯</b>只有每種資源都只有一個 instance 時，有 cycle 才一定死結；多 instance 時只是可能。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Unsafe state → no allocation sequence lets processes finish</p><p><b class="v">錯</b>unsafe 只是不保證；行程實際要的資源可能比宣告的最大值少，仍然能跑完。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">Pretending deadlocks never occur is a method</p><p><b class="v">對</b>課本明確列為處理方法之一。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Banker’s algorithm is a deadlock prevention algorithm</p><p><b class="v">錯</b>它是 avoidance。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q14">
+  <div class="qh"><h3>第 14 題</h3><span class="tag">容器與虛擬機</span><div class="ansrow" data-ans="14"></div></div>
+  <div class="qa"><p class="qq">關於 container 與 virtual machine，哪些敘述正確？</p>
+    <div class="concept"><h4>重點</h4><ul><li><b>虛擬機</b>：每台都帶一整套 guest OS，跑在 hypervisor 上，很重。</li><li><b>容器</b>：只帶應用程式和它要的函式庫，全部共用 host 的核心，各自是 host 上一個被隔離的行程，很輕。</li></ul><p style="margin-top:8px">這題的選項幾乎是照 Docker 官方對兩者的比較改寫，c 是把描述容器的句子換成 VM。</p></div>
+    <p class="tip"><b>判斷口訣</b>帶整套 OS＝VM；共用核心、隔離行程、輕量＝container。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Each container includes an entire guest OS</p><p><b class="v">錯</b>這是 VM。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Containers on one machine share the same OS kernel</p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">Virtual machine runs as an isolated process in user space on the host OS</p><p><b class="v">錯</b>這句原本是描述容器的。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Containers are lightweight than virtual machines</p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q15">
+  <div class="qh"><h3>第 15 題</h3><span class="tag">網路協定</span><div class="ansrow" data-ans="15"></div></div>
+  <div class="qa"><p class="qq">選出正確敘述。</p>
+    <div class="concept"><h4>重點：誰把什麼轉成什麼</h4><ul><li><b>DNS</b>：網域名稱 → IP 位址</li><li><b>ARP</b>：IP 位址 → 硬體（MAC）位址</li><li><b>NAT</b>：私有 IP（和 port）↔ 公有 IP</li><li><b>DHCP</b>：新加入網路的主機自動拿到 IP</li></ul></div>
+    <p class="tip"><b>判斷口訣</b>只要出現「找硬體位址」，答案就是 ARP。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">Routers are not allowed to fragment IPv6 packets</p><p><b class="v">對</b>IPv6 只有來源端可以切；封包太大時路由器直接丟掉，回傳 Packet Too Big。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">DHCP lets a host obtain its IP address dynamically</p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">NAT translates IP addresses to hardware addresses</p><p><b class="v">錯</b>那是 ARP。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">DNS finds the hardware address of a local device</p><p><b class="v">錯</b>DNS 找的是 IP。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q16">
+  <div class="qh"><h3>第 16 題</h3><span class="tag">Socket 與 port</span><div class="ansrow" data-ans="16"></div></div>
+  <div class="qa"><p class="qq">客戶端發起連線時，主機會指派一個 port 給它。哪個是合理的 port？</p>
+    <div class="concept"><h4>重點</h4><p>0–1023 是 well-known port，保留給伺服器服務：21 FTP、23 Telnet、80 HTTP。客戶端的 port 由系統隨便挑一個<b>大於 1024</b> 的號碼。這句話直接出自 Silberschatz 恐龍書。</p></div>
+    <p class="tip"><b>判斷口訣</b>客戶端 port＞1024；看到 21、23、80 就想到伺服器。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">21</p><p><b class="v">錯</b>FTP 伺服器。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">23</p><p><b class="v">錯</b>Telnet 伺服器。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">80</p><p><b class="v">錯</b>HTTP 伺服器。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">1625</p><p><b class="v">對</b>大於 1024。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q17">
+  <div class="qh"><h3>第 17 題</h3><span class="tag">臨界區</span><div class="ansrow" data-ans="17"></div></div>
+  <div class="qa"><p class="qq">哪些「不是」作業系統處理 critical section 的技術？（注意題目問的是「不是」）</p>
+    <div class="concept"><h4>重點</h4><p>恐龍書說 OS 處理臨界區有兩大做法：preemptive kernel 和 nonpreemptive kernel；spinlock 靠硬體的原子指令實作，是核心裡常用的鎖。Peterson’s solution 和 Dekker’s algorithm 是純軟體演算法，現代 CPU 會把指令重新排序，它們不保證正確，OS 不採用。</p><p>原題來自恐龍書題庫，原本四選一答案是 Peterson’s solution；這裡多加的 Dekker 是同一類，一起選。</p></div>
+    <p class="tip"><b>判斷口訣</b>純軟體的經典演算法（Peterson、Dekker）＝課本教學用，OS 實際不用。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Nonpreemptive kernels</p><p><b class="v">不選</b>是 OS 的做法。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Preemptive kernels</p><p><b class="v">不選</b>是 OS 的做法。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">Spinlocks</p><p><b class="v">不選</b>核心常用。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">Peterson’s solution</p><p><b class="v">選</b>純軟體，現代架構不保證正確。</p></div></li>
+    <li class="ok"><span class="mk">e</span><div><p class="en">Dekker’s algorithm</p><p><b class="v">選</b>理由同上。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q18">
+  <div class="qh"><h3>第 18 題</h3><span class="tag">TLB 有效存取時間</span><div class="ansrow" data-ans="18"></div></div>
+  <div class="qa"><p class="qq">TLB 命中率 90%，查 TLB 15 ns，存取主記憶體 85 ns，求有效存取時間（EAT）。</p>
+    <div class="concept"><h4>重點</h4><p>TLB 是 page table 的快取。每次都先查 TLB：</p><ul><li>命中：TLB 15 + 讀資料 85 = 100 ns</li><li>沒命中：TLB 15 + 去記憶體讀 page table 85 + 讀資料 85 = 185 ns</li></ul><p style="margin-top:8px">EAT = 0.9 × 100 + 0.1 × 185 = 90 + 18.5 = <b>108.5 ns</b></p></div>
+    <p class="tip"><b>判斷口訣</b>miss 比 hit 多一次記憶體存取（讀 page table），TLB 時間兩邊都要加。</p></div>
+  <div class="qw"><div class="w">
+    <h4>兩條路各花多久</h4>
+    <div class="stk">
+      <div><span>命中（90%）</span><div class="tbar"><span class="sg s-IF" style="width:8.1%">15</span><span class="sg s-EX" style="width:45.95%">讀資料 85</span></div></div>
+      <div><span>沒命中（10%）</span><div class="tbar"><span class="sg s-IF" style="width:8.1%">15</span><span class="sg s-ID" style="width:45.95%">查頁表 85</span><span class="sg s-EX" style="width:45.95%">讀資料 85</span></div></div>
+    </div>
+    <p class="mute" style="font-size:14px;margin:0">紅色＝查 TLB。沒命中多出來的橘色那段，就是 TLB 幫你省下的時間。</p>
+  </div></div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">108.5</p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">100</p><p><b class="v">錯</b>只算了命中那條路。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">22</p><p><b class="v">錯</b></p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">176.5</p><p><b class="v">錯</b></p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">32</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q19">
+  <div class="qh"><h3>第 19 題</h3><span class="tag">LRU 頁面置換</span><div class="ansrow" data-ans="19"></div></div>
+  <div class="qa"><p class="qq">參考串 1 2 3 4 2 3 4 1 2 1 1 3 1 4，3 個 frame，用 LRU，最後三個 frame 的內容？（左邊出、右邊進）</p>
+    <div class="concept"><h4>重點</h4><p>LRU（Least Recently Used）：框滿了要放新的，就踢掉<b>最久沒被用到</b>的那一頁。把頁面排成一排，最久沒用的在左、剛用過的在右，題目要的就是這個順序。</p></div>
+    <p class="tip"><b>判斷口訣</b>考場捷徑：從參考串尾巴往回找三個不同的數字（4、1、3），倒過來就是答案：3, 1, 4。</p></div>
+  <div class="qw"><div class="w">
+    <h4>LRU 一步一步跑</h4>
+    <p class="sub">藍色＝缺頁放進來，黃色＝命中。目前顯示的是跑完的結果，按「重來」從頭看。</p>
+    <div class="rfs" id="lr-ref"></div>
+    <div class="lrg">
+      <div><div class="frs" id="lr-fr"></div></div>
+      <div class="ord"><span>最久沒用</span><span class="o" id="lr-ord"></span><span>剛用過</span></div>
+    </div>
+    <div class="ctl" style="margin-top:12px"><button type="button" id="lrp">上一步</button><button type="button" id="lrn">下一步</button><button type="button" class="pri" id="lra">▶ 播放</button><button type="button" id="lrr">重來</button><span class="mute" id="lr-cnt"></span></div>
+    <p class="msg" id="lr-msg"></p>
+  </div></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">1, 3, 4</p><p><b class="v">錯</b>內容對，順序錯。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">3, 1, 4</p><p><b class="v">對</b>最後用到的順序是 3 → 1 → 4。剛好實體 frame 的位置也是 3、1、4。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">4, 1, 2</p><p><b class="v">錯</b></p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">1, 2, 3</p><p><b class="v">錯</b></p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">1, 4, 3</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q20">
+  <div class="qh"><h3>第 20 題</h3><span class="tag">Blocking 系統呼叫</span><div class="ansrow" data-ans="20"></div></div>
+  <div class="qa"><p class="qq">關於 blocking system call，哪個正確？</p>
+    <div class="concept"><h4>重點</h4><p><b>Blocking</b>：呼叫後程式被暫停（移到 wait queue），等 I/O 完成才繼續，像打電話一直等對方接。<b>Nonblocking / asynchronous</b>：呼叫立刻返回，程式繼續做別的事，像傳訊息。blocking 的程式碼一行接一行，比較直觀好懂。</p></div>
+    <p class="tip"><b>判斷口訣</b>blocking＝停下來等；「繼續執行」「立刻返回」都是 nonblocking。</p></div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">The application continues to execute its code</p><p><b class="v">錯</b>nonblocking 的行為。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">The call returns immediately without waiting for I/O</p><p><b class="v">錯</b>nonblocking 的行為。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">The execution of the application is suspended</p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Blocking code is harder to understand than nonblocking code</p><p><b class="v">錯</b>相反，blocking 比較好懂。</p></div></li>
+    <li class="no"><span class="mk">e</span><div><p class="en">None of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<p class="foot" style="padding-bottom:72px">答案為依課本（Patterson &amp; Hennessy、Silberschatz）推導的參考解，非校方公布答案；第 9 題 a 有不同解讀。</p>
+</div></div>
+
+<a class="back" href="#card" id="backBtn" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+try{const bk=document.getElementById('backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe(document.getElementById('card'))}catch(e){const b=document.getElementById('backBtn');if(b)b.hidden=false}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ANS={1:'ab',2:'de',3:'bc',4:'abc',5:'b',6:'acd',7:'bc',8:'ace',9:'cd',10:'bce',11:'abcd',12:'bd',13:'c',14:'bd',15:'ab',16:'d',17:'de',18:'a',19:'b',20:'c'};
+const DSP={9:'a'};
+const TOP=['快取位址','記憶體階層','管線危障','時脈週期','指令格式','分支預測','RISC','CPI 加速','指令平行','虛擬記憶體','分頁大小','執行緒','死結','容器','網路','Port','臨界區','TLB','LRU','系統呼叫'];
+const bubs=i=>'abcde'.split('').map(l=>`<span class="bub${ANS[i].includes(l)?' on':''}${(DSP[i]||'').includes(l)?' dsp':''}">${l}</span>`).join('');
+const col=(a,b)=>{let h='';for(let i=a;i<=b;i++)h+=`<a class="row" href="#q${i}"><span class="n">${i}</span>${bubs(i)}<span class="tp">${TOP[i-1]}</span></a>`;return h};
+$('#c1').innerHTML=col(1,10);$('#c2').innerHTML=col(11,20);
+$$('[data-ans]').forEach(el=>{el.innerHTML=bubs(+el.dataset.ans)});
+
+/* cache */
+try{
+  let sets=Array.from({length:16},()=>[null,null,null,null]);let clk=0;
+  const PRE=[[1200,'1200'],[1215,'1215 同一塊'],[1216,'1216 下一塊'],[1456,'1456'],[2224,'2224'],[3248,'3248'],[4272,'4272']];
+  $('#cpre').innerHTML=PRE.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
+  function grid(hs,hw,kind){let h='<div class="cg-w cg-corner"></div>';for(let s=0;s<16;s++)h+=`<div class="cg-h${s===hs?' on':''}">${s}</div>`;for(let w=0;w<4;w++){h+=`<div class="cg-w">w${w}</div>`;for(let s=0;s<16;s++){const b=sets[s][w];let c='cg-c';if(b)c+=' full';if(s===hs)c+=' col';if(s===hs&&w===hw)c+=' '+kind;h+=`<div class="${c}">${b?b.tag:''}</div>`}}$('#cgrid').innerHTML=h}
+  function access(a){
+    if(!Number.isInteger(a)||a<0||a>4294967295){$('#cmsg').textContent='請輸入 0 到 4294967295 之間的整數。';return}
+    const off=a%16,blk=Math.floor(a/16),set=blk%16,tag=Math.floor(blk/16);
+    const bin=(a>>>0).toString(2).padStart(32,'0');
+    $('#cbits').innerHTML=`<div class="fb f-tag"><i>Tag 24 bits</i><b>${bin.slice(0,24)}</b><em>＝ ${tag}</em></div><div class="fb f-idx"><i>Index 4</i><b>${bin.slice(24,28)}</b><em>＝ set ${set}</em></div><div class="fb f-off"><i>Offset 4</i><b>${bin.slice(28)}</b><em>＝ 第 ${off} byte</em></div>`;
+    $('#ccalc').innerHTML=`<span>${a} ÷ 16 = ${blk} 餘 ${off} → offset ${off}</span><span>${blk} mod 16 = ${set} → 去 set ${set}</span><span>${blk} ÷ 16 = ${tag}（取整數）→ tag ${tag}</span>`;
+    clk++;const row=sets[set];let w=row.findIndex(b=>b&&b.tag===tag),kind,msg;
+    if(w>=0){row[w].t=clk;kind='hit';msg=`Hit：set ${set} 的 way ${w} 已經有 tag ${tag}，直接拿到資料。`}
+    else{kind='miss';const e=row.findIndex(b=>!b);if(e>=0){w=e;msg=`Miss：set ${set} 裡沒有 tag ${tag}，從記憶體搬整個 16 bytes 的 block 進來，放在空的 way ${w}。`}else{w=0;for(let i=1;i<4;i++)if(row[i].t<row[w].t)w=i;msg=`Miss：set ${set} 四格都滿了，踢掉最久沒用的 tag ${row[w].tag}（way ${w}），換成 tag ${tag}。其他 15 個 set 再空也不能用，這就是 conflict miss。`}row[w]={tag,t:clk}}
+    grid(set,w,kind);$('#cmsg').textContent=msg;
+  }
+  $('#cgo').addEventListener('click',()=>access(Number($('#addr').value)));
+  $('#addr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();access(Number($('#addr').value))}});
+  $('#cpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#addr').value=b.dataset.v;access(Number(b.dataset.v))});
+  $('#cclr').addEventListener('click',()=>{sets=Array.from({length:16},()=>[null,null,null,null]);grid(-1,-1,'');$('#cmsg').textContent='快取清空了，所有 valid bit 都是 0。'});
+  access(1200);
+}catch(e){console.error(e)}
+
+/* pipeline */
+try{
+  const I5=s=>[['IF',s],['ID',s+1],['EX',s+2],['MEM',s+3],['WB',s+4]];
+  const PS={
+    fwd:{n:6,rows:[['add $s0, $t0, $t1',I5(1)],['sub $t2, $s0, $t3',I5(2)]],ar:[0,3,1,4],note:'add 在第 3 拍（EX）就算出 $s0，雖然還沒寫回暫存器，forwarding 直接把它接到 sub 第 4 拍的 EX。資料一律往後面的指令送，這裡 0 停頓。'},
+    lu:{n:7,rows:[['lw $s0, 20($t1)',I5(1)],['sub $t2, $s0, $t3',[['IF',2],['ID',3],['stall',4],['EX',5],['MEM',6],['WB',7]]]],ar:[0,4,1,5],note:'lw 要到第 4 拍（MEM）讀完記憶體才有 $s0，sub 原本第 4 拍就要用，只好停 1 拍。這就是 load-use hazard，forwarding 也救不了；把無關的指令搬進這一格（第 3 題 c）就能填掉。'},
+    br:{n:7,rows:[['beq $t1, $t2, L',I5(1)],['L: 跳過去的指令',[['stall',2],['IF',3],['ID',4],['EX',5],['MEM',6],['WB',7]]]],ar:[0,2,1,3],note:'比較器放在 ID，第 2 拍結束就知道要跳，第 3 拍就能抓目標指令，只浪費 1 拍。所以第 3 題 d 說 2 stalls 是錯的。'},
+    lb:{n:8,rows:[['lw $t1, 0($t0)',I5(1)],['beq $t1, $t2, L',[['IF',2],['stall',3],['stall',4],['ID',5],['EX',6],['MEM',7],['WB',8]]]],ar:[0,4,1,5],note:'beq 在 ID 就要比較 $t1，但 lw 第 4 拍結束才拿到 $t1，beq 的 ID 只能拖到第 5 拍，停 2 拍。所以第 3 題 e 說 1 stall 是錯的。'}
+  };
+  const box=$('#pipe');let ps='fwd',cur=99,tm=null,lw=0;
+  function draw(){
+    const S=PS[ps],n=S.n,W=box.clientWidth||320,top=24,rh=78,ch=36,H=top+S.rows.length*rh,cw=W/n,c=Math.min(cur,n);
+    const [r1,k1,r2,k2]=S.ar;
+    let g='<defs><marker id="pah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
+    if(cur<=n)g+=`<rect x="${(cur-1)*cw}" y="0" width="${cw}" height="${H}" fill="var(--hlbg)"/>`;
+    for(let i=1;i<=n;i++)g+=`<text x="${(i-.5)*cw}" y="15" text-anchor="middle" class="pc">${i}</text>`;
+    S.rows.forEach((r,ri)=>{const y=top+ri*rh;g+=`<text x="2" y="${y+17}" class="pn">${esc(r[0])}</text>`;
+      r[1].forEach(([s,k])=>{if(k>c)return;const x=(k-1)*cw+3,yy=y+26,st=s==='stall',hot=(ri===r1&&k===k1)||(ri===r2&&k===k2);
+        g+=`<rect x="${x}" y="${yy}" width="${cw-6}" height="${ch}" rx="5" class="${st?'pst':hot?'phot':'pcell'}"/><text x="${x+(cw-6)/2}" y="${yy+ch/2+5}" text-anchor="middle" class="pt${st?' r':''}">${s}</text>`})});
+    if(k2<=c){const sx=(k1-1)*cw+cw*.62,sy=top+r1*rh+26+ch,dx=(k2-1)*cw+2,dy=top+r2*rh+26+ch/2;g+=`<path d="M${sx} ${sy} C${sx} ${dy},${sx} ${dy},${dx} ${dy}" class="par" marker-end="url(#pah)"/>`}
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="管線時脈圖">${g}</svg>`;
+    $('#pnote').textContent=S.note;$('#pclk').textContent=cur>n?'顯示全部':`第 ${cur} 拍`;
+  }
+  const stop=()=>{if(tm){clearInterval(tm);tm=null}};
+  const adv=()=>{cur++;if(cur>PS[ps].n){cur=99;stop()}draw()};
+  $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();ps=b.dataset.s;cur=99;$$('#ptabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  $('#pplay').addEventListener('click',()=>{stop();cur=1;draw();tm=setInterval(adv,850)});
+  $('#pstep').addEventListener('click',()=>{stop();if(cur>PS[ps].n)cur=1;else cur++;if(cur>PS[ps].n)cur=99;draw()});
+  const pro=new ResizeObserver(()=>{const w=box.clientWidth;if(w!==lw){lw=w;draw()}});pro.observe(box);
+  draw();
+}catch(e){console.error(e)}
+
+/* clock */
+try{
+  const ST={IF:200,ID:100,EX:200,MEM:200,WB:100};
+  const IN={lw:['IF','ID','EX','MEM','WB'],sw:['IF','ID','EX','MEM'],R:['IF','ID','EX','WB'],beq:['IF','ID','EX']};
+  const NM={lw:'lw',sw:'sw',R:'add',beq:'beq'};
+  const pc=v=>(v/10)+'%';
+  function show(k){
+    const st=IN[k],used=st.reduce((a,x)=>a+ST[x],0);
+    let s=st.map(x=>`<span class="sg s-${x}" style="width:${pc(ST[x])}">${x}</span>`).join('');
+    if(used<800)s+=`<span class="sg idle" style="width:${pc(800-used)}">閒置</span>`;
+    const m=st.map(x=>`<span class="sg step" style="width:${pc(200)}"><span class="s-${x}" style="width:${ST[x]/2}%">${x}</span></span>`).join('');
+    const ticks='<div class="ticks"><span>0</span><span>200</span><span>400</span><span>600</span><span>800</span><span>1000 ps</span></div>';
+    $('#klines').innerHTML=`<div><h5>單週期：cycle 800 ps，1 個 cycle</h5><div class="tbar">${s}</div></div><div><h5>多週期：cycle 200 ps，${st.length} 個 cycle</h5><div class="tbar">${m}</div>${ticks}</div>`;
+    $('#kmsg').textContent=`${NM[k]}：單週期 800 ps（實際只用 ${used} ps）；多週期 ${st.length} × 200 = ${st.length*200} ps。`+(k==='lw'?' 第 4 題 d 說 800 ps 是錯的。':k==='sw'?' 第 4 題 b：單週期的 sw 也是 800 ps。':'');
+  }
+  $('#ktabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#ktabs button').forEach(x=>x.classList.toggle('on',x===b));show(b.dataset.k)});
+  show('lw');
+}catch(e){console.error(e)}
+
+/* 2-bit predictor */
+try{
+  const PN=['強烈不跳','微弱不跳','微弱跳','強烈跳'];let s=3,log=[],tm=null;
+  function render(msg){
+    $('#bp-st').innerHTML=[3,2,1,0].map(i=>`<div class="bs${i===s?' on':''}"><b>${PN[i]}</b><span>${i.toString(2).padStart(2,'0')}，猜${i>=2?'跳':'不跳'}</span></div>`).join('');
+    $('#bp-log').innerHTML=log.length?log.slice(-16).map(e=>`<span class="lg ${e.ok?'ok':'no'}">${e.a?'跳':'不跳'}${e.ok?'':' ✗'}</span>`).join(''):'<span class="mute" style="font-size:14px">紀錄會出現在這裡，紅色＝猜錯。</span>';
+    $('#bp-msg').textContent=msg;
+  }
+  function out(t){const p=s>=2,ok=p===t,b=s;s=t?Math.min(3,s+1):Math.max(0,s-1);log.push({a:t,ok});
+    return `預測「${p?'跳':'不跳'}」，實際「${t?'跳':'不跳'}」→ ${ok?'猜對':'猜錯'}。狀態：${PN[b]} → ${PN[s]}，下次猜「${s>=2?'跳':'不跳'}」。`+(!ok&&(s>=2)===p?' 只錯一次，預測還沒改。':'')}
+  const stop=()=>{if(tm){clearInterval(tm);tm=null}};
+  $('#bpt').addEventListener('click',()=>{stop();render(out(true))});
+  $('#bpn').addEventListener('click',()=>{stop();render(out(false))});
+  $('#bpr').addEventListener('click',()=>{stop();s=3;log=[];render('回到「強烈跳」。')});
+  $('#bpl').addEventListener('click',()=>{stop();s=3;log=[];const seq=[1,1,1,0,1,1,1,0];let i=0;render('迴圈跑 4 次（前 3 次跳回開頭，第 4 次離開），重複兩輪。');
+    tm=setInterval(()=>{if(i>=seq.length){stop();render(`兩輪 8 次只猜錯 ${log.filter(e=>!e.ok).length} 次：每輪結尾那次離開迴圈。1-bit 預測器會在下一輪開頭再錯一次，2-bit 不會。`);return}render(out(!!seq[i]));i++},800)});
+  render('點按鈕告訴它這次 branch 實際的結果。');
+}catch(e){console.error(e)}
+
+/* LRU */
+try{
+  const REF=[1,2,3,4,2,3,4,1,2,1,1,3,1,4];const SIM=[];
+  {let fr=[null,null,null],ord=[],h=0,f=0;SIM.push({fr:[...fr],ord:[],k:-1,ch:-1,hit:0,flt:0,isHit:false,msg:'三個框一開始都是空的。按「下一步」開始。'});
+   REF.forEach((p,k)=>{let msg,ch,isHit=false;const at=fr.indexOf(p);
+     if(at>=0){isHit=true;h++;ch=at;msg=`${p} 已經在框裡 → 命中，把 ${p} 移到「剛用過」那端。`;ord=ord.filter(x=>x!==p)}
+     else{f++;const e=fr.indexOf(null);if(e>=0){fr[e]=p;ch=e;msg=`${p} 不在框裡 → 缺頁，還有空框，放進框 ${e+1}。`}else{const v=ord[0],vi=fr.indexOf(v);fr[vi]=p;ch=vi;ord=ord.filter(x=>x!==v);msg=`${p} 不在框裡 → 缺頁，框滿了，踢掉最久沒用的 ${v}（框 ${vi+1}）。`}}
+     ord.push(p);SIM.push({fr:[...fr],ord:[...ord],k,ch,hit:h,flt:f,isHit,msg})})}
+  let li=SIM.length-1,tm=null;
+  function render(){const S=SIM[li];
+    $('#lr-ref').innerHTML=REF.map((p,k)=>`<span class="rf${k===S.k?' on':k<S.k?' past':''}">${p}</span>`).join('');
+    $('#lr-fr').innerHTML=S.fr.map((p,i)=>`<div class="fr${i===S.ch?(S.isHit?' hit':' new'):''}"><i>框 ${i+1}</i><b>${p===null?'–':p}</b></div>`).join('');
+    $('#lr-ord').innerHTML=S.ord.length?S.ord.map(p=>`<span>${p}</span>`).join(''):'<span>空</span>';
+    $('#lr-cnt').textContent=`第 ${S.k+1}/${REF.length} 次，缺頁 ${S.flt}，命中 ${S.hit}`;
+    $('#lr-msg').textContent=li===SIM.length-1?`${S.msg} 跑完了：左出右進的順序是 ${S.ord.join(', ')}，答案 b。`:S.msg}
+  const stop=()=>{if(tm){clearInterval(tm);tm=null}};
+  $('#lrn').addEventListener('click',()=>{stop();if(li<SIM.length-1)li++;render()});
+  $('#lrp').addEventListener('click',()=>{stop();if(li>0)li--;render()});
+  $('#lrr').addEventListener('click',()=>{stop();li=0;render()});
+  $('#lra').addEventListener('click',()=>{stop();li=0;render();tm=setInterval(()=>{if(li>=SIM.length-1){stop();return}li++;render()},900)});
+  render();
+}catch(e){console.error(e)}
+}
+</script>
+
+</body>
+</html>

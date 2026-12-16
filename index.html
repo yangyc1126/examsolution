@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>考古題詳解櫃</title>
+<meta name="description" content="研究所考古題詳解：依學校、年份、科目找詳解，附答案速查與互動動畫。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131315);--ink:light-dark(#1c1c20,#edebe7);--mute:light-dark(#5e5b5c,#a7a3a1);--line:light-dark(#ead8d5,#3b3234);--red:light-dark(#c93222,#ff6d5b);--redbg:light-dark(#fcefed,#2c1a18);--blue:light-dark(#1d4ed0,#8eabff);--bluebg:light-dark(#ebf0ff,#18203b);--hl:light-dark(#ffd93b,#e8c02b);--hlbg:light-dark(#fff5c4,#3a3216);--panel:light-dark(#f7f5f4,#1d1c1e);--band:light-dark(#c93222,#a8301f);--green:light-dark(#2f8a62,#5cc595);--greenbg:light-dark(#e7f5ee,#163024)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:24px}
+p{margin:0}
+.head{background:var(--band);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,48px))}
+.stats{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.stats div{display:grid;line-height:1.2}
+.stats b{font:700 30px "JetBrains Mono",monospace}
+.stats span{font-size:14px;opacity:.9}
+button{font:500 15px "Noto Sans TC",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.map .sub{color:var(--mute);font-size:15px;margin:4px 0 14px}
+.scroll{overflow-x:auto}
+.grid{border-collapse:separate;border-spacing:0;min-width:100%;border:2px solid var(--red);border-radius:10px;overflow:hidden}
+.grid th,.grid td{border-bottom:1px dashed var(--line);border-right:1px dashed var(--line);padding:10px;vertical-align:top;text-align:left}
+.grid thead th{background:var(--redbg);color:var(--red);font:700 15px "JetBrains Mono",monospace;white-space:nowrap;border-bottom:2px solid var(--red)}
+.grid tbody th{color:var(--red);font:700 17px "Noto Serif TC",serif;white-space:nowrap;border-right:2px solid var(--red);background:var(--redbg)}
+.grid tr:last-child>*{border-bottom:0}
+.grid tr>*:last-child{border-right:0}
+.cell{display:flex;flex-wrap:wrap;gap:6px;min-width:120px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:99px;font-size:14px;font-weight:700;text-decoration:none;border:1.5px solid}
+.k-硬體{color:var(--red);border-color:var(--red);background:var(--redbg)}
+.k-軟體{color:var(--blue);border-color:var(--blue);background:var(--bluebg)}
+.k-數學{color:light-dark(#7a5a00,#f1cc4a);border-color:var(--hl);background:var(--hlbg)}
+.k-其他{color:var(--green);border-color:var(--green);background:var(--greenbg)}
+.chip i{font-style:normal;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.chip i.s-讀過{background:transparent;border:2px solid currentColor;width:9px;height:9px}
+.muted{color:var(--mute);font-size:14px}
+.filters{display:grid;gap:10px;padding:14px;border-radius:12px;background:var(--panel);margin-bottom:18px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow>span{font-size:14px;font-weight:700;color:var(--mute);width:3.2em;flex:none}
+.f{min-height:38px;padding:4px 12px;border-radius:99px;font-size:14px;border-color:var(--line)}
+.f.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input{font:16px "Noto Sans TC",system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;max-width:420px}
+.count{font-size:14px;color:var(--mute);margin-bottom:10px}
+.list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.card h3{margin:0;font:900 22px/1.2 "Noto Serif TC",serif}
+.card h3 small{display:block;font:500 14px "Noto Sans TC",sans-serif;color:var(--mute);margin-top:4px}
+.badge{flex:none;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;border:1.5px solid}
+.quick{font:500 14px/1.6 "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:15px;color:var(--mute);white-space:pre-wrap}
+.st{display:flex;gap:4px;flex-wrap:wrap}
+.st button{min-height:36px;padding:2px 10px;font-size:13px;border-color:var(--line)}
+.st button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;justify-self:start}
+.state{grid-column:1/-1;padding:28px;border:2px dashed var(--line);border-radius:14px;text-align:center}
+.how{background:var(--panel)}
+.how ol{margin:10px 0 0;padding-left:1.3em;display:grid;gap:6px}
+.how a{color:var(--blue);font-weight:700}
+code{font:500 .92em "JetBrains Mono",monospace;background:var(--bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="band head">
+  <div class="wrap">
+    <h1>考古題詳解櫃</h1>
+    <div class="stats"><div><b id="sN">0</b><span>份詳解</span></div><div><b id="sS">0</b><span>間學校</span></div><div><b id="sY">0</b><span>個年份</span></div><div><b id="sR">0</b><span>要複習</span></div></div>
+  </div>
+</header>
+
+<section class="band map">
+  <div class="wrap">
+    <h2>學校 × 年份</h2>
+    <p class="sub">每一格是那間學校、那一年的考科，點標籤直接打開詳解。實心點＝還沒讀完，空心圈＝讀過。</p>
+    <div class="scroll" id="mapBox"><p class="muted">讀取中…</p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="filters" id="filters">
+      <input id="q" type="search" placeholder="搜尋學校、科目、筆記…" aria-label="搜尋">
+      <div class="frow" id="frSchool"></div>
+      <div class="frow" id="frYear"></div>
+      <div class="frow" id="frCat"></div>
+      <div class="frow" id="frSt"></div>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<section class="band how">
+  <div class="wrap">
+    <h2>怎麼新增一份詳解</h2>
+    <ol>
+      <li>到 GitHub 把詳解的 HTML 檔上傳到 <code>solutions/</code> 資料夾：<a href="https://github.com/yangyc1126/examsolution/upload/main/solutions">上傳檔案</a>。檔名用英文，例如 <code>ncu-111-hw.html</code>。</li>
+      <li>編輯 <code>papers.json</code>，照現有的格式多加一筆：<a href="https://github.com/yangyc1126/examsolution/edit/main/papers.json">編輯 papers.json</a>。</li>
+      <li>存檔後大約一分鐘，這一頁就會出現新的詳解。</li>
+    </ol>
+    <p class="muted" style="margin-top:10px">「未讀／讀過／要複習」只存在你這台裝置的瀏覽器裡，換手機或清掉瀏覽紀錄就會重設。</p>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['硬體','軟體','數學','其他'],STS=['未讀','讀過','要複習'];
+const cat=c=>CATS.includes(c)?c:'其他';
+const safeUrl=u=>{u=String(u||'');return /^https:\/\//i.test(u)||/^[\w\-./]+\.html?$/i.test(u)&&!u.includes('..')?u:''};
+let rows=[],loaded=false,status={};
+const F={school:'全部',year:'全部',cat:'全部',st:'全部',q:''};
+try{Object.assign(F,JSON.parse(localStorage.getItem('shelfF')||'{}'),{q:''})}catch(e){}
+try{status=JSON.parse(localStorage.getItem('shelfStatus')||'{}')||{}}catch(e){status={}}
+const st=r=>STS.includes(status[r.id])?status[r.id]:'未讀';
+const saveF=()=>{try{localStorage.setItem('shelfF',JSON.stringify({school:F.school,year:F.year,cat:F.cat,st:F.st}))}catch(e){}};
+const saveS=()=>{try{localStorage.setItem('shelfStatus',JSON.stringify(status))}catch(e){}};
+
+function stats(){$('#sN').textContent=rows.length;$('#sS').textContent=new Set(rows.map(r=>r.school)).size;$('#sY').textContent=new Set(rows.map(r=>r.year)).size;$('#sR').textContent=rows.filter(r=>st(r)==='要複習').length}
+
+function drawMap(){const box=$('#mapBox');
+  if(!rows.length){box.innerHTML=`<p class="muted">${loaded?'還沒有任何詳解。':'讀取中…'}</p>`;return}
+  const schools=[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  const years=[...new Set(rows.map(r=>r.year))].sort((a,b)=>b-a);
+  let h='<table class="grid"><thead><tr><th>學校</th>'+years.map(y=>`<th>${esc(y)} 年</th>`).join('')+'</tr></thead><tbody>';
+  schools.forEach(s=>{h+=`<tr><th>${esc(s)}</th>`;years.forEach(y=>{const c=rows.filter(r=>r.school===s&&r.year===y).sort((a,b)=>CATS.indexOf(cat(a.category))-CATS.indexOf(cat(b.category)));
+    h+='<td><div class="cell">'+(c.length?c.map(r=>{const u=safeUrl(r.url),k=cat(r.category),label=k==='其他'?(r.subject||'其他').slice(0,6):k;
+      return u?`<a class="chip k-${k}" href="${esc(u)}" title="${esc(r.subject)}"><i class="s-${st(r)}"></i>${esc(label)}</a>`:`<span class="chip k-${k}">${esc(label)}</span>`}).join(''):'<span class="muted">—</span>')+'</div></td>'});h+='</tr>'});
+  box.innerHTML=h+'</tbody></table>'}
+
+function chipRow(id,label,key,opts){$(id).innerHTML=`<span>${label}</span>`+['全部',...opts].map(o=>`<button type="button" class="f${String(F[key])===String(o)?' on':''}" data-k="${key}" data-v="${esc(o)}">${esc(key==='year'&&o!=='全部'?o+' 年':o)}</button>`).join('')}
+
+function drawFilters(){const sc=[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'zh-Hant')),yr=[...new Set(rows.map(r=>r.year))].sort((a,b)=>b-a);
+  if(F.school!=='全部'&&!sc.includes(F.school))F.school='全部';if(F.year!=='全部'&&!yr.map(String).includes(String(F.year)))F.year='全部';
+  chipRow('#frSchool','學校','school',sc);chipRow('#frYear','年份','year',yr);chipRow('#frCat','類別','cat',CATS);chipRow('#frSt','狀態','st',STS)}
+
+function visible(){const q=F.q.trim().toLowerCase();
+  return rows.filter(r=>(F.school==='全部'||r.school===F.school)&&(F.year==='全部'||String(r.year)===String(F.year))&&(F.cat==='全部'||cat(r.category)===F.cat)&&(F.st==='全部'||st(r)===F.st)&&(!q||[r.school,r.year,r.dept,r.subject,r.category,r.note,r.quick].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>b.year-a.year||a.school.localeCompare(b.school,'zh-Hant')||CATS.indexOf(cat(a.category))-CATS.indexOf(cat(b.category)))}
+
+function card(r){const u=safeUrl(r.url),k=cat(r.category),s=st(r);
+  return `<article class="card" data-id="${esc(r.id)}"><div class="top"><h3>${esc(r.school)} ${esc(r.year)}<small>${esc(r.subject)}${r.dept?'　'+esc(r.dept):''}</small></h3><span class="badge k-${k}">${k}</span></div>
+  ${r.quick?`<div class="quick">${esc(r.quick)}</div>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}
+  <div class="st" role="group" aria-label="複習狀態">${STS.map(x=>`<button type="button" class="${x===s?'on':''}" data-st="${x}">${x}</button>`).join('')}</div>
+  ${u?`<a class="open" href="${esc(u)}">開啟詳解</a>`:'<span class="note">連結無效</span>'}</article>`}
+
+function drawList(){const v=visible(),list=$('#list');
+  if(!loaded){list.innerHTML='<div class="state">讀取中…</div>';return}
+  if(!rows.length){list.innerHTML='<div class="state">還沒有任何詳解，照下面的步驟新增第一份。</div>';$('#count').textContent='';return}
+  $('#count').textContent=`顯示 ${v.length} / ${rows.length} 份`;
+  list.innerHTML=v.length?v.map(card).join(''):'<div class="state">沒有符合條件的詳解，換個篩選試試。</div>'}
+
+function render(){stats();drawMap();drawFilters();drawList()}
+
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;F[b.dataset.k]=b.dataset.v;saveF();drawFilters();drawList()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value;drawList()},150)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const id=b.closest('.card').dataset.id;status[id]=b.dataset.st;saveS();stats();drawMap();drawList()});
+
+fetch('papers.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+  rows=(Array.isArray(data)?data:[]).map((x,i)=>({id:String(x.id||('p'+i)),school:String(x.school||''),year:Number(x.year)||0,dept:String(x.dept||''),category:String(x.category||'其他'),subject:String(x.subject||''),url:String(x.url||''),quick:String(x.quick||''),note:String(x.note||'')}));
+  loaded=true;render()}).catch(()=>{loaded=true;render();$('#list').innerHTML='<div class="state">讀不到 papers.json。如果剛改過，檢查一下格式（逗號、引號）是否正確。</div>'});
+render();
+}
+</script>
+</body>
+</html>

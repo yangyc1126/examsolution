@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中央 110 資結演算法詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study
+   IDEA a graded optical answer card plus a red-pen / blue-pen worked solution booklet (same set as the hardware paper)
+   PICTURE the answer card with every correct bubble filled in graphite; "find the false ones" rows flagged in red
+   COLOUR white paper, graphite, answer-card red, blue pen, highlighter yellow
+   TYPE Noto Serif TC 900 + Noto Sans TC, JetBrains Mono for code, keys and pointers
+   LAYOUT laptop: title band, then card left + four-structure primer right; phone: title, card, primer */
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px}
+pre{font-size:14px;line-height:1.6;background:var(--panel);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:8px;font-size:15px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red)}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col{padding:8px 10px 10px}
+.col+.col{border-left:1.5px solid var(--red)}
+.row{display:flex;align-items:center;gap:5px;padding:6px 2px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:24px;flex:none;text-align:right;margin-right:3px;font:700 14px "JetBrains Mono",monospace;color:var(--red)}
+.neg{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:0 4px;line-height:20px}
+.neg.blank{background:none;width:30px;padding:0}
+.bub{flex:none;width:22px;height:27px;border:1.5px solid var(--red);border-radius:50%;display:grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.dsp{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.tp{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:6px}
+.essays{border-top:1.5px solid var(--red);padding:8px 14px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.essays a{color:var(--red);font-weight:700}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;display:inline-grid;vertical-align:middle;margin-right:4px}
+@media(max-width:600px){.tp{display:none}.bub{width:19px;height:24px}.row{gap:3px}.n{width:18px}.col{padding:6px}.neg.blank{width:26px}}
+.primer h2{font-size:24px;margin-bottom:8px}
+.ds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.ds>div{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.ds svg{display:block;width:100%;height:64px;margin-bottom:6px}
+.ds b{display:block;font-size:16px}
+.ds span{font-size:13px;color:var(--mute);line-height:1.5;display:block}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .ask{font-size:14px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:2px 10px}
+.ansrow{display:flex;gap:4px;margin-left:auto;align-items:center}
+.ansrow::before{content:"要選";font-size:13px;color:var(--mute);margin-right:4px}
+.qa{grid-area:a}
+.qb{grid-area:b}
+.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:4px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.mb .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+input[type=number]{font:500 16px "JetBrains Mono",monospace;width:7em;min-height:40px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+label{font-size:14px;font-weight:700}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin-top:12px}
+.mute{color:var(--mute)}
+.cnt{font-size:14px;color:var(--mute)}
+.toks{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:12px}
+.tk{min-width:28px;height:34px;padding:0 6px;display:grid;place-items:center;border-radius:6px;border:1.5px solid var(--line);font:700 15px "JetBrains Mono",monospace}
+.tk.past{color:var(--mute)}
+.tk.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sim{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.sim{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}}
+.stk{display:flex;flex-direction:column-reverse;gap:4px;min-height:190px;border:2px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;padding:6px;justify-content:flex-start}
+.stk span{display:block;text-align:center;border-radius:6px;background:var(--bluebg);color:var(--blue);font:700 15px "JetBrains Mono",monospace;padding:5px 4px;overflow-wrap:anywhere}
+.stk span.par{background:var(--hlbg);color:var(--ink)}
+.stk .empty{background:none;color:var(--mute);font:400 13px "Noto Sans TC",sans-serif}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:4px;display:block}
+.outbox{font:700 18px "JetBrains Mono",monospace;border:1.5px dashed var(--ink);border-radius:8px;padding:10px 12px;min-height:48px;overflow-wrap:anywhere}
+.big{font:700 22px "JetBrains Mono",monospace;color:var(--red)}
+.ag{display:grid;grid-template-columns:62px repeat(5,minmax(0,1fr));gap:3px;font:500 13px "JetBrains Mono",monospace}
+.ag div{height:44px;display:grid;place-items:center;border-radius:5px;text-align:center;line-height:1.2}
+.ag .rl{color:var(--mute);justify-content:end;padding-right:4px}
+.ag .c{background:var(--panel);border:1px solid var(--line)}
+.ag .c small{display:block;font-size:13px;color:var(--mute)}
+.ag .c.st{border:2px dashed var(--blue)}
+.ag .c.tg{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ag .c.tg small{color:#fff}
+.ag .c.want{outline:3px solid var(--hl);outline-offset:-3px}
+@media(max-width:600px){.ag{grid-template-columns:repeat(5,minmax(0,1fr))}.ag .rl{display:none}}
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+.sl{border:1.5px solid var(--line);border-radius:8px;padding:4px 2px;text-align:center;line-height:1.25}
+.sl i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.sl b{display:block;font:700 18px "JetBrains Mono",monospace;min-height:23px}
+.sl small{display:block;font-size:13px;color:var(--mute);min-height:17px}
+.sl.at{background:var(--blue);border-color:var(--blue);color:#fff}
+.sl.at i,.sl.at small{color:#fff}
+.sl.hit{border:2px solid var(--red);background:var(--redbg)}
+.sl.gap{background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.sl.gap i,.sl.gap small{color:var(--onhl)}
+.sl.mv{outline:3px solid var(--green);outline-offset:-3px}
+.code{font:500 14px/1.5 "JetBrains Mono",monospace;background:var(--panel);border-radius:10px;padding:8px 0;margin:0;list-style:none;overflow-x:auto}
+.code li{padding:2px 14px;white-space:pre}
+.code li.on{background:var(--hl);color:var(--onhl)}
+.ll svg,.aoe svg{display:block}
+.lnode{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+.lnull{fill:none;stroke:var(--mute);stroke-dasharray:4 3}
+.ltx{font:700 15px "JetBrains Mono",monospace;fill:var(--ink)}
+.lnt{font:500 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.lar{fill:none;stroke:var(--ink);stroke-width:2}
+.lar.rev{stroke:var(--blue);stroke-width:2.5}
+.ptr{font:700 14px "JetBrains Mono",monospace}
+.vx{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.vx.cr{fill:var(--red);stroke:var(--red)}
+.vt{font:700 15px "JetBrains Mono",monospace;fill:var(--ink)}
+.vt.cr{fill:#fff}
+.et{font:700 13px "JetBrains Mono",monospace;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.et.cr{fill:var(--red)}
+.vl{font:500 13px "JetBrains Mono",monospace;fill:var(--blue);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.cr{stroke:var(--red);stroke-width:3.5}
+.ed.pk{stroke:var(--blue);stroke-width:3.5}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.tr{font:500 14px/1.65 "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:10px 12px;max-height:280px;overflow:auto;margin-top:10px;white-space:pre}
+.lv{display:grid;gap:4px;margin:8px 0}
+.lv div{display:flex;gap:3px}
+.lv span{height:20px;border-radius:3px;background:var(--blue);flex:none}
+.lv span.g{background:var(--line)}
+.two{display:grid;gap:16px}
+@media(min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ess{padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.ess .gridd{display:grid;gap:18px 40px}
+@media(min-width:900px){.ess .gridd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans ol{margin:0;padding-left:1.3em}
+.ans li{margin-bottom:6px}
+.fig svg{display:block;width:100%;max-width:440px;height:auto}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中央 110 資料結構與演算法</h1>
+      <p class="lead">資工類碩士班考題：10 題複選逐選項詳解，加上 2 題問答的完整寫法。需要畫圖、追蹤步驟的題目都附了可以自己按的動畫。</p>
+    </div>
+    <div class="rules">
+      <div><b>複選 10 題</b>每題 5 分，全對才給分；但答錯一個選項扣 1.5 分，倒扣到複選題 0 分為止。沒把握的題目寧可空著。</div>
+      <div><b>問答 2 題</b>共 50 分，要寫出理由與證明。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">正確答案卡 <span>點任一列看詳解</span></div>
+        <div class="cols"><div class="col" id="c1"></div><div class="col" id="c2"></div></div>
+        <div class="essays">問答題：<a href="#e1">第 1 題 NP-complete</a><a href="#e2">第 2 題 最短路徑</a></div>
+      </div>
+      <div class="legend"><span><span class="bub on"></span>要選的選項</span><span><span class="neg">找錯</span> 題目問的是「錯誤」的敘述</span><span><span class="bub dsp"></span>有爭議</span></div>
+    </div>
+    <aside class="primer">
+      <h2>先認識四個基本結構</h2>
+      <p>這份考卷幾乎每題都建立在這四個東西上，先有個印象再往下看。</p>
+      <div class="ds">
+        <div><svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="38" y="44" width="44" height="14" rx="3" fill="#4a6fd6"/><rect x="38" y="28" width="44" height="14" rx="3" fill="#4a6fd6" opacity=".75"/><rect x="38" y="12" width="44" height="14" rx="3" fill="#c93222"/><path d="M92 4v18M86 10l6-6 6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg><b>Stack 堆疊</b><span>像疊盤子，最後放的最先拿（LIFO）。第 1、6 題。</span></div>
+        <div><svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="22" y="24" width="18" height="20" rx="3" fill="#c93222"/><rect x="44" y="24" width="18" height="20" rx="3" fill="#4a6fd6"/><rect x="66" y="24" width="18" height="20" rx="3" fill="#4a6fd6" opacity=".75"/><path d="M4 34h12M88 34h26M108 28l6 6-6 6M10 28l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg><b>Queue 佇列</b><span>像排隊，先來的先走（FIFO）。第 6 題。</span></div>
+        <div><svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M60 12L36 34M60 12L84 34M36 34L24 54M36 34L48 54" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="12" r="8" fill="#c93222"/><circle cx="36" cy="34" r="8" fill="#4a6fd6"/><circle cx="84" cy="34" r="8" fill="#4a6fd6"/><circle cx="24" cy="54" r="7" fill="#4a6fd6" opacity=".75"/><circle cx="48" cy="54" r="7" fill="#4a6fd6" opacity=".75"/></svg><b>Tree 樹</b><span>一個根往下分岔，高度決定速度。第 2、3、8 題。</span></div>
+        <div><svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M20 32L52 12L94 20L84 52L44 54Z M52 12L44 54" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="20" cy="32" r="7" fill="#c93222"/><circle cx="52" cy="12" r="7" fill="#4a6fd6"/><circle cx="94" cy="20" r="7" fill="#4a6fd6"/><circle cx="84" cy="52" r="7" fill="#4a6fd6"/><circle cx="44" cy="54" r="7" fill="#4a6fd6"/></svg><b>Graph 圖</b><span>點和邊任意相連，可以帶權重。第 10 題、問答 2。</span></div>
+      </div>
+      <p style="font-size:15px">另外常出現的 <b>O(log n)</b>、<b>O(n)</b> 是時間複雜度，代表資料量 n 變大時要花的時間怎麼成長。log n 很慢才變大，所以「樹高是 log n」就代表快。</p>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　複選題</h2><p>10 題。注意第 2、3、6、8 題問的是「錯誤」的敘述，要選的是錯的那些。藍色圈＝敘述正確，紅色圈＝敘述錯誤。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="q" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">中序、後序轉換</span><div class="ansrow" data-ans="1"></div></div>
+  <div class="qa">
+    <p class="qq">哪些敘述正確？（中序 infix ↔ 後序 postfix 的轉換）</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>中序</b>：運算子在中間，例 <code>a+b</code>，人類習慣的寫法。<b>後序</b>：運算子放後面，例 <code>ab+</code>，電腦用 stack 算很方便，而且不需要括號。</li>
+        <li><b>中序轉後序</b>：由左到右讀。運算元直接輸出；<code>(</code> 直接推入 stack；運算子要先把 stack 頂端「優先權大於或等於自己」的運算子 pop 出去再推入；遇到 <code>)</code> 就一直 pop 到 <code>(</code>。讀完把剩下的全 pop。</li>
+        <li><b>後序轉中序</b>：運算元推入 stack；遇到運算子就 pop 兩個（先 pop 的是右邊），組成「(左 運算子 右)」再推回去。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>A 和 D 只差最後的 <code>+g</code>，而 +g 進來時 stack 只剩一個 <code>*</code>，不會讓 stack 變高。兩句一個說最多 4、一個說最多 3，出題者顯然把 <code>(</code> 也算成 token，所以最大值是 4，A 對 D 錯。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>Stack 轉換模擬</h4>
+      <p class="sub">選一個運算式，按「下一步」一個 token 一個 token 看 stack 怎麼變。現在顯示的是跑完的結果。</p>
+      <div class="ctl" id="xtabs"><button type="button" data-x="A" class="on">選項 A</button><button type="button" data-x="D">選項 D</button><button type="button" data-x="B">選項 B</button><button type="button" data-x="C">選項 C（後序轉中序）</button></div>
+      <div class="toks" id="xtok"></div>
+      <div class="sim">
+        <div><span class="lbl">Stack（上面是頂端）</span><div class="stk" id="xstk"></div></div>
+        <div><span class="lbl" id="xoutl">輸出</span><div class="outbox" id="xout"></div><p class="cnt" style="margin-top:10px">stack 最多同時有 <span class="big" id="xmax">0</span> 個 token（含括號）</p></div>
+      </div>
+      <div class="ctl" style="margin-top:12px"><button type="button" id="xp">上一步</button><button type="button" id="xn">下一步</button><button type="button" class="pri" id="xa">▶ 從頭播放</button></div>
+      <p class="msg" id="xmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">a*(b+c/d)*(e-f)+g → postfix：stack 任何時刻最多 4 個 token</p><p><b class="v">對</b>讀到 <code>/</code> 時 stack 是 <code>* ( + /</code>，正好 4 個，之後都沒超過。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">(a+b-c)*(d-e) 的後序是 abc-+de-*</p><p><b class="v">錯</b>正確是 <code>ab+c-de-*</code>。+ 和 − 同優先權、由左往右算，先算 a+b 再減 c。<code>abc-+</code> 是 a+(b−c)，值一樣但式子不同。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">3k-2m4+*+pab-*/ 的中序是 ((3-k)+2(m+4))/(p*(a-b))</p><p><b class="v">對</b>依序組出 (3−k)、(m+4)、2*(m+4)、(3−k)+2*(m+4)、(a−b)、p*(a−b)，最後相除。2(m+4) 就是 2*(m+4)。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">a*(b+c/d)*(e-f) → postfix：stack 最多 3 個 token</p><p><b class="v">錯</b>和 A 一樣，讀到 <code>/</code> 時有 4 個。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">AVL 樹</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="2"></div></div>
+  <div class="qa">
+    <p class="qq">關於 n 個元素的 AVL 樹，哪些敘述<b>錯誤</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>AVL 樹是一種二元搜尋樹，規定每個節點左右子樹的高度差只能是 −1、0、1。插入或刪除後若違反，就用旋轉修回來。</li>
+        <li>因為一直維持平衡，樹高一定是 O(log n)，所以搜尋、插入、刪除都是 O(log n)。</li>
+        <li>高度 h 的 AVL 樹最少要幾個節點？N(h) = N(h−1) + N(h−2) + 1，跟費氏數列長得一樣，課本結論是 N(h) = F<sub>h+2</sub> − 1。</li>
+      </ul>
+      <div class="scroll" style="margin-top:8px"><table class="t">
+        <tr><th>高度 h</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+        <tr><th>最少節點 N(h)</th><td class="hl">1</td><td class="hl">2</td><td class="hl">4</td><td class="hl">7</td><td class="hl">12</td><td class="hl">20</td></tr>
+        <tr><th>F<sub>h+1</sub> − 1</th><td>0</td><td>1</td><td>2</td><td>4</td><td>7</td><td>12</td></tr>
+      </table></div>
+    </div>
+    <p class="tip"><b>判斷口訣</b>平衡樹的操作全都是 O(log n)；AVL 的平衡因子可以是 −1、0、1，不是只能 0。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">Deleting an element with key k is O(1)</p><p><b class="v">敘述錯，要選</b>要先 O(log n) 找到節點，再沿路往上檢查、旋轉，是 O(log n)。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">Insertion is O(log n)</p><p><b class="v">敘述對，不選</b></p></div></li>
+    <li class="mb"><span class="mk">C</span><div><p class="en">If height = h, then n ≥ F<sub>h+1</sub> − 1</p><p><b class="v">有爭議，傾向不選</b>精確的下界是 F<sub>h+2</sub> − 1，比 F<sub>h+1</sub> − 1 還大（看上表第二、三列），所以 n ≥ F<sub>h+1</sub> − 1 依然成立，只是不夠緊。若出題者是把 F<sub>h+2</sub> 故意改成 F<sub>h+1</sub> 當成錯誤，就會算 C 要選。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">h<sub>L</sub> − h<sub>R</sub> should be 0</p><p><b class="v">敘述錯，要選</b>可以是 −1、0、1。永遠等於 0 的話，只有完美二元樹才做得到。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">Weight-biased leftist tree</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="3"></div></div>
+  <div class="qa">
+    <p class="qq">WBLT 中 w(x) 是以 x 為根的子樹的內部節點數，哪些敘述<b>錯誤</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>WBLT</b>：每個節點都滿足「左子樹的節點數 ≥ 右子樹的節點數」，所以樹會往左長，最右邊那條路很短。</li>
+        <li>課本定理：從 x 往右一直走到底，長度 ≤ log₂(w(x)+1)。合併兩棵樹只沿著右邊路徑走，所以合併是 O(log n)。</li>
+        <li>但<b>整棵樹的高度</b>沒有限制：一路只長左子節點，就變成一條很長的鏈。</li>
+      </ul>
+      <div class="fig" style="margin-top:10px"><svg viewBox="0 0 300 190" role="img" aria-label="一條只往左長的 WBLT"><g stroke="currentColor" stroke-width="1.8"><line x1="190" y1="24" x2="150" y2="64"/><line x1="190" y1="24" x2="226" y2="58"/><line x1="150" y1="64" x2="110" y2="104"/><line x1="150" y1="64" x2="186" y2="98"/><line x1="110" y1="104" x2="70" y2="144"/><line x1="110" y1="104" x2="146" y2="138"/><line x1="70" y1="144" x2="106" y2="178"/></g><g fill="var(--blue)"><circle cx="190" cy="24" r="15"/><circle cx="150" cy="64" r="15"/><circle cx="110" cy="104" r="15"/><circle cx="70" cy="144" r="15"/></g><g fill="var(--line)" stroke="var(--mute)"><rect x="218" y="52" width="16" height="14"/><rect x="178" y="92" width="16" height="14"/><rect x="138" y="132" width="16" height="14"/><rect x="98" y="172" width="16" height="14"/></g><g fill="#fff" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700" text-anchor="middle"><text x="190" y="29">4</text><text x="150" y="69">3</text><text x="110" y="109">2</text><text x="70" y="149">1</text></g><text x="236" y="30" font-size="13" fill="var(--mute)">w = 4</text><text x="8" y="186" font-size="13" fill="var(--red)">高度 4 &gt; log₂5 ≈ 2.3</text></svg></div>
+      <p style="font-size:14px" class="mute">圈裡是 w 值，方塊是外部節點。往右走 1 步就到底（1 ≤ 2.3，A 成立），但整棵樹高 4，B 不成立。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>leftist tree 保證的是「最右路徑」短，不是「樹高」短。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">Rightmost path from x to an external node ≤ log₂(w(x)+1)</p><p><b class="v">敘述對，不選</b>就是課本的引理。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">Height of the subtree rooted at x ≤ log₂(w(x)+1)</p><p><b class="v">敘述錯，要選</b>左邊可以一路長成鏈，見左圖。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">Combining two WBLTs with n elements total takes O(log n)</p><p><b class="v">敘述對，不選</b>合併只走兩棵樹的最右路徑，長度都是 O(log n)。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">A max WBLT is a max tree with w(LeftChild(y)) ≥ w(RightChild(y)) for every internal y</p><p><b class="v">敘述對，不選</b>max tree（父 ≥ 子）加上 WBLT 的條件，就是定義。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">遞迴追蹤</span><div class="ansrow" data-ans="4"></div></div>
+  <div class="qa">
+    <p class="qq">哪些敘述正確？（B、C、D 各給一個遞迴函式）</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>遞迴題就是「照著程式碼手動追」。每次呼叫自己時，寫下新的參數，直到遇到不再呼叫自己的終止條件，再一路把結果帶回來。</p>
+      <ul>
+        <li><b>F2</b> 是輾轉相除法，算最大公因數：F2(21,12) → F2(12,9) → F2(9,3) → F2(3,0) → 3。</li>
+        <li><b>F3</b>：F3(5) = F3(3) + F3(2)；F3(3) = F3(1) + F3(0) = 1 + 0 = 1；F3(2) = 2。所以 F3(5) = 1 + 2 = <b>3</b>。注意 F3(0) 也滿足 x ≤ 2，回傳 0。</li>
+        <li><b>F1</b>：x 奇數時 3x+1 一定是偶數，內層 F1(3x+1) 立刻回傳 (3x+1)/2。關鍵是看 x+1：每多一層，x+1 就變成原來的 3/2 倍，少掉一個因數 2。因數 2 用完時 x 變成偶數，就結束了。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>看不出規律就挑幾個數字實際追；F1 可以在右邊（手機在上方）輸入任何數字試。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>F1 追蹤器</h4>
+      <p class="sub">輸入正整數，看 F1 每一層呼叫了什麼。試試 7、15、31、127 這種 x+1 有很多因數 2 的數字，層數會比較多，但一定會停。</p>
+      <div class="ctl"><label for="f1x">x =</label><input id="f1x" type="number" min="1" max="99999" value="15" inputmode="numeric"><button type="button" class="pri" id="f1go">追蹤</button><button type="button" data-v="7">7</button><button type="button" data-v="31">31</button><button type="button" data-v="127">127</button></div>
+      <div class="tr" id="f1tr"></div>
+      <p class="msg" id="f1msg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">In general, recursion is less efficient in time and space than non-recursion</p><p><b class="v">對</b>每次呼叫都要把參數、返回位址推進系統 stack，多花時間和記憶體。「in general」是一般情況，課本的標準說法。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">F1 terminates for all positive integers x</p><p><b class="v">對</b>如上面的 x+1 論證，每一層因數 2 少一個，有限步就會停。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">F2(21, 12) = 4</p><p><b class="v">錯</b>gcd(21,12) = 3。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">F3(5) = 5</p><p><b class="v">錯</b>F3(5) = 3。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">二維陣列與指標</span><div class="ansrow" data-ans="5"></div></div>
+  <div class="qa">
+    <p class="qq"><code>int arr[5][5]</code>，哪些等於 <code>arr[3][2]</code>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>C 語言裡 <code>a[i]</code> 就是 <code>*(a+i)</code>，所以 <code>arr[3][2]</code> = <code>*(*(arr+3)+2)</code>。</li>
+        <li><code>arr</code> 指向「一整列」：<code>arr+3</code> 跳過 3 列，也就是 15 個 int。</li>
+        <li><code>*arr</code> 是 <code>arr[0]</code>，指向「一個 int」：<code>*arr+3</code> 只跳過 3 個 int。</li>
+        <li>二維陣列在記憶體裡是一列接一列攤平的：arr[r][c] 是第 r×5+c 個 int。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>先數 * 有幾層：arr 跳列、*arr 跳格。每一題都換算成「第幾個 int」來比。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>指標指到哪一格</h4>
+      <p class="sub">黃框是 arr[3][2]。點選項看它的起點（虛線）和最後指到的格子（藍色）。格子下方的小數字是攤平後的位置。</p>
+      <div class="ctl" id="atabs"><button type="button" data-a="A" class="on">A</button><button type="button" data-a="B">B</button><button type="button" data-a="C">C</button><button type="button" data-a="D">D</button></div>
+      <div class="ag" id="agrid"></div>
+      <p class="msg" id="amsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">*(*arr+17)</p><p><b class="v">對</b>從 arr[0][0] 往後 17 個 int，17 = 3×5 + 2。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">(*(arr+3))[2]</p><p><b class="v">對</b>*(arr+3) 就是 arr[3] 那一列，再取 [2]。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">*((*(arr+3))+2)</p><p><b class="v">對</b>和 <code>*(*(arr+3)+2)</code> 一模一樣，只是多了括號。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">(*arr+3)[2]</p><p><b class="v">錯</b>*arr+3 是 &amp;arr[0][3]，再往後 2 格是第 5 個 int，也就是 arr[1][0]。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">Stack 與 Queue</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="6"></div></div>
+  <div class="qa">
+    <p class="qq">給定 PUSH 順序和 POP 順序，哪些敘述<b>錯誤</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>Queue</b> 先進先出，POP 順序一定和 PUSH 順序完全一樣。</li>
+        <li><b>Stack</b> 後進先出，但 PUSH 和 POP 可以穿插。例如推 1 馬上彈 1、推 2 馬上彈 2，彈出順序也會是 1 2 3 4。</li>
+        <li>判斷 stack 能不能產生某個順序：想彈出 x 時，若 x 還沒推，就一直推到 x 再彈；若 x 已在 stack 裡但不在頂端，就做不到。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>看到「must be a Queue」先想：stack 能不能也做到？推一個彈一個，stack 什麼順序都能照抄。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>用 stack 模擬 POP 順序</h4>
+      <p class="sub">選一個選項，看 stack 要怎麼穿插 PUSH 和 POP 才能做出題目的順序。</p>
+      <div class="ctl" id="stabs"><button type="button" data-q="A">A：1 2 3 4</button><button type="button" data-q="B">B：2 1 3 4</button><button type="button" data-q="D" class="on">D：2 3 1 4</button></div>
+      <div class="toks" id="sops"></div>
+      <div class="sim">
+        <div><span class="lbl">Stack</span><div class="stk" id="sstk"></div></div>
+        <div><span class="lbl">已經 POP 出來</span><div class="outbox" id="sout"></div></div>
+      </div>
+      <div class="ctl" style="margin-top:12px"><button type="button" id="sp">上一步</button><button type="button" id="sn">下一步</button><button type="button" class="pri" id="sa">▶ 從頭播放</button></div>
+      <p class="msg" id="smsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">PUSH 1 2 3 4; POP 1 2 3 4; It must be a Queue</p><p><b class="v">敘述錯，要選</b>stack 推一個彈一個也能得到 1 2 3 4，不一定是 queue。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">PUSH 1 2 3 4; POP 2 1 3 4; It must be a Stack</p><p><b class="v">敘述對，不選</b>queue 只能出 1 2 3 4，順序不同就只可能是 stack。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">PUSH 1 2; POP 1 2; It could be a Stack</p><p><b class="v">敘述對，不選</b>推 1 彈 1、推 2 彈 2。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">PUSH 1 2 3 4; POP 2 3 1 4; neither Stack nor Queue</p><p><b class="v">敘述錯，要選</b>推 1、推 2、彈 2、推 3、彈 3、彈 1、推 4、彈 4，stack 做得到。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">雜湊：線性探測與刪除</span><div class="ansrow" data-ans="7"></div></div>
+  <div class="qa">
+    <p class="qq">把 {23, 12, 34, 46, 28, 11, 6, 7, 0, 33, 30, 45} 依序插入大小 17 的雜湊表，h(k, i) = (k + i) mod 17。插入完再刪除 46，哪些 key 要移動位置？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>線性探測</b>：先放 k mod 17（叫它的「家」）；被占了就往下一格找，到底再繞回 0。</li>
+        <li><b>刪除的麻煩</b>：搜尋時遇到空格就停。如果直接把 46 那格清空，之後找 11 會走 11 → 12 → 13（空）就以為 11 不存在，但它其實在 14。</li>
+        <li><b>解法</b>：從空格往後檢查同一串連續的 key，如果它的家不在「空格之後、它自己之前」這段，就搬進空格補洞，然後換它原本的位置變成空格，繼續往後檢查，直到遇到真正的空格。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>只有「為了繞過 46 那格才被擠到後面」的 key 要往前補。家剛好在原位或在空格之後的，不用動。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>線性探測雜湊表</h4>
+      <p class="sub">每格上方是編號、中間是 key、下方是它的家（k mod 17）。藍色是剛放進去的位置，紅框是被占住、只好跳過的格子；刪除後黃色是目前的空洞，綠框是搬過的 key。</p>
+      <div class="hs" id="hgrid"></div>
+      <div class="ctl" style="margin-top:12px"><button type="button" id="hp">上一步</button><button type="button" id="hn">下一步</button><button type="button" class="pri" id="ha">▶ 從頭播放</button><button type="button" id="hd">跳到刪除 46</button><span class="cnt" id="hcnt"></span></div>
+      <p class="msg" id="hmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">11</p><p><b class="v">要移動</b>家在 11，因為 11、12、13 都被占才放到 14。13 空出來後要搬回 13。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">0</p><p><b class="v">不動</b>家在 0，被 34 占了才在 1，跟 13 那個洞無關。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">33</p><p><b class="v">不動</b>家就是 16，本來就在家。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">45</p><p><b class="v">要移動</b>家在 11，一路繞到 2。前面的洞補到 15 時，45 就搬去 15。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">30</p><p><b class="v">要移動</b>家在 13，原本被 46 占才放 15。11 搬走後 14 空出來，30 搬到 14。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">Quick sort 遞迴式</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="8"></div></div>
+  <div class="qa">
+    <p class="qq">T(n) 是 Quick sort 排 n 筆資料的時間，哪些敘述<b>錯誤</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>Quick sort 選一個 pivot，花 cn 時間把資料分成「比它小」和「比它大」兩堆，再各自遞迴。</p>
+      <div class="two" style="margin-top:8px">
+        <div><b>最好：每次對半切</b><div class="lv"><div><span style="width:96%"></span></div><div><span style="width:47%"></span><span style="width:47%"></span></div><div><span style="width:23%"></span><span style="width:23%"></span><span style="width:23%"></span><span style="width:23%"></span></div></div><p style="font-size:14px">T(n) = 2T(n/2) + cn → O(n log n)，只有 log n 層。</p></div>
+        <div><b>最差：每次只切掉 pivot</b><div class="lv"><div><span style="width:96%"></span></div><div><span style="width:86%"></span><span class="g" style="width:8%"></span></div><div><span style="width:76%"></span><span class="g" style="width:8%"></span></div><div><span style="width:66%"></span><span class="g" style="width:8%"></span></div></div><p style="font-size:14px">T(n) = T(n−1) + cn → O(n²)，有 n 層。已經排好的資料選第一個當 pivot 就會這樣。</p></div>
+      </div>
+    </div>
+    <p class="tip"><b>判斷口訣</b>quick sort 只切兩堆：最好 2T(n/2)，最差 T(n−1)。其他形式都不是。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">T(n) = 2T(n/2) + cn, worst case</p><p><b class="v">敘述錯，要選</b>這是最好情況。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">T(n) = 4T(n/4) + cn, worst case</p><p><b class="v">敘述錯，要選</b>quick sort 不會切成四堆，而且這式子是 O(n log n)，也不是最差。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">T(n) = T(n−1) + cn, worst case</p><p><b class="v">敘述對，不選</b></p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">T(n) = 2T(n−2) + cn, best case</p><p><b class="v">敘述錯，要選</b>兩堆加起來是 2n−4，比原本的 n 還多，不可能；而且這式子會長成指數時間。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">鏈結串列反轉</span><div class="ansrow" data-ans="9"></div></div>
+  <div class="qa">
+    <p class="qq">補完 reverse() 的兩個空格：<code>while ( (1) )</code> 與迴圈後的 <code>(2)</code>。哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>三個指標一起往右走：<b>P</b>（前一個，已反轉好的開頭）、<b>C</b>（目前這個）、<b>N</b>（下一個）。每圈做四件事：</p>
+      <ol>
+        <li><code>N = C-&gt;next</code>：先記住下一個，不然箭頭改掉就找不回來了。</li>
+        <li><code>C-&gt;next = P</code>：把 C 的箭頭轉向後面，這行才是真正的反轉。</li>
+        <li><code>P = C</code>、<code>C = N</code>：兩個指標各往右移一格。</li>
+      </ol>
+      <p style="margin-top:8px">C 變成 NULL 時全部反轉完，新的頭是 P，不是 C。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>迴圈結束時 C 已經走出串列（NULL），新頭永遠是 P。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>一行一行跑反轉</h4>
+      <p class="sub">黃色是正在執行的那一行。黑色箭頭是原本的方向，藍色是已經反轉的。</p>
+      <div class="two">
+        <ol class="code" id="lcode"></ol>
+        <div><div class="ll" id="lsvg"></div></div>
+      </div>
+      <div class="ctl" style="margin-top:12px"><button type="button" id="lp">上一步</button><button type="button" id="ln">下一步</button><button type="button" class="pri" id="la">▶ 從頭播放</button><span class="cnt" id="lcnt"></span></div>
+      <p class="msg" id="lmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">Blank (1) should be C != NULL</p><p><b class="v">對</b>還有節點沒處理就繼續。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">C-&gt;next = P; reverses node’s pointer</p><p><b class="v">對</b>把 C 的箭頭轉回前一個。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">Blank (2) should be *Href = C;</p><p><b class="v">錯</b>這時 C 是 NULL，head 會變成空串列。要寫 <code>*Href = P;</code>。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">P = C; moves the pointer to the next</p><p><b class="v">對</b>P 往右移一格到目前節點。這段程式碼和網路上常見範本的註解一樣，P = C 與 C = N 那兩行就是「把指標往前移一格」。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q10">
+  <div class="qh"><h3>第 10 題</h3><span class="tag">AOE 網路關鍵路徑</span><div class="ansrow" data-ans="10"></div></div>
+  <div class="qa">
+    <p class="qq">依題目的 adjacency list 畫出 AOE 網路（vertex 是事件，邊是活動，dur 是天數），哪些敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>先把鏈結串列翻成邊：0→1 (5)、0→2 (4)、0→3 (5)、1→4 (2)、2→4 (3)、3→5 (2)、4→6 (9)、4→7 (7)、5→7 (5)、6→8 (2)、7→8 (5)。count 是每個點有幾條邊進來，用來檢查。</li>
+        <li><b>最早時間 ee</b>：由前往後算，取所有進來的路裡<b>最大</b>的。ee[4] = max(5+2, 4+3) = 7。</li>
+        <li><b>最晚時間 le</b>：由後往前算，取所有出去的路裡<b>最小</b>的。le[4] = min(17−9, 14−7) = 7。</li>
+        <li><b>關鍵路徑</b>：最長的那條路，路上每個活動都沒有空檔（最早開始 = 最晚開始）。整個專案的工期就是它的長度。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>工期看 ee 的終點；路徑是不是關鍵，直接把邊長加起來和工期比。</p>
+  </div>
+  <div class="qw">
+    <div class="w aoe">
+      <h4>AOE 網路</h4>
+      <p class="sub">點旁邊的藍字是 ee / le。點按鈕把題目問的路徑疊上去比較。</p>
+      <div class="ctl" id="gtabs"><button type="button" data-g="cr" class="on">關鍵路徑</button><button type="button" data-g="b">B：0-1-4-6-8</button><button type="button" data-g="c">C：0-2-4-7-8</button></div>
+      <div id="gsvg"></div>
+      <div class="scroll" style="margin-top:10px"><table class="t"><tr><th>事件</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><th>ee 最早</th><td>0</td><td>5</td><td>4</td><td>5</td><td class="hl">7</td><td>7</td><td>16</td><td>14</td><td class="hl">19</td></tr><tr><th>le 最晚</th><td>0</td><td>5</td><td>4</td><td>7</td><td class="hl">7</td><td>9</td><td>17</td><td>14</td><td>19</td></tr></table></div>
+      <p class="msg" id="gmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">The critical path length is 18</p><p><b class="v">錯</b>工期是 19：0→1→4→7→8 = 5+2+7+5 = 19。18 是 B 那條路的長度，是陷阱。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">Path 0, 1, 4, 6, 8 is not a critical path</p><p><b class="v">對</b>5+2+9+2 = 18 &lt; 19，有 1 天空檔。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">Path 0, 2, 4, 7, 8 is a critical path</p><p><b class="v">對</b>4+3+7+5 = 19。這張圖有兩條關鍵路徑。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">The latest time event 4 can occur is 8</p><p><b class="v">錯</b>le[4] = min(le[6]−9, le[7]−7) = min(8, 7) = 7。8 是只看 4→6 那條邊算出來的。</p></div></li>
+  </ol></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　問答題</h2><p>50 分。下面藍框是可以直接照著寫在答案卷上的參考答案。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="ess" id="e1">
+  <div class="qh" style="margin-bottom:16px"><h3>問答第 1 題</h3><span class="tag">NP-complete（25 分）</span></div>
+  <div class="gridd">
+    <div>
+      <div class="concept" style="margin-top:0"><h4>先懂這個</h4>
+        <ul>
+          <li><b>X ∝ Y（X 歸約到 Y）</b>：只要有解 Y 的快方法，就能拿它在多項式時間內解 X。意思是 Y 至少和 X 一樣難。</li>
+          <li><b>P</b>：一般電腦能在多項式時間解。<b>NP</b>：能「猜答案再驗證」的那一類。</li>
+          <li><b>NP-complete</b>：自己在 NP 裡，而且所有 NP 問題都能歸約到它，也就是 NP 裡最難的。</li>
+          <li><b>Cook 定理</b>：SAT 是第一個被證明的 NPC，所有 NP 問題都能歸約到 SAT。</li>
+        </ul>
+      </div>
+      <p class="tip"><b>得分關鍵</b>(A) 一定要先證 ∝ 有遞移性，只寫「顯然」會被扣分。(B)(C) 題目說理由錯就 0 分，每一步都要指名用了哪個 Definition。</p>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="ans"><h4>(A) 證明 D 是 NP-complete</h4><ol>
+        <li><b>遞移性：</b>若 X ∝ Y 且 Y ∝ Z，則 X ∝ Z。設 Z 有多項式演算法 A<sub>Z</sub>。由 Y ∝ Z，可用 A<sub>Z</sub> 在多項式時間解 Y，得演算法 A<sub>Y</sub>；由 X ∝ Y，可用 A<sub>Y</sub> 在多項式時間解 X。多項式代入多項式仍是多項式，所以 X 可用 A<sub>Z</sub> 在多項式時間解出，即 X ∝ Z。</li>
+        <li>由 SAT ∝ B、B ∝ C 得 SAT ∝ C；再由 C ∝ D 得 SAT ∝ D。</li>
+        <li>由 Cook 定理，對任一 X ∈ NP 有 X ∝ SAT，再由遞移性得 X ∝ D。</li>
+        <li>又已知 D ∈ NP。由 Definition 4，D 是 NP-complete。∎</li>
+      </ol></div>
+      <div class="ans"><h4>(B) 一個 NPC 問題可以歸約到任何 NPC 問題：<span style="color:var(--blue)">True</span></h4><p>設 X、Y 為任意兩個 NPC 問題。由 Definition 4，X ∈ NP；又因 Y 是 NPC，由 Definition 4，每個 NP 問題都能歸約到 Y，故 X ∝ Y。</p></div>
+      <div class="ans"><h4>(C) 若某 NPC 問題有決定性多項式演算法，則所有 NP 問題都有：<span style="color:var(--blue)">True</span></h4><p style="margin:0">設 X 是 NPC，且有決定性多項式演算法 A<sub>X</sub>。任取 Y ∈ NP，由 Definition 4，Y ∝ X。由 Definition 1，Y 可以利用 A<sub>X</sub> 在多項式時間內以決定性方式解出，所以 Y 是 P 問題（Definition 2）。因為 Y 是任取的，所有 NP 問題都能用決定性演算法在多項式時間解，即 NP = P。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ess" id="e2">
+  <div class="qh" style="margin-bottom:16px"><h3>問答第 2 題</h3><span class="tag">最短路徑（25 分）</span></div>
+  <div class="gridd">
+    <div>
+      <div class="concept" style="margin-top:0"><h4>先懂這個</h4>
+        <ul>
+          <li>權重都不是負的，所以用 <b>Dijkstra</b>：每次從還沒確定的點中挑目前距離最小的，把它確定下來，再用它去更新鄰居。</li>
+          <li>(B) 是「驗證」，不是重算。重算要 O((V+E) log V)，題目要求 O(V+E)，所以要找出「正確的 d[] 一定要滿足」的條件，逐條邊檢查。</li>
+        </ul>
+      </div>
+      <div class="ans"><h4>(A) Dijkstra 演算法</h4>
+<pre>Dijkstra(G, w, x, y)
+  for each v in V: dist[v] = ∞; pred[v] = NIL
+  dist[x] = 0
+  Q = min-heap of V keyed by dist
+  while Q is not empty
+    u = Extract-Min(Q)
+    if u == y: break          // y 已確定
+    for each edge (u, v)
+      if dist[u] + w(u,v) &lt; dist[v]
+        dist[v] = dist[u] + w(u,v)
+        pred[v] = u
+        Decrease-Key(Q, v, dist[v])
+  沿 pred[] 從 y 走回 x，倒過來就是路徑</pre>
+        <p><b>時間複雜度：</b>每個點 Extract-Min 一次，共 O(|V| log |V|)；無向圖每條邊被看兩次，每次最多一個 Decrease-Key，共 O(|E| log |V|)。總計 <b>O((|V|+|E|) log |V|)</b>。用 Fibonacci heap 可降到 O(|E| + |V| log |V|)；用陣列找最小值是 O(|V|²)，適合邊很多的圖。</p>
+        <p style="margin:0"><b>正確性重點：</b>權重非負，被 Extract-Min 取出的點，之後不可能再出現更短的路，所以可以確定下來。</p>
+      </div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="ans"><h4>(B) 線性時間驗證 d[]</h4>
+<pre>Verify(G, w, s, d)
+ 1. if d[s] ≠ 0: return false
+ 2. for each edge (u, v) in E:                 // O(|E|)
+      if d[v] &gt; d[u] + w(u,v) or d[u] &gt; d[v] + w(u,v)
+        return false
+ 3. T = 空的有向圖
+    for each edge (u, v) in E:                 // O(|E|)
+      if d[v] == d[u] + w(u,v): 加入 u→v 到 T
+      if d[u] == d[v] + w(u,v): 加入 v→u 到 T
+ 4. 在 T 上從 s 做 BFS                          // O(|V|+|E|)
+ 5. for each v with d[v] &lt; ∞:
+      if v 沒被 BFS 走到: return false
+ 6. return true</pre>
+        <p><b>為什麼對：</b></p>
+        <ol>
+          <li>步驟 1、2 保證 d[v] ≤ 真正距離 δ(s,v)：沿著 s 到 v 的最短路徑一路用三角不等式就推得出來。</li>
+          <li>步驟 3–5 保證 d[v] ≥ δ(s,v)：v 在 T 上能從 s 走到，代表有一條真實的路，每條邊都剛好等號成立，邊長加起來正好是 d[v] − d[s] = d[v]。</li>
+          <li>兩邊夾住，d[v] = δ(s,v)。從 s 走不到的點，步驟 2 會強迫它的 d 是 ∞（∞ 加任何數仍是 ∞）。</li>
+        </ol>
+        <p style="margin:0"><b>時間複雜度：</b>每個步驟都只看每個點、每條邊常數次，總計 <b>O(|V|+|E|)</b>。</p>
+      </div>
+      <div class="concept" style="margin:0"><h4>為什麼需要步驟 4 的 BFS？</h4>
+        <div class="fig"><svg viewBox="0 0 320 110" role="img" aria-label="零權重邊的反例"><line x1="40" y1="55" x2="160" y2="55" stroke="currentColor" stroke-width="2"/><line x1="160" y1="55" x2="280" y2="55" stroke="var(--red)" stroke-width="3"/><circle cx="40" cy="55" r="18" fill="var(--blue)"/><circle cx="160" cy="55" r="18" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><circle cx="280" cy="55" r="18" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><g font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" text-anchor="middle"><text x="40" y="60" fill="#fff">s</text><text x="160" y="60" fill="currentColor">a</text><text x="280" y="60" fill="currentColor">b</text><text x="100" y="45" fill="currentColor">5</text><text x="220" y="45" fill="var(--red)">0</text><text x="40" y="96" fill="var(--blue)">d=0</text><text x="160" y="96" fill="var(--red)">d=1</text><text x="280" y="96" fill="var(--red)">d=1</text></g></svg></div>
+        <p style="margin:0;font-size:15px">真正的距離 a、b 都是 5，但宣稱都是 1。每條邊都滿足步驟 2 的不等式，a 和 b 也都能靠那條 0 權重邊「互相證明」等號成立。只有從 s 出發沿等號邊走，才會發現根本走不到 a、b，所以要在步驟 4 用 BFS 抓出這種假資料。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="foot" style="padding-bottom:72px">答案為依課本（Horowitz &amp; Sahni、CLRS）推導的參考解，非校方公布答案；第 2 題 C 有不同解讀。</p>
+</div></div>
+
+<a class="back" href="#card" id="backBtn" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+try{const bk=document.getElementById('backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe(document.getElementById('card'))}catch(e){const b=document.getElementById('backBtn');if(b)b.hidden=false}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ANS={1:'AC',2:'AD',3:'B',4:'AB',5:'ABC',6:'AD',7:'ADE',8:'ABD',9:'ABD',10:'BC'};
+const NOPT={7:5};const NEG=[2,3,6,8];const DSP={2:'C'};
+const TOP=['運算式轉換','AVL 樹','WBLT','遞迴','陣列指標','Stack/Queue','雜湊','Quick sort','串列反轉','AOE'];
+const bubs=i=>'ABCDE'.slice(0,NOPT[i]||4).split('').map(l=>`<span class="bub${ANS[i].includes(l)?' on':''}${(DSP[i]||'').includes(l)?' dsp':''}">${l}</span>`).join('');
+const col=(a,b)=>{let h='';for(let i=a;i<=b;i++)h+=`<a class="row" href="#q${i}"><span class="n">${i}</span>${NEG.includes(i)?'<span class="neg">找錯</span>':'<span class="neg blank"></span>'}${bubs(i)}<span class="tp">${TOP[i-1]}</span></a>`;return h};
+$('#c1').innerHTML=col(1,5);$('#c2').innerHTML=col(6,10);
+$$('[data-ans]').forEach(el=>{el.innerHTML=bubs(+el.dataset.ans)});
+const player=(get,set,len,render,ms)=>{let tm=null;const stop=()=>{if(tm){clearInterval(tm);tm=null}};return{stop,play(){stop();set(0);render();tm=setInterval(()=>{if(get()>=len()-1){stop();return}set(get()+1);render()},ms)}}};
+
+/* Q1 stack conversion */
+try{
+  const PR={'+':1,'-':1,'*':2,'/':2};
+  const EX={A:'a*(b+c/d)*(e-f)+g',D:'a*(b+c/d)*(e-f)',B:'(a+b-c)*(d-e)',C:'3k-2m4+*+pab-*/'};
+  function simIn(s){const st=[],out=[],steps=[{i:-1,st:[],out:'',mx:0,msg:'由左到右讀，一次處理一個 token。'}];let mx=0;
+    [...s].forEach((t,i)=>{let msg;
+      if(/[a-z0-9]/.test(t)){out.push(t);msg=`${t} 是運算元，直接輸出。`}
+      else if(t==='('){st.push(t);msg='( 直接推進 stack。'}
+      else if(t===')'){const p=[];while(st.length&&st[st.length-1]!=='('){const x=st.pop();out.push(x);p.push(x)}st.pop();msg=`) 一路 pop 到 ( 為止${p.length?'，輸出 '+p.join(' '):''}，( 丟掉。`}
+      else{const p=[];while(st.length&&st[st.length-1]!=='('&&PR[st[st.length-1]]>=PR[t]){const x=st.pop();out.push(x);p.push(x)}st.push(t);msg=p.length?`${t}：頂端的 ${p.join('、')} 優先權不比它低，先 pop 輸出，再推入 ${t}。`:`${t}：頂端沒有優先權大於或等於它的運算子，直接推入。`}
+      mx=Math.max(mx,st.length);steps.push({i,st:[...st],out:out.join(''),mx,msg})});
+    const rest=[...st].reverse();while(st.length)out.push(st.pop());
+    steps.push({i:s.length,st:[],out:out.join(''),mx,msg:`讀完了，把剩下的 ${rest.join(' ')} 依序 pop 輸出。後序是 ${out.join('')}，stack 最多 ${mx} 個 token。`});return steps}
+  function simPost(s){const st=[],steps=[{i:-1,st:[],out:'',mx:0,msg:'運算元推入 stack；讀到運算子就 pop 兩個，組成 (左 運算子 右) 再推回去。'}];let mx=0;
+    [...s].forEach((t,i)=>{let msg;if(PR[t]){const b=st.pop(),a=st.pop(),e=`(${a}${t}${b})`;st.push(e);msg=`${t}：先 pop 出 ${b}（右邊），再 pop 出 ${a}（左邊），組成 ${e} 推回去。`}else{st.push(t);msg=`${t} 是運算元，推入 stack。`}
+      mx=Math.max(mx,st.length);const last=i===s.length-1;steps.push({i,st:[...st],out:last?st[0]:'',mx,msg:last?msg+' 讀完了，stack 裡剩下的就是答案，和選項 C 相同（外層括號可省）。':msg})});return steps}
+  let key='A',steps=simIn(EX.A),k=steps.length-1;
+  function render(){const S=steps[k],s=EX[key];
+    $('#xtok').innerHTML=[...s].map((t,i)=>`<span class="tk${i===S.i?' on':i<S.i?' past':''}">${esc(t)}</span>`).join('');
+    $('#xstk').innerHTML=S.st.length?S.st.map(t=>`<span class="${t==='('?'par':''}">${esc(t)}</span>`).join(''):'<span class="empty">空</span>';
+    $('#xout').textContent=S.out||' ';$('#xmax').textContent=S.mx;$('#xmsg').textContent=S.msg}
+  const pl=player(()=>k,v=>{k=v},()=>steps.length,render,750);
+  $('#xtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pl.stop();key=b.dataset.x;steps=key==='C'?simPost(EX.C):simIn(EX[key]);k=steps.length-1;$$('#xtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#xoutl').textContent=key==='C'?'組出的中序式':'後序輸出';render()});
+  $('#xn').addEventListener('click',()=>{pl.stop();if(k<steps.length-1)k++;render()});
+  $('#xp').addEventListener('click',()=>{pl.stop();if(k>0)k--;render()});
+  $('#xa').addEventListener('click',()=>pl.play());
+  render();
+}catch(e){console.error(e)}
+
+/* Q4 F1 tracer */
+try{
+  function trace(x){const lines=[];let calls=0,over=false;
+    function F(v,d){calls++;if(calls>400){over=true;return 0}const pad='  '.repeat(Math.min(d,12));
+      if(v%2===0){lines.push(`${pad}F1(${v}) = ${v/2}`);return v/2}
+      lines.push(`${pad}F1(${v})：奇數 → F1(F1(${3*v+1}))`);const a=F(3*v+1,d+1);if(over)return 0;const r=F(a,d+1);if(over)return 0;lines.push(`${pad}F1(${v}) = ${r}`);return r}
+    const r=F(x,0);return{lines,calls,r,over}}
+  function go(v){const x=Math.floor(Number(v));if(!Number.isFinite(x)||x<1||x>99999){$('#f1msg').textContent='請輸入 1 到 99999 的正整數。';return}
+    const t=trace(x);$('#f1tr').textContent=t.lines.join('\n');
+    let two=0,y=x+1;while(y%2===0){y/=2;two++}
+    $('#f1msg').textContent=t.over?'呼叫太多次，先停在這裡。':`F1(${x}) = ${t.r}，一共呼叫 ${t.calls} 次就停了。`+(x%2?` x+1 = ${x+1} 含 ${two} 個因數 2，所以奇數那條鏈最多走 ${two} 層。`:' x 是偶數，直接回傳。')}
+  $('#f1go').addEventListener('click',()=>go($('#f1x').value));
+  $('#f1x').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go($('#f1x').value)}});
+  $$('#q4 [data-v]').forEach(b=>b.addEventListener('click',()=>{$('#f1x').value=b.dataset.v;go(b.dataset.v)}));
+  go(15);
+}catch(e){console.error(e)}
+
+/* Q5 array */
+try{
+  const AE={A:{st:0,tg:17,t:'*arr 是 &arr[0][0]，型別 int*，+17 往後 17 個 int。17 = 3×5 + 2，正好是 arr[3][2]。'},B:{st:15,tg:17,t:'arr+3 跳過 3 整列（每列 5 個 int），*(arr+3) 就是 arr[3] 這一列，再取 [2] 得 arr[3][2]。'},C:{st:15,tg:17,t:'*(arr+3) 是 arr[3]，當成指標就是 &arr[3][0]，+2 得 &arr[3][2]，最外層 * 取值。'},D:{st:3,tg:5,t:'*arr 是 &arr[0][0]，+3 得 &arr[0][3]（虛線）。再 [2] 往後 2 個 int，到第 5 個 int，也就是 arr[1][0]，不是 arr[3][2]。'}};
+  function render(o){const A=AE[o];let h='';for(let r=0;r<5;r++){h+=`<div class="rl">arr[${r}]</div>`;for(let c=0;c<5;c++){const f=r*5+c;let cl='c';if(f===A.st)cl+=' st';if(f===A.tg)cl+=' tg';if(f===17)cl+=' want';h+=`<div class="${cl}">[${r}][${c}]<small>${f}</small></div>`}}$('#agrid').innerHTML=h;$('#amsg').textContent=`${o}：`+A.t}
+  $('#atabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#atabs button').forEach(x=>x.classList.toggle('on',x===b));render(b.dataset.a)});
+  render('A');
+}catch(e){console.error(e)}
+
+/* Q6 stack */
+try{
+  const SQ={A:[1,2,3,4],B:[2,1,3,4],D:[2,3,1,4]};
+  function sim(tg){const st=[],out=[],steps=[{op:'',st:[],out:[],msg:`目標：POP 出 ${tg.join(' ')}。PUSH 只能照 1 2 3 4 的順序。`}];let nx=1;
+    for(const t of tg){while(!st.includes(t)){st.push(nx);steps.push({op:`PUSH ${nx}`,st:[...st],out:[...out],msg:`想彈出 ${t}，它還沒進來，先 PUSH ${nx}。`});nx++}
+      st.pop();out.push(t);steps.push({op:`POP ${t}`,st:[...st],out:[...out],msg:`${t} 在頂端，POP 出來。`})}
+    steps[steps.length-1].msg+=` 完成，stack 做得出 ${tg.join(' ')}。`;return steps}
+  let q='D',steps=sim(SQ.D),k=steps.length-1;
+  function render(){const S=steps[k];$('#sops').innerHTML=steps.slice(1).map((s,i)=>`<span class="tk${i+1===k?' on':i+1<k?' past':''}" style="font-size:13px">${s.op}</span>`).join('');
+    $('#sstk').innerHTML=S.st.length?S.st.map(v=>`<span>${v}</span>`).join(''):'<span class="empty">空</span>';$('#sout').textContent=S.out.join(' ')||' ';$('#smsg').textContent=S.msg}
+  const pl=player(()=>k,v=>{k=v},()=>steps.length,render,700);
+  $('#stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pl.stop();q=b.dataset.q;steps=sim(SQ[q]);k=steps.length-1;$$('#stabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+  $('#sn').addEventListener('click',()=>{pl.stop();if(k<steps.length-1)k++;render()});
+  $('#sp').addEventListener('click',()=>{pl.stop();if(k>0)k--;render()});
+  $('#sa').addEventListener('click',()=>pl.play());
+  render();
+}catch(e){console.error(e)}
+
+/* Q7 hash */
+try{
+  const M=17,KEYS=[23,12,34,46,28,11,6,7,0,33,30,45];const steps=[];let tb=Array(M).fill(null);const moved=new Set();
+  steps.push({tb:[...tb],at:-1,hit:[],gap:-1,mv:[],msg:'空的雜湊表，大小 17。按「下一步」開始插入。'});
+  for(const k of KEYS){const hit=[];let i=0;while(tb[(k+i)%M]!==null){hit.push((k+i)%M);i++}const at=(k+i)%M;tb[at]=k;
+    steps.push({tb:[...tb],at,hit,gap:-1,mv:[],msg:`插入 ${k}：${k} mod 17 = ${k%M}`+(hit.length?`，${hit.join('、')} 都被占了，放到 ${at}。`:`，直接放進 ${at}。`)})}
+  const delIdx=steps.length;let j=tb.indexOf(46);tb[j]=null;
+  steps.push({tb:[...tb],at:-1,hit:[],gap:j,mv:[],msg:'刪除 46，slot 13 空出來。直接留空的話，之後找 11 會走到 13 就停下來，誤以為 11 不存在。所以要往後檢查這一串，看誰該補進洞。'});
+  let i=(j+1)%M;
+  while(tb[i]!==null){const k=tb[i],h=k%M,dh=(i-h+M)%M,dj=(i-j+M)%M;
+    if(dh>=dj){tb[j]=k;tb[i]=null;moved.add(k);const from=i;steps.push({tb:[...tb],at:-1,hit:[],gap:i,mv:[...moved],msg:`slot ${from} 的 ${k}：家在 ${h}，從家走到 ${from} 會經過洞 ${j}，所以搬到 ${j}。現在洞變成 ${from}。`});j=from}
+    else steps.push({tb:[...tb],at:-1,hit:[i],gap:j,mv:[...moved],msg:`slot ${i} 的 ${k}：家在 ${h}，從家走到 ${i} 不會經過洞 ${j}，不動。`});
+    i=(i+1)%M}
+  steps.push({tb:[...tb],at:-1,hit:[],gap:-1,mv:[...moved],msg:`slot ${i} 本來就是空的，檢查結束。要移動的 key 是 ${[...moved].join('、')}，答案 A、D、E。`});
+  let k=steps.length-1;
+  function render(){const S=steps[k];$('#hgrid').innerHTML=S.tb.map((v,x)=>{let c='sl';if(x===S.at)c+=' at';else if(x===S.gap)c+=' gap';else if(S.hit.includes(x))c+=' hit';if(v!==null&&S.mv.includes(v))c+=' mv';return `<div class="${c}"><i>${x}</i><b>${v===null?'':v}</b><small>${v===null?'':'家 '+v%M}</small></div>`}).join('');
+    $('#hmsg').textContent=S.msg;$('#hcnt').textContent=`${k}/${steps.length-1}`}
+  const pl=player(()=>k,v=>{k=v},()=>steps.length,render,900);
+  $('#hn').addEventListener('click',()=>{pl.stop();if(k<steps.length-1)k++;render()});
+  $('#hp').addEventListener('click',()=>{pl.stop();if(k>0)k--;render()});
+  $('#ha').addEventListener('click',()=>pl.play());
+  $('#hd').addEventListener('click',()=>{pl.stop();k=delIdx;render()});
+  render();
+}catch(e){console.error(e)}
+
+/* Q9 linked list */
+try{
+  const CODE=['P = NULL; C = *Href; N = NULL;','while (C != NULL) {','  N = C->next;','  C->next = P;','  P = C;','  C = N;','}','*Href = P;'];
+  $('#lcode').innerHTML=CODE.map(l=>`<li>${esc(l)}</li>`).join('');
+  const L='L',R='R';const steps=[];let nx={1:2,2:3,3:4,4:R},P=null,C=null,N=null,head=1;
+  const snap=(line,msg)=>steps.push({line,nx:{...nx},P,C,N,head,msg});
+  snap(-1,'原本的串列 1 → 2 → 3 → 4 → NULL，head 指向 1。');
+  P=L;C=1;N=R;snap(0,'P 從 NULL 開始，C 指向第一個節點，N 先設 NULL。');
+  while(C!==R){snap(1,`C 是節點 ${C}，不是 NULL，進入迴圈。`);const c=C;
+    N=nx[c];snap(2,`先記住 C 的下一個：N = ${N===R?'NULL':N}。`);
+    nx[c]=P;snap(3,`把節點 ${c} 的箭頭轉向 P（${P===L?'NULL':P}），這行才是真正的反轉。`);
+    P=c;snap(4,`P 往右移到節點 ${c}。`);
+    C=N;snap(5,`C 往右移到 ${C===R?'NULL':'節點 '+C}。`)}
+  snap(1,'C 是 NULL，離開迴圈。注意這時 C 已經在串列外面了。');
+  head=P;snap(7,`*Href = P，head 改指向節點 ${P}，反轉完成：4 → 3 → 2 → 1 → NULL。若寫成 *Href = C，head 會變成 NULL（選項 C 錯）。`);
+  let k=steps.length-1,lw=0;const box=$('#lsvg');
+  function draw(){const S=steps[k],W=box.clientWidth||300,H=190,n=6,bw=Math.min(56,W/n-12),gap=(W-n*bw)/(n-1),y=70,bh=40;
+    const X=p=>{const idx=p===L?0:p===R?5:p;return idx*(bw+gap)};
+    let g='<defs><marker id="la1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="la2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
+    [L,1,2,3,4,R].forEach(p=>{const x=X(p);if(p===L||p===R)g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" class="lnull"/><text x="${x+bw/2}" y="${y+bh/2+5}" text-anchor="middle" class="lnt">NULL</text>`;else g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" class="lnode"/><text x="${x+bw/2}" y="${y+bh/2+6}" text-anchor="middle" class="ltx">${p}</text>`});
+    [1,2,3,4].forEach(p=>{const t=S.nx[p];const x=X(p);if(t===R||(typeof t==='number'&&t>p)){const tx=X(t);g+=`<path d="M${x+bw} ${y+12} L${tx-2} ${y+12}" class="lar" marker-end="url(#la1)"/>`}else{const tx=X(t);g+=`<path d="M${x} ${y+bh-10} L${tx+bw+2} ${y+bh-10}" class="lar rev" marker-end="url(#la2)"/>`}});
+    const lab={};const add=(p,t,c)=>{if(p===null)return;(lab[p]=lab[p]||[]).push([t,c])};
+    add(S.P,'P','var(--red)');add(S.C,'C','var(--blue)');add(S.N,'N','var(--green)');
+    Object.keys(lab).forEach(p=>{const pp=p===L||p===R?p:+p;const x=X(pp)+bw/2;lab[p].forEach(([t,c],i)=>{g+=`<text x="${x}" y="${y+bh+22+i*18}" text-anchor="middle" class="ptr" fill="${c}">${t}</text>`})});
+    g+=`<text x="${X(S.head)+bw/2}" y="${y-30}" text-anchor="middle" class="ptr" fill="var(--ink)">head</text><path d="M${X(S.head)+bw/2} ${y-24} L${X(S.head)+bw/2} ${y-4}" class="lar" marker-end="url(#la1)"/>`;
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="鏈結串列狀態">${g}</svg>`;
+    $$('#lcode li').forEach((li,i)=>li.classList.toggle('on',i===S.line));$('#lmsg').textContent=S.msg;$('#lcnt').textContent=`${k}/${steps.length-1}`}
+  const pl=player(()=>k,v=>{k=v},()=>steps.length,draw,900);
+  $('#ln').addEventListener('click',()=>{pl.stop();if(k<steps.length-1)k++;draw()});
+  $('#lp').addEventListener('click',()=>{pl.stop();if(k>0)k--;draw()});
+  $('#la').addEventListener('click',()=>pl.play());
+  const ro=new ResizeObserver(()=>{if(box.clientWidth!==lw){lw=box.clientWidth;draw()}});ro.observe(box);
+  draw();
+}catch(e){console.error(e)}
+
+/* Q10 AOE */
+try{
+  const P={0:[0,1],1:[1,0],2:[1,1],3:[1,2],4:[2,.5],5:[2,2],6:[3,0],7:[3,1.5],8:[4,1]};
+  const E=[[0,1,5],[0,2,4],[0,3,5],[1,4,2],[2,4,3],[3,5,2],[4,6,9],[4,7,7],[5,7,5],[6,8,2],[7,8,5]];
+  const EE=[0,5,4,5,7,7,16,14,19],LE=[0,5,4,7,7,9,17,14,19];
+  const CR=new Set(['0-1','0-2','1-4','2-4','4-7','7-8']);
+  const PATH={b:[0,1,4,6,8],c:[0,2,4,7,8]};
+  const MSG={cr:'紅色是關鍵活動（最早開始 = 最晚開始），組成兩條關鍵路徑 0-1-4-7-8 與 0-2-4-7-8，長度都是 19。',b:'0→1→4→6→8 = 5+2+9+2 = 18，比工期 19 少 1，4→6、6→8 都有 1 天空檔，所以不是關鍵路徑（B 對）。',c:'0→2→4→7→8 = 4+3+7+5 = 19，等於工期，每條邊都是紅色關鍵活動，是關鍵路徑（C 對）。'};
+  const box=$('#gsvg');let mode='cr',lw=0;
+  function draw(){const W=box.clientWidth||320,r=17,px=Math.max(r+4,W*.06),H=270,top=40,dy=(H-top-40)/2;
+    const X=v=>px+P[v][0]*(W-2*px)/4,Y=v=>top+P[v][1]*dy;
+    const pk=mode==='cr'?null:new Set(PATH[mode].slice(1).map((v,i)=>PATH[mode][i]+'-'+v));
+    let g='<defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker><marker id="gr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker><marker id="gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
+    let labels='';
+    E.forEach(([a,b,d])=>{const x1=X(a),y1=Y(a),x2=X(b),y2=Y(b),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;const id=a+'-'+b;
+      const isP=pk&&pk.has(id),isC=!pk&&CR.has(id);const cl=isP?'ed pk':isC?'ed cr':'ed',mk=isP?'gb':isC?'gr':'ga';
+      g+=`<line x1="${x1+ux*r}" y1="${y1+uy*r}" x2="${x2-ux*(r+3)}" y2="${y2-uy*(r+3)}" class="${cl}" marker-end="url(#${mk})"/>`;
+      const mx=(x1+x2)/2-uy*11,my=(y1+y2)/2+ux*11+4;labels+=`<text x="${mx}" y="${my}" text-anchor="middle" class="et${isC||isP?' cr':''}"${isP?' style="fill:var(--blue)"':''}>${d}</text>`});
+    for(let v=0;v<9;v++){const on=mode==='cr'?[0,1,2,4,7,8].includes(v):PATH[mode].includes(v);
+      g+=`<circle cx="${X(v)}" cy="${Y(v)}" r="${r}" class="vx${on&&mode==='cr'?' cr':''}"${on&&mode!=='cr'?' style="fill:var(--blue);stroke:var(--blue)"':''}/><text x="${X(v)}" y="${Y(v)+5}" text-anchor="middle" class="vt${on?' cr':''}">${v}</text>`;
+      labels+=`<text x="${X(v)}" y="${Y(v)-r-6}" text-anchor="middle" class="vl">${EE[v]}/${LE[v]}</text>`}
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="AOE 網路圖">${g}${labels}</svg>`;$('#gmsg').textContent=MSG[mode]}
+  $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.g;$$('#gtabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  const ro=new ResizeObserver(()=>{if(box.clientWidth!==lw){lw=box.clientWidth;draw()}});ro.observe(box);
+  draw();
+}catch(e){console.error(e)}
+}
+</script>
+
+</body>
+</html>

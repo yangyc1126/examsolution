@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中央 110 離散線代詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study
+   IDEA a graded optical answer card plus a red-pen / blue-pen worked solution booklet (same set as the other two papers)
+   PICTURE the answer card: multi-select rows, flagged "find the wrong ones" rows, and a true/false grid for 16-35
+   COLOUR white paper, graphite, answer-card red, blue pen, highlighter yellow
+   TYPE Noto Serif TC 900 + Noto Sans TC, JetBrains Mono for math and matrices
+   LAYOUT laptop: title band, then card left + symbol cheat sheet right; phone: title, card, cheat sheet */
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px}
+pre{font-size:14px;line-height:1.6;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red)}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col{padding:8px 10px 10px}
+.col+.col{border-left:1.5px solid var(--red)}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.col h4+div{margin-bottom:6px}
+.row{display:flex;align-items:center;gap:4px;padding:5px 2px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:hover,.row:focus-visible,.tfc:hover{background:var(--redbg)}
+.n{width:24px;flex:none;text-align:right;margin-right:3px;font:700 14px "JetBrains Mono",monospace;color:var(--red)}
+.bdg{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:0 4px;line-height:20px}
+.bdg.gift{background:var(--blue)}
+.bdg.blank{background:none;width:30px;padding:0}
+.bub{flex:none;width:22px;height:27px;border:1.5px solid var(--red);border-radius:50%;display:grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.dsp{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.tfsec{border-top:1.5px solid var(--red);padding:8px 12px 12px}
+.tfg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+@media(min-width:600px){.tfg{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.tfc{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 0;border-radius:5px;text-decoration:none;color:inherit;border:1px dashed var(--line)}
+.tfc span{font:700 13px "JetBrains Mono",monospace;color:var(--red)}
+.tfc b{width:22px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--lead);color:var(--bg)}
+.tfc b.d{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);color:var(--ink);border:1.5px dashed var(--lead)}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;display:inline-grid;vertical-align:middle;margin-right:4px}
+@media(max-width:600px){.bub{width:18px;height:23px}.row{gap:2px}.n{width:18px;margin-right:1px}.col{padding:6px 5px}.bdg{font-size:13px;padding:0 2px}.bdg.blank{width:28px}}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 16px "JetBrains Mono",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .ask{font-size:14px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:2px 10px}
+.qh .ask.gift{background:var(--blue)}
+.ansrow{display:flex;gap:4px;margin-left:auto;align-items:center}
+.ansrow::before{content:"要選";font-size:13px;color:var(--mute);margin-right:4px}
+.qa{grid-area:a}
+.qb{grid-area:b}
+.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:4px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);scroll-margin-top:12px}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.mb .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin-top:12px}
+.mute{color:var(--mute)}
+.gbox svg{display:block}
+.gn{cursor:pointer}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8;transition:fill .2s}
+.gn text{font:700 14px "JetBrains Mono",monospace;fill:var(--ink);pointer-events:none}
+.gn.up circle{fill:var(--blue);stroke:var(--blue)}
+.gn.up text,.gn.dn text,.gn.sel text{fill:#fff}
+.gn.dn circle{fill:var(--red);stroke:var(--red)}
+.gn.sel circle{fill:var(--ink);stroke:var(--ink)}
+.gn.sel text{fill:var(--bg)}
+.gn.ring circle{stroke:var(--hl);stroke-width:5}
+.ge{stroke:var(--mute);stroke-width:2;fill:none}
+.ge.on{stroke:var(--blue);stroke-width:4}
+.ge.dead{stroke:var(--red);stroke-width:3}
+.seq{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.seq span{font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:3px 8px}
+.seq span.e1{border-color:var(--blue);color:var(--blue)}
+.seq span.e2{border-color:var(--red);color:var(--red)}
+.big{font:700 28px "JetBrains Mono",monospace;color:var(--red)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.t .bad{background:var(--redbg);color:var(--red);font-weight:700}
+.fig svg{display:block;width:100%;max-width:420px;height:auto}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:4px;padding:2px 6px;font:500 14px "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:2px 4px}
+.grp h3{margin-bottom:6px}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中央 110 離散數學與線性代數</h1>
+      <p class="lead">資工類碩士班考題，40 題逐題詳解。圖論、關係、計數這幾題附可以自己按的動畫；線代每題都從定義講起，附反例和計算過程。</p>
+    </div>
+    <div class="rules">
+      <div><b>離散 1–10</b>每題 5 分，每個選項單獨計分，對一個 +1、錯一個 −1，倒扣到離散整大題 0 分。第 10 題送分。</div>
+      <div><b>線代 11–15</b>複選全對才給分，每題 1 分，錯倒扣 1 分。</div>
+      <div><b>線代 16–35</b>是非題，每題 1 分，錯倒扣 1 分。</div>
+      <div><b>線代 36–40</b>每題 5 分，每個選項單獨計分。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">正確答案卡 <span>點任一題看詳解</span></div>
+        <div class="cols">
+          <div class="col"><h4>離散 多選</h4><div id="c1"></div></div>
+          <div class="col"><h4>線代 複選</h4><div id="c2"></div><h4 style="margin-top:8px">線代 多選</h4><div id="c3"></div></div>
+        </div>
+        <div class="tfsec"><h4>線代 是非 16–35（A = True，B = False）</h4><div class="tfg" id="c4"></div></div>
+      </div>
+      <div class="legend"><span><span class="bub on"></span>要選</span><span><span class="bdg">找錯</span> 題目問錯誤的敘述</span><span><span class="bub dsp"></span>有爭議，看詳解</span></div>
+    </div>
+    <aside class="cheat">
+      <h2>符號小抄</h2>
+      <p>考卷裡反覆出現的符號，先對一遍。</p>
+      <dl class="cs">
+        <dt>∀x</dt><dd>對所有 x 都成立</dd>
+        <dt>∃x</dt><dd>至少有一個 x 成立</dd>
+        <dt>單射</dt><dd>injective，一對一，不撞號。A→B 單射代表 A 不比 B 大</dd>
+        <dt>滿射</dt><dd>surjective，B 的每個都被射到。A→B 滿射代表 B 不比 A 大</dd>
+        <dt>可數</dt><dd>能編號成 1, 2, 3, …。ℕ、ℤ、ℚ 一樣大；ℝ 更大，不可數</dd>
+        <dt>Av=λv</dt><dd>v 是特徵向量、λ 是特徵值：A 只把 v 拉長或縮短</dd>
+        <dt>Col A</dt><dd>行空間：Ax 能做出來的所有向量</dd>
+        <dt>Nul A</dt><dd>零空間：所有讓 Ax = 0 的 x</dd>
+        <dt>det=0</dt><dd>⇔ 不可逆 ⇔ 欄（列）線性相依</dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　離散數學</h2><p>第 1–10 題，每個選項單獨計分。第 1–4 題問的是「錯誤」的敘述。藍色圈＝要選，紅色圈＝不選。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="q nw" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">量詞的分配</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="1"></div></div>
+  <div class="qa">
+    <p class="qq">哪些邏輯等價式<b>不正確</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>∀ 可以分配到 ∧</b>：「人人都會 P 且人人都會 Q」＝「人人都 P 且 Q」。</li>
+        <li><b>∃ 可以分配到 ∨</b>：「有人 P 或有人 Q」＝「有人 P 或 Q」。</li>
+        <li>反過來（∀ 配 ∨、∃ 配 ∧）都<b>不行</b>。用整數當論域，P(x)＝x 是偶數、Q(x)＝x 是奇數：
+          <ul><li>每個整數都是偶數或奇數 ✓，但「全部是偶數」或「全部是奇數」都不對 ✗。</li>
+          <li>有偶數 ✓、也有奇數 ✓，但沒有一個數同時是偶數和奇數 ✗。</li></ul></li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>∀ 配 ∧、∃ 配 ∨，可以拆；其他組合不能拆。∀ 套在「→ 後件」外面時，移進前件會變成 ∃。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">∀xP(x) ∧ ∀xQ(x) ≡ ∀x(P(x) ∧ Q(x))</p><p><b class="v">等價成立，不選</b>∀ 配 ∧ 可以拆。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">∀xP(x) ∨ ∀xQ(x) ≡ ∀x(P(x) ∨ Q(x))</p><p><b class="v">不成立，要選</b>偶數/奇數的例子：右邊真、左邊假。只有左 ⇒ 右。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">∃xP(x) ∧ ∃xQ(x) ≡ ∃x(P(x) ∧ Q(x))</p><p><b class="v">不成立，要選</b>左邊真（有偶數也有奇數）、右邊假。只有右 ⇒ 左。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">∃xP(x) ∨ ∃xQ(x) ≡ ∃x(P(x) ∨ Q(x))</p><p><b class="v">等價成立，不選</b>∃ 配 ∨ 可以拆。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">∀x(P(x) → A) ≡ ∀xP(x) → A（x 不在 A 中出現）</p><p><b class="v">不成立，要選</b>P→A 等於 ¬P∨A，所以左邊 ≡ (∀x¬P(x)) ∨ A ≡ ¬∃xP(x) ∨ A ≡ <b>∃</b>xP(x) → A。反例：論域 {1,2}，P(1) 真、P(2) 假、A 假，左邊假、右邊真。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">函數與集合大小</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="2"></div></div>
+  <div class="qa">
+    <p class="qq">小英、江哥、柯 P 和 3Q 哥在聊離散數學，哪幾句敘述<b>有誤</b>？</p>
+    <div class="concept"><h4>先懂這個：用函數比大小</h4>
+      <ul>
+        <li><b>A → B 單射</b>：A 的每個人對到 B 的不同人，B 的人至少和 A 一樣多，<b>|A| ≤ |B|</b>。</li>
+        <li><b>A → B 雙射</b>：一個對一個剛好配完，<b>|A| = |B|</b>。</li>
+        <li><b>A → B 滿射</b>：B 的每個人都被對到，A 至少和 B 一樣多，<b>|B| ≤ |A|</b>。</li>
+        <li>ℕ 和 ℚ 一樣大（都可數）。從 ℕ 或 ℚ 滿射到某個集合，只說明那個集合「最多可數」，不能說它很大。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>單射：起點 ≤ 終點；滿射：終點 ≤ 起點。誰在箭頭哪一邊要看清楚。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">小英：從我的黨員到你的黨員有單射，所以我的黨比你大</p><p><b class="v">有誤，要選</b>單射只能推出小英的黨 ≤ 江哥的黨，結論方向反了。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">柯 P：從我的黨員到你的黨員有雙射，所以我的黨比你大</p><p><b class="v">有誤，要選</b>雙射代表一樣大。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">江哥：從 ℕ 到我的黨員有滿射，所以我的黨比另外兩黨加起來還大</p><p><b class="v">有誤，要選</b>滿射只推出江哥的黨 ≤ |ℕ|，是上限，說不出比誰大。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">3Q：從 ℚ 到我的黨員有滿射，所以我的黨最大</p><p><b class="v">有誤，要選</b>同理只推出 ≤ |ℚ| = |ℕ|。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">以上皆是</p><p><b class="v">要選</b>題目問「哪幾句有誤」，E 的意思是「A–D 都有誤」，這個說法正確，所以也要選。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">數論與 RSA</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="3"></div></div>
+  <div class="qa">
+    <p class="qq">關於整數的敘述，哪些<b>不正確</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>Bézout</b>：gcd(a,b)=d，一定找得到整數 s、t 讓 sa+tb=d。</li>
+        <li><b>模反元素</b>：p 在 mod q 下有反元素 ⇔ gcd(p,q)=1（課本規定模數 q &gt; 1）。</li>
+        <li><b>中國剩餘定理</b>：模數必須<b>兩兩互質</b>，才保證有唯一解。</li>
+        <li><b>費馬小定理</b>：p 質數且 <b>p ∤ a</b>，才有 a<sup>p−1</sup> ≡ 1 (mod p)。</li>
+        <li><b>RSA</b>：加密用<b>收件人的公鑰</b>，收件人用自己的私鑰解密。用私鑰「加密」是數位簽章。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>定理的前提條件被拿掉，選項就錯：CRT 要兩兩互質，費馬要 p 不整除 a。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">gcd(a,b)=1 ⇒ 任一非零整數 n 都有 p、q 使 pa+qb=n</p><p><b class="v">正確，不選</b>先找 sa+tb=1，兩邊乘 n，取 p=sn、q=tn。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">p 在 mod q 下的反元素只有在 gcd(p,q)=1 且 q&gt;1 時存在</p><p><b class="v">正確，不選</b>有反元素 px≡1 就代表 px−qk=1，所以 gcd 一定是 1；q&gt;1 是課本對模數的規定。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">m<sub>i</sub> 是質數時，同餘方程組 mod m=m<sub>1</sub>…m<sub>n</sub> 有唯一解</p><p><b class="v">不正確，要選</b>質數可以重複。x≡0 (mod 2)、x≡1 (mod 2) 根本無解。要「兩兩互質」才行。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">p 是質數，對每個整數 a 都有 a<sup>p−1</sup> ≡ 1 (mod p)</p><p><b class="v">不正確，要選</b>a=p 時 p<sup>p−1</sup> ≡ 0。必須 p ∤ a。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">Alice 用 Bob 的私鑰加密，Bob 用自己的公鑰解密</p><p><b class="v">不正確，要選</b>Alice 拿不到 Bob 的私鑰。正確是用 Bob 的公鑰加密、Bob 用私鑰解密。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">Hasse 圖</span><span class="ask">選錯誤的</span><div class="ansrow" data-ans="4"></div></div>
+  <div class="qa">
+    <p class="qq">Figure 1 是偏序關係 R 的 Hasse 圖，哪些敘述<b>不正確</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>Hasse 圖省略了自己連自己和遞移的線。<b>xRy</b> 的意思是：從 x 沿著線<b>一直往上走</b>能到 y（或 x=y）。</li>
+        <li><b>Minimal</b>：下面沒有東西的點，這張圖是 a、b、c。</li>
+        <li><b>Lattice</b>：任兩點都要有「最小的共同上界」和「最大的共同下界」，只要找到一對沒有就不是。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>xRy 就看 x 往上爬得到 y 嗎；lattice 先找最底層、最頂層各有幾個點，有兩個以上就要懷疑。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>點一個點，看它的上集與下集</h4>
+      <p class="sub">藍色是它往上能到的（它 R 誰），紅色是往下能到的（誰 R 它）。或按選項按鈕直接看判斷。</p>
+      <div class="ctl" id="hopt"><button type="button" data-o="A">A：cRh</button><button type="button" data-o="B">B：mRm</button><button type="button" data-o="C">C：dRa</button><button type="button" data-o="D">D：a minimal</button><button type="button" data-o="E" class="on">E：lattice</button></div>
+      <div class="gbox" id="hbox"></div>
+      <p class="msg" id="hmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">cRh</p><p><b class="v">不正確，要選</b>c 往上只會到 f、g、k、l、m，到不了 h。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">mRm</p><p><b class="v">正確，不選</b>偏序有反身性，每個點都和自己有關係。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">dRa</p><p><b class="v">不正確，要選</b>a 在 d 下面，成立的是 aRd，不是 dRa。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">a is a minimal element</p><p><b class="v">正確，不選</b>a 下面沒有點。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">R is a lattice</p><p><b class="v">不正確，要選</b>a 和 c 沒有共同下界；l 和 m 也沒有共同上界。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">有向圖性質</span><div class="ansrow" data-ans="5"></div></div>
+  <div class="qa">
+    <p class="qq">Figure 2 的有向圖 G，哪些敘述<b>正確</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>先把邊讀出來：b→a、a→e、a→d、e→b、e→d、d→b、b→c、d→c，共 8 條。</p>
+      <ul>
+        <li><b>強連通</b>：任兩點都能順著箭頭互相走到。<b>弱連通</b>：忽略箭頭方向後連成一塊。</li>
+        <li><b>有向 Euler 路徑</b>（每條邊走一次）：最多一個點「出 − 入 = +1」當起點、一個點「= −1」當終點，其他點出入相等。</li>
+        <li><b>Hamilton 路徑</b>：每個點剛好經過一次。</li>
+        <li><b>平面圖</b>：能重新畫成邊不交叉。5 個點的圖裡只有 K5（10 條邊）不是平面圖。</li>
+      </ul>
+      <div class="scroll" style="margin-top:8px"><table class="t"><tr><th>點</th><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td></tr><tr><th>出度</th><td>2</td><td>2</td><td>0</td><td>2</td><td>2</td></tr><tr><th>入度</th><td>1</td><td>2</td><td>2</td><td>2</td><td>1</td></tr><tr><th>出 − 入</th><td class="bad">+1</td><td>0</td><td class="bad">−2</td><td>0</td><td class="bad">+1</td></tr></table></div>
+    </div>
+    <p class="tip"><b>判斷口訣</b>有點出度是 0，就不可能強連通；Euler 看出入度差，Hamilton 直接試著找一條。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>有向圖 G</h4>
+      <p class="sub">按按鈕看每個選項怎麼判斷。「改畫成平面」會把點移動到沒有交叉的位置。</p>
+      <div class="ctl" id="dopt"><button type="button" data-o="0" class="on">原圖</button><button type="button" data-o="A">A：強連通？</button><button type="button" data-o="D">D：Hamilton</button><button type="button" data-o="E">E：改畫成平面</button></div>
+      <div class="gbox" id="dbox"></div>
+      <p class="msg" id="dmsg"></p>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">G is strongly connected</p><p><b class="v">錯，不選</b>c 沒有任何出去的邊，從 c 哪裡都到不了。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">G is weakly connected</p><p><b class="v">對，要選</b>不看方向，五個點連成一塊。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">G has an Euler path</p><p><b class="v">錯，不選</b>a、e 出比入多 1，c 入比出多 2，不符合條件。（若當成無向圖，只有 a、e 是奇點會有 Euler 路徑，但題目是有向圖。）</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">G has a Hamilton path</p><p><b class="v">對，要選</b>a → e → d → b → c，每條邊都存在。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">G is a planar graph</p><p><b class="v">對，要選</b>只有 8 條邊，不是 K5。把 a 移到三角形 b-d-e 中間，c 放外面就沒交叉了。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">關係的性質</span><div class="ansrow" data-ans="6"></div></div>
+  <div class="qa">
+    <p class="qq">R = {(x,y) ∈ ℕ×ℕ | x 的質因數個數不比 y 多}，哪些<b>正確</b>？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>令 f(x) = x 的質因數個數，R 就是 f(x) ≤ f(y)。檢查四個性質：</p>
+      <ul>
+        <li><b>反身</b> xRx：f(x) ≤ f(x) ✓</li>
+        <li><b>對稱</b> xRy ⇒ yRx：2R6（1 ≤ 2），但 6 不 R 2 ✗</li>
+        <li><b>反對稱</b> xRy 且 yRx ⇒ x=y：2R3 且 3R2（都是 1 個質因數），但 2≠3 ✗</li>
+        <li><b>遞移</b>：≤ 會傳遞 ✓</li>
+      </ul>
+      <p style="margin-top:8px">偏序要「反身＋反對稱＋遞移」；等價關係要「反身＋對稱＋遞移」。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>「比某個數字的大小」這種關係，遇到數字相同但本身不同的兩個元素，反對稱就壞了。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">R is partial ordering</p><p><b class="v">錯，不選</b>不反對稱（2 和 3）。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">R is total-ordered</p><p><b class="v">錯，不選</b>全序要先是偏序。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">R is reflexive</p><p><b class="v">對，要選</b></p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">R is an equivalence relation</p><p><b class="v">錯，不選</b>不對稱（2 和 6）。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">Only 1 weakly connected component in its directed graph</p><p><b class="v">對，要選</b>任兩數的 f 值一定能比大小，所以任兩點之間至少有一條邊，全部連成一塊。例如 1 沒有質因數，1 連到所有數。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">可數與不可數</span><div class="ansrow" data-ans="7"></div></div>
+  <div class="qa">
+    <p class="qq">有價值的問題集合 V 與實數 ℝ 一樣大；所有 AI 軟體的集合 S，每個軟體是一串二進位字串，只能解一個問題。哪些正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>有限長的二進位字串可數</b>：按長度排，長度 1 的、長度 2 的……一個一個編號，全部編得完，所以 S 是可數無限。</li>
+        <li><b>ℝ 不可數</b>（Cantor 對角線論證），所以 |V| = |ℝ| &gt; |S|。</li>
+        <li>每個軟體只解一個問題，可數個軟體最多解可數個問題，永遠蓋不滿不可數的 V。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>程式、字串、有限描述都是可數的；只要對上實數就不夠用。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">There is a bijection between S and ℝ</p><p><b class="v">錯，不選</b>S 可數、ℝ 不可數。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">AI can solve all valuable problems, it just takes time</p><p><b class="v">錯，不選</b>可數個軟體解不完不可數個問題，跟花多久無關。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">Without other restrictions, |S| is ∞</p><p><b class="v">對，要選</b>字串長度沒有上限，有無限多個。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">|V| ≠ |S|, and |V| &gt; |S|</p><p><b class="v">對，要選</b></p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">AI may replace human beings someday in solving problems</p><p><b class="v">錯，不選</b>題目建立這個模型，就是要推出 AI 解得了的問題只佔一小部分，不能取代人。這句較主觀，但依題意不選。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">遞迴關係</span><div class="ansrow" data-ans="8"></div></div>
+  <div class="qa">
+    <p class="qq">用 1 元、2 元鈔票付 n 元的方法數 a<sub>n</sub>，a<sub>0</sub>=1、a<sub>1</sub>=1，遞迴式是哪個？</p>
+    <div class="concept"><h4>先懂這個：看最後一張鈔票</h4>
+      <ul>
+        <li>最後一張是 1 元：前面要湊 n−1 元，有 a<sub>n−1</sub> 種。</li>
+        <li>最後一張是 2 元：前面要湊 n−2 元，有 a<sub>n−2</sub> 種。</li>
+        <li>兩種情況不重疊，加起來 a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>，就是費氏數列：1, 1, 2, 3, 5, 8…</li>
+      </ul>
+      <p style="margin-top:8px">這裡把付錢的<b>順序</b>算成不同方法（1+2 和 2+1 不同），是課本這類題的標準設定。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>不確定時，直接算 a<sub>2</sub>、a<sub>3</sub> 去代選項：a<sub>2</sub>=2、a<sub>3</sub>=3。</p>
+  </div>
+  <div class="qw">
+    <div class="w">
+      <h4>列出所有付法</h4>
+      <p class="sub">選 n，看所有 1 元（藍）和 2 元（紅）的排法。</p>
+      <div class="ctl" id="pn"></div>
+      <p style="margin:0">a<sub id="pnn">5</sub> = <span class="big" id="pcnt">8</span> <span class="mute" id="pfm"></span></p>
+      <div class="seq" id="pseq"></div>
+    </div>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">a<sub>n</sub> = a<sub>n−1</sub> + 1</p><p><b class="v">錯</b>a<sub>3</sub> 會算成 3，但 a<sub>4</sub> 算成 4，實際是 5。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">a<sub>n</sub> = a<sub>n−2</sub> + 3</p><p><b class="v">錯</b>a<sub>2</sub> 會是 4，實際是 2。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">a<sub>n</sub> = 2a<sub>n−2</sub> + 1</p><p><b class="v">錯</b>a<sub>2</sub> 會是 3。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub></p><p><b class="v">對</b></p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">none of the above</p><p><b class="v">錯</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">演算法複雜度</span><div class="ansrow" data-ans="9"></div></div>
+  <div class="qa">
+    <p class="qq">關於演算法複雜度，哪些正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>Merge sort</b>：每次對半切，共 log n 層，每層合併花 n，Θ(n log n)。</li>
+        <li><b>Bubble sort</b>：兩層迴圈，Θ(n²)。</li>
+        <li><b>輾轉相除法</b>：Lamé 定理說除法次數不超過較小數位數的 5 倍，是 O(log min(a,b))；最差情況（相鄰費氏數）是 Θ(log n)。</li>
+        <li><b>Warshall 演算法</b>：三層迴圈，Θ(n³) 次位元運算。</li>
+        <li><b>TSP 旅行推銷員</b>：NP-hard（決策版本是 NP-complete）。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>常見演算法的複雜度要背熟：排序 n log n vs n²，Warshall、Floyd 都是 n³。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">merge sort is Θ(n log n)</p><p><b class="v">對，要選</b></p></div></li>
+    <li class="mb"><span class="mk">B</span><div><p class="en">Euclid’s algorithm for gcd(a,b) is Θ(log max(a,b))</p><p><b class="v">傾向選</b>以最差情況來看，兩個數都在 N 以內時，最多要 Θ(log N) 步，所以成立。不過嚴格說 a≫b 時步數只跟較小數有關，有人會認為該寫 log min，所以有爭議。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">bubble sort is Θ(n log n)</p><p><b class="v">錯，不選</b>Θ(n²)。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">Roy-Warshall transitive closure is Θ(n²) bit operations</p><p><b class="v">錯，不選</b>Θ(n³)。</p></div></li>
+    <li class="ok"><span class="mk">E</span><div><p class="en">traveling sales problem is NP-hard</p><p><b class="v">對，要選</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q10">
+  <div class="qh"><h3>第 10 題</h3><span class="tag">生成函數</span><span class="ask gift">送分</span></div>
+  <div class="qa">
+    <p class="qq">用生成函數 G(z) 解 a<sub>n</sub> = a<sub>n−1</sub> + 20a<sub>n−2</sub>，a<sub>0</sub>=−1、a<sub>1</sub>=−1。（考卷上註明此題送分，但方法很常考，還是要會。）</p>
+    <div class="concept"><h4>解題步驟</h4>
+      <ol>
+        <li>令 G(z) = Σ a<sub>n</sub>z<sup>n</sup>。遞迴式兩邊乘 z<sup>n</sup>、從 n=2 加總：<br>G − a<sub>0</sub> − a<sub>1</sub>z = z(G − a<sub>0</sub>) + 20z²G</li>
+        <li>整理：G(1 − z − 20z²) = a<sub>0</sub> + (a<sub>1</sub> − a<sub>0</sub>)z = −1 + 0·z，所以 <b>G = −1 / (1 − z − 20z²)</b>。</li>
+        <li>分母分解：1 − z − 20z² = (1 − 5z)(1 + 4z)。部分分式得 G = (−5/9)/(1−5z) + (−4/9)/(1+4z)。</li>
+        <li>用 1/(1−rz) = Σ r<sup>n</sup>z<sup>n</sup>：<b>a<sub>n</sub> = −5/9·5<sup>n</sup> − 4/9·(−4)<sup>n</sup></b>。驗算 a<sub>2</sub> = −1 + 20(−1) = −21 ✓</li>
+      </ol>
+    </div>
+    <p class="tip"><b>為什麼送分</b>照題目的數字，五個選項沒有一個對。選項 B、D、E 對應的是 a<sub>1</sub> = −2：此時分子變成 −1 − z，部分分式係數是 −2/3、−1/3。應該是題目把 a<sub>1</sub> 印錯了。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">G(z) = (1+z)/(1−z−20z²)</p><p><b class="v">錯</b>分子應為 −1。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">G(z) = (−1−z)/(1−z−20z²)</p><p><b class="v">照題目數字錯</b>a<sub>1</sub>=−2 時才對。</p></div></li>
+    <li class="no"><span class="mk">C</span><div><p class="en">G(z) = −6/(1−5z) + 5/(1+4z)</p><p><b class="v">錯</b>a<sub>0</sub> 會是 −1，但 a<sub>1</sub> 會是 −50。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">G(z) = (−2/3)/(1−5z) + (−1/3)/(1+4z)</p><p><b class="v">照題目數字錯</b>a<sub>1</sub>=−2 時才對。</p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">a<sub>n</sub> = −2/3·5<sup>n</sup> − 1/3·(−4)<sup>n</sup></p><p><b class="v">照題目數字錯</b>代 n=1 得 −2，不是 −1。</p></div></li>
+  </ol></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　線性代數</h2><p>11–15 複選全對才給分；16–35 是非題；36–40 多選每選項計分。是非題錯了會倒扣，沒把握的可以空著。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<section class="q nw" id="q11">
+  <div class="qh"><h3>第 11–15 題</h3><span class="tag">矩陣分解需要的條件</span></div>
+  <div class="qa">
+    <p class="qq">對每一種分解，選出矩陣 A 必須滿足的條件。條件選項：(A) 方陣但不對稱 (B) 方陣且對稱 (C) 各欄線性獨立 (D) 特徵向量線性獨立 (E) 正定。</p>
+    <div class="concept"><h4>先懂這個：五種分解</h4>
+      <ul>
+        <li><b>PDP⁻¹（對角化）</b>：P 的欄是特徵向量，要可逆，所以需要 n 個線性獨立的特徵向量。</li>
+        <li><b>QR</b>：對 A 的欄做 Gram-Schmidt 得到正交的 Q，課本要求各欄線性獨立。</li>
+        <li><b>PDPᵀ（正交對角化）</b>：P 是正交矩陣。課本定理：可正交對角化 ⇔ A 對稱。</li>
+        <li><b>λ<sub>1</sub>u<sub>1</sub>u<sub>1</sub>ᵀ + … （譜分解）</b>：就是 PDPᵀ 展開，條件同上。</li>
+        <li><b>RᵀR（Cholesky）</b>：需要對稱且正定。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>關於爭議</b>嚴格從邏輯看，能做 PDPᵀ 一定也有線性獨立的特徵向量（D），能做 Cholesky 也一定欄獨立（C）且有獨立特徵向量（D）。但這題考的是課本定理裡列的那個條件，建議照右邊作答。答案卡上斜線的就是邏輯上也成立的選項。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok" id="q11a"><span class="mk">11</span><div><p class="en">A = PDP⁻¹</p><p><b class="v">選 D</b>n 個線性獨立特徵向量。對稱、不對稱都可能對角化，所以不選 A。</p></div></li>
+    <li class="ok" id="q12"><span class="mk">12</span><div><p class="en">A = QR</p><p><b class="v">選 C</b>各欄線性獨立，Gram-Schmidt 才不會做出零向量。A 可以不是方陣。</p></div></li>
+    <li class="ok" id="q13"><span class="mk">13</span><div><p class="en">A = PDPᵀ</p><p><b class="v">選 B</b>（PDPᵀ）ᵀ = PDPᵀ，所以 A 一定對稱；反過來，對稱矩陣都能這樣分解。</p></div></li>
+    <li class="ok" id="q14"><span class="mk">14</span><div><p class="en">A = λ<sub>1</sub>u<sub>1</sub>u<sub>1</sub>ᵀ + … + λ<sub>n</sub>u<sub>n</sub>u<sub>n</sub>ᵀ</p><p><b class="v">選 B</b>譜分解就是 PDPᵀ 拆成一項一項，每項 u<sub>i</sub>u<sub>i</sub>ᵀ 都對稱。</p></div></li>
+    <li class="ok" id="q15"><span class="mk">15</span><div><p class="en">A = RᵀR（Cholesky）</p><p><b class="v">選 B、E</b>對稱正定。RᵀR 本身就對稱，且 xᵀRᵀRx = ‖Rx‖² &gt; 0。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q16">
+  <div class="qh"><h3>第 16–20 題</h3><span class="tag">可對角化的性質</span></div>
+  <div class="qa">
+    <p class="qq">若 n×n 矩陣 A 可對角化，下列敘述是否正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>可對角化 ⇔ 有 n 個線性獨立的特徵向量，A = PDP⁻¹。它<b>只</b>保證這件事，跟可不可逆、特徵值相不相異都沒有關係。</p>
+      <p style="margin:0">兩個萬用反例：<b>零矩陣</b>（本身就是對角矩陣，特徵值全 0、不可逆）、<b>單位矩陣 I</b>（特徵值全是 1，沒有相異）。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>是非題看到「一定」，先拿零矩陣和單位矩陣去撞。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no" id="q16a"><span class="mk">16</span><div><p class="en">0 is not the eigenvalue of A</p><p><b class="v">False</b>零矩陣可對角化，特徵值是 0。</p></div></li>
+    <li class="no" id="q17"><span class="mk">17</span><div><p class="en">A has n distinct eigenvalues</p><p><b class="v">False</b>單位矩陣只有特徵值 1。相異特徵值是「足以保證」可對角化，不是必要。</p></div></li>
+    <li class="no" id="q18"><span class="mk">18</span><div><p class="en">A is invertible</p><p><b class="v">False</b>零矩陣可對角化但不可逆。</p></div></li>
+    <li class="ok" id="q19"><span class="mk">19</span><div><p class="en">Aᵀ is also diagonalizable</p><p><b class="v">True</b>Aᵀ = (P⁻¹)ᵀ D Pᵀ，令 Q = (Pᵀ)⁻¹，就是 QDQ⁻¹。</p></div></li>
+    <li class="no" id="q20"><span class="mk">20</span><div><p class="en">The diagonalization is unique</p><p><b class="v">False</b>D 的特徵值可以換順序，P 的特徵向量可以乘任意非零倍數。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q21">
+  <div class="qh"><h3>第 21–25 題</h3><span class="tag">換基底的轉換矩陣</span></div>
+  <div class="qa">
+    <p class="qq">β = {b<sub>1</sub>, b<sub>2</sub>} 是 V 的基底，C = {c<sub>1</sub>, c<sub>2</sub>, c<sub>3</sub>} 是 W 的基底，T 的標準矩陣是 A（3×2，全是 1）。求 T 相對於 β、C 的矩陣 M。</p>
+    <div class="concept"><h4>解題步驟</h4>
+      <ol>
+        <li>M 的第 j 欄 = T(b<sub>j</sub>) 用 C 表示的座標，也就是解 [c<sub>1</sub> c<sub>2</sub> c<sub>3</sub>] x = T(b<sub>j</sub>)。</li>
+        <li>T(b<sub>1</sub>) = A(1, −2) = (−1, −1, −1)；T(b<sub>2</sub>) = A(3, 4) = (7, 7, 7) = −7·T(b<sub>1</sub>)，所以第 2 欄 = −7 × 第 1 欄。</li>
+        <li>解 x<sub>1</sub>c<sub>1</sub> + x<sub>2</sub>c<sub>2</sub> + x<sub>3</sub>c<sub>3</sub> = (−1,−1,−1)：前兩式相加得 x<sub>2</sub> = −2，再代回得 x<sub>3</sub> = −2/5、x<sub>1</sub> = −31/5。</li>
+      </ol>
+      <p style="margin-top:8px">照題目印的數字，M = <span class="mat" style="grid-template-columns:auto auto"><span>−31/5</span><span>217/5</span><span>−2</span><span>14</span><span>−2/5</span><span>14/5</span></span></p>
+      <p style="margin:0">五個選項列的數字組都不在 M 裡，全部 False。</p>
+    </div>
+    <p class="tip"><b>疑似印錯</b>若 c<sub>2</sub> 的第三個分量是 −9 而不是 9，第 1 欄會變成 (1, −2, −4)，第 2 欄是 (−7, 14, 28)，這時只有第 23 題是 True。所以 23 題有爭議，答案卡上用斜線標示。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no" id="q21a"><span class="mk">21</span><div><p class="en">1, 2, 4 are in M</p><p><b class="v">False</b></p></div></li>
+    <li class="no" id="q22"><span class="mk">22</span><div><p class="en">1, −2, 4 are in M</p><p><b class="v">False</b></p></div></li>
+    <li class="mb" id="q23"><span class="mk">23</span><div><p class="en">1, −2, −4 are in M</p><p><b class="v">照題目數字 False</b>若 c<sub>2</sub> 印錯則為 True，見左邊說明。</p></div></li>
+    <li class="no" id="q24"><span class="mk">24</span><div><p class="en">7, 14, 28 are in M</p><p><b class="v">False</b>就算照疑似正確的版本，第 2 欄是 −7，不是 7。</p></div></li>
+    <li class="no" id="q25"><span class="mk">25</span><div><p class="en">7, −14, 28 are in M</p><p><b class="v">False</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q26">
+  <div class="qh"><h3>第 26–30 題</h3><span class="tag">最小平方解</span></div>
+  <div class="qa">
+    <p class="qq">A 是 m×n 矩陣，Ax = b 無解（inconsistent），x̂ 是最小平方解。</p>
+    <div class="concept"><h4>先懂這個：一張圖看懂</h4>
+      <div class="fig"><svg viewBox="0 0 320 190" role="img" aria-label="b 投影到 Col A 的示意圖"><path d="M20 150 L120 95 L300 120 L200 175 Z" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="1.5"/><text x="232" y="168" font-size="14" fill="var(--blue)">Col A</text><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs><line x1="60" y1="140" x2="182" y2="30" stroke="currentColor" stroke-width="2.5" marker-end="url(#ar)"/><text x="188" y="30" font-size="15" font-weight="700" fill="currentColor">b</text><line x1="60" y1="140" x2="180" y2="133" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ar)" style="color:var(--blue)"/><text x="150" y="152" font-size="14" font-weight="700" fill="var(--blue)">Ax̂</text><line x1="182" y1="132" x2="182" y2="34" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/><text x="190" y="86" font-size="14" fill="var(--red)">b − Ax̂ ⟂ Col A</text><path d="M182 122 h-10 v10" fill="none" stroke="var(--red)"/></svg></div>
+      <ul>
+        <li>無解就是 b 不在 Col A 這個平面上。</li>
+        <li>最小平方解：在平面上找離 b 最近的點 Ax̂，也就是 b 的投影。</li>
+        <li>剩下的誤差 b − Ax̂ 垂直於整個 Col A，也就是在 Nul Aᵀ 裡，所以 Aᵀ(b − Ax̂) = 0，這就是正規方程 AᵀAx̂ = Aᵀb。</li>
+        <li>正規方程<b>永遠有解</b>；AᵀA 可逆（A 的欄獨立）時解唯一，不可逆時有無限多個。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>Ax̂ 一定在 Col A 上；誤差一定垂直 Col A；x̂ 唯不唯一看 A 的欄是否獨立。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok" id="q26a"><span class="mk">26</span><div><p class="en">b is exactly not in Col A</p><p><b class="v">True</b>無解的定義。</p></div></li>
+    <li class="no" id="q27"><span class="mk">27</span><div><p class="en">x̂ is not a unique solution</p><p><b class="v">False</b>A 的欄獨立時 x̂ 唯一。不能說它一定不唯一。</p></div></li>
+    <li class="mb" id="q28"><span class="mk">28</span><div><p class="en">If AᵀA is not invertible, then the system has no solution</p><p><b class="v">傾向 False</b>正規方程 AᵀAx = Aᵀb 永遠有解，AᵀA 不可逆只是解有無限多個。若把「the system」解讀成原本的 Ax = b，它本來就無解，會變成 True，所以有爭議；依出題意圖選 False。</p></div></li>
+    <li class="no" id="q29"><span class="mk">29</span><div><p class="en">Ax̂ is not always in Col A</p><p><b class="v">False</b>任何 Ax 都在 Col A 裡。</p></div></li>
+    <li class="ok" id="q30"><span class="mk">30</span><div><p class="en">b − Ax̂ is always in Nul Aᵀ</p><p><b class="v">True</b>誤差垂直於 Col A，(Col A)<sup>⟂</sup> = Nul Aᵀ。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q31">
+  <div class="qh"><h3>第 31–35 題</h3><span class="tag">共變異數矩陣</span></div>
+  <div class="qa">
+    <p class="qq">若 C 是 n×n 的共變異數矩陣（covariance matrix），下列敘述是否正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li>共變異數矩陣 C = (1/(N−1))·XXᵀ（X 是減掉平均後的資料），所以它一定<b>對稱</b>且<b>半正定</b>：特徵值全部 ≥ 0。</li>
+        <li>對稱 ⇒ 一定有 n 個互相正交的特徵向量（譜定理）。</li>
+        <li>半正定不等於正定：資料有某個方向完全沒變化時，會有 0 特徵值。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>共變異數＝對稱＋半正定。能保證的是「正交特徵向量」和「特徵值 ≥ 0」。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok" id="q31a"><span class="mk">31</span><div><p class="en">C always has n orthogonal eigenvectors</p><p><b class="v">True</b>對稱矩陣都能正交對角化。</p></div></li>
+    <li class="no" id="q32"><span class="mk">32</span><div><p class="en">C always has n distinct real eigenvalues</p><p><b class="v">False</b>特徵值一定是實數，但可以重複，例如 C = I。</p></div></li>
+    <li class="no" id="q33"><span class="mk">33</span><div><p class="en">C has positive and negative eigenvalues but no zero eigenvalues</p><p><b class="v">False</b>特徵值都 ≥ 0，不會有負的，且可以有 0。</p></div></li>
+    <li class="ok" id="q34"><span class="mk">34</span><div><p class="en">C can always be decomposed into AAᵀ</p><p><b class="v">True</b>C = PDPᵀ，D 對角線都 ≥ 0，取 A = PD<sup>1/2</sup> 就得 AAᵀ = C。</p></div></li>
+    <li class="no" id="q35"><span class="mk">35</span><div><p class="en">C is exactly positive definite</p><p><b class="v">False</b>只保證半正定。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q36">
+  <div class="qh"><h3>第 36 題</h3><span class="tag">解線性系統的計算量</span><div class="ansrow" data-ans="36"></div></div>
+  <div class="qa">
+    <p class="qq">解 n×n 系統 Ax = b 的各種方法，計算量的敘述哪些正確？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>LU 分解</b>：做高斯消去，要消 n 欄、每次影響約 n×n 個數，約 (2/3)n³。</li>
+        <li><b>回代</b>：第 i 列只要算 n−i 個乘法，加總約 n²/2。</li>
+        <li><b>Jacobi 一次迭代</b>：就是做一次矩陣乘向量。每列最多 3 個非零元素，每列 3 次乘法，共 3n，正比於 n。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>分解 n³、回代 n²、稀疏矩陣迭代一次 n。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">LU factorization ∝ n²</p><p><b class="v">錯，不選</b>∝ n³。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">Backward substitution on dense upper triangular ∝ n²</p><p><b class="v">對，要選</b></p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">≤ 3 non-zeros per row: each Jacobi iteration ∝ n</p><p><b class="v">對，要選</b></p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">… each Jacobi iteration ∝ n³</p><p><b class="v">錯，不選</b></p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">None</p><p><b class="v">錯，不選</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q37">
+  <div class="qh"><h3>第 37 題</h3><span class="tag">可用的解法</span><div class="ansrow" data-ans="37"></div></div>
+  <div class="qa">
+    <p class="qq">A 是對稱、對角佔優的 n×n 方陣，哪些方法能解 Ax = b？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <ul>
+        <li><b>對角佔優</b>：每列對角線元素的絕對值大於同列其他元素絕對值的總和。這保證 A <b>可逆</b>。</li>
+        <li>嚴格對角佔優保證 <b>Jacobi</b> 和 <b>Gauss-Seidel</b> 迭代一定收斂。</li>
+        <li>A 可逆 ⇒ 帶 pivoting 的 LU 一定能做。</li>
+        <li>正規方程 AᵀAx = Aᵀb：A 可逆時 AᵀA 也可逆，解和原方程一樣。數值上比較不穩（條件數變平方），但「能用」。</li>
+      </ul>
+    </div>
+    <p class="tip"><b>判斷口訣</b>對角佔優＝可逆＋迭代法收斂，四種方法都行。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">LU factorization with full pivoting</p><p><b class="v">可以，要選</b></p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">System of normal equations</p><p><b class="v">可以，要選</b>不是最好的方法，但解得出來。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">Gauss-Seidel method</p><p><b class="v">可以，要選</b></p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">Jacobi method</p><p><b class="v">可以，要選</b></p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">None</p><p><b class="v">不選</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q38">
+  <div class="qh"><h3>第 38 題</h3><span class="tag">ℝ³ 的基底</span><div class="ansrow" data-ans="38"></div></div>
+  <div class="qa">
+    <p class="qq">哪一組向量是 ℝ³ 的基底？</p>
+    <div class="concept"><h4>先懂這個</h4>
+      <p>ℝ³ 的基底要剛好 3 個、而且線性獨立。把三個向量排成矩陣，<b>行列式 ≠ 0</b> 就是基底。</p>
+      <p style="margin:0">3×3 行列式：沿第一列展開，a(ei−fh) − b(di−fg) + c(dh−eg)。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>B 是經典的 1~9 矩陣，第三列 = 2×第二列 − 第一列，行列式必為 0，背起來。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">{[1,2,3], [−1,0,1], [4,9,7]}</p><p><b class="v">是，要選</b>det = 1(0−9) − 2(−7−4) + 3(−9−0) = −9 + 22 − 27 = −14 ≠ 0。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">{[1,4,7], [2,5,8], [3,6,9]}</p><p><b class="v">不是</b>[3,6,9] = 2[2,5,8] − [1,4,7]，det = 0。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">{[1,0,−1], [2,1,−1], [−2,1,4]}</p><p><b class="v">是，要選</b>det = 1(4+1) − 0 + (−1)(2+2) = 1 ≠ 0。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">{[4,0,0], [0,0,5], [0,3,0]}</p><p><b class="v">是，要選</b>就是三個座標軸方向乘上倍數，det = 4(0−15) = −60。</p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">All</p><p><b class="v">不選</b>B 不是。</p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q39">
+  <div class="qh"><h3>第 39 題</h3><span class="tag">零空間的基底</span><div class="ansrow" data-ans="39"></div></div>
+  <div class="qa">
+    <p class="qq">A 是 4×5 矩陣，哪些向量組成 Nul A 的基底？</p>
+    <div class="concept"><h4>解題步驟</h4>
+      <ol>
+        <li><b>檢查在不在零空間</b>：把向量代進去算 Av，要等於 0 向量。只要第一列算出不是 0 就可以淘汰。</li>
+        <li><b>數維度</b>：A 化簡後 rank = 3，nullity = 5 − 3 = 2，所以基底剛好要 2 個向量。</li>
+        <li>B、C 都讓 Av = 0，而且不成比例（線性獨立），正好 2 個，就是一組基底。</li>
+      </ol>
+      <p style="margin-top:8px">例：選項 A 的第一列 1(−3) + 1(2) + 3(1) + 1(−1) + 6(1) = 7 ≠ 0，淘汰。選項 B 第一列 −1 − 2 + 3 + 0 + 0 = 0 ✓，四列都 0。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>考場不用解整個方程，先拿選項代第一列快速淘汰，再用 rank 數該有幾個。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="no"><span class="mk">A</span><div><p class="en">[−3, 2, 1, −1, 1]</p><p><b class="v">不選</b>Av = (7, −10, 17, −2) ≠ 0。</p></div></li>
+    <li class="ok"><span class="mk">B</span><div><p class="en">[−1, −2, 1, 0, 0]</p><p><b class="v">要選</b>Av = 0。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">[1, −3, 0, −4, 1]</p><p><b class="v">要選</b>Av = 0。</p></div></li>
+    <li class="no"><span class="mk">D</span><div><p class="en">[2, −1, 0, 1, −1]</p><p><b class="v">不選</b>Av = (−4, 7, −11, 5) ≠ 0。</p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">None</p><p><b class="v">不選</b></p></div></li>
+  </ol></div>
+</section>
+
+<section class="q nw" id="q40">
+  <div class="qh"><h3>第 40 題</h3><span class="tag">看懂程式：行列式</span><div class="ansrow" data-ans="40"></div></div>
+  <div class="qa">
+    <p class="qq">Python 函式 Fun 做某種矩陣運算，哪些輸入讓 Fun 輸出 0？</p>
+    <div class="concept"><h4>先看懂程式</h4>
+      <ul>
+        <li><code>FunSub(m, i, j)</code>：把第 i 列和第 j 欄刪掉，剩下的子矩陣（minor）。</li>
+        <li><code>Fun</code>：2×2 時回傳 ad − bc；否則沿第一列展開，每項是 (−1)<sup>c</sup>·m[0][c]·Fun(子矩陣)。</li>
+        <li>這就是<b>餘因子展開算行列式</b>。問題變成：哪些矩陣的行列式是 0？</li>
+      </ul>
+      <p style="margin-top:8px">行列式為 0 的快速判斷：有兩欄（列）相同、某欄（列）是另一個的倍數、或是乘積裡有一個行列式為 0。</p>
+    </div>
+    <p class="tip"><b>判斷口訣</b>先找重複或成倍數的列和欄，找不到才真的展開算。</p>
+  </div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">A</span><div><p class="en">[[7,9,9],[3,2,2],[5,3,3]]</p><p><b class="v">輸出 0，要選</b>第 2、3 欄完全相同。</p></div></li>
+    <li class="no"><span class="mk">B</span><div><p class="en">4×4，最後一列 [3,6,9,12]</p><p><b class="v">不選</b>3×第一列是 [3,6,9,18]，差了最後一個數，不是倍數。實際算出 det = −132。</p></div></li>
+    <li class="ok"><span class="mk">C</span><div><p class="en">4×4，最後一列 [3,6,9,18]</p><p><b class="v">輸出 0，要選</b>最後一列剛好是第一列的 3 倍。</p></div></li>
+    <li class="ok"><span class="mk">D</span><div><p class="en">兩個 3×3 矩陣相乘</p><p><b class="v">輸出 0，要選</b>det(XY) = det X · det Y。第二個矩陣第 1、3 欄相同，det = 0，乘起來就是 0。</p></div></li>
+    <li class="no"><span class="mk">E</span><div><p class="en">All</p><p><b class="v">不選</b>B 不是 0。</p></div></li>
+  </ol></div>
+</section>
+
+<p class="foot" style="padding-bottom:72px">答案為依課本（Rosen 離散數學、Lay 線性代數）推導並以程式驗算的參考解，非校方公布答案；標示斜線的題目有不同解讀。</p>
+</div></div>
+
+<a class="back" href="#card" id="backBtn" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+try{const bk=document.getElementById('backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe(document.getElementById('card'))}catch(e){const b=document.getElementById('backBtn');if(b)b.hidden=false}
+const ANS={1:'BCE',2:'ABCDE',3:'CDE',4:'ACE',5:'BDE',6:'CE',7:'CD',8:'D',9:'ABE',10:'',11:'D',12:'C',13:'B',14:'B',15:'BE',36:'BC',37:'ABCD',38:'ACD',39:'BC',40:'ACD'};
+const DSP={9:'B',13:'D',14:'D',15:'CD'};
+const NEG=[1,2,3,4];
+const LINK={11:'q11a',12:'q12',13:'q13',14:'q14',15:'q15'};
+const bubs=i=>'ABCDE'.split('').map(l=>`<span class="bub${ANS[i].includes(l)?' on':''}${(DSP[i]||'').includes(l)?' dsp':''}">${l}</span>`).join('');
+const row=i=>`<a class="row" href="#${LINK[i]||'q'+i}"><span class="n">${i}</span>${NEG.includes(i)?'<span class="bdg">找錯</span>':i===10?'<span class="bdg gift">送分</span>':'<span class="bdg blank"></span>'}${bubs(i)}</a>`;
+const rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+$('#c1').innerHTML=rng(1,10).map(row).join('');
+$('#c2').innerHTML=rng(11,15).map(row).join('');
+$('#c3').innerHTML=rng(36,40).map(row).join('');
+const TF={16:'F',17:'F',18:'F',19:'T',20:'F',21:'F',22:'F',23:'F',24:'F',25:'F',26:'T',27:'F',28:'F',29:'F',30:'T',31:'T',32:'F',33:'F',34:'T',35:'F'};
+const TFD=[23,28];const TFL={16:'q16a',21:'q21a',26:'q26a',31:'q31a'};
+$('#c4').innerHTML=rng(16,35).map(i=>`<a class="tfc" href="#${TFL[i]||'q'+i}"><span>${i}</span><b class="${TFD.includes(i)?'d':''}">${TF[i]==='T'?'A':'B'}</b></a>`).join('');
+$$('[data-ans]').forEach(el=>{el.innerHTML=bubs(+el.dataset.ans)});
+
+/* Q4 Hasse */
+try{
+  const P={l:[0,0],m:[2,0],j:[0,1],k:[1,1],i:[0,2],h:[1,2],g:[2,2],d:[0,3],e:[1,3],f:[2,3],a:[0,4],b:[1,4],c:[2,4]};
+  const CV=[['a','d'],['b','d'],['b','e'],['c','f'],['d','i'],['d','h'],['e','h'],['f','g'],['i','j'],['h','j'],['h','k'],['g','k'],['j','l'],['k','l'],['k','m']];
+  const upA={},dnA={};Object.keys(P).forEach(x=>{upA[x]=[];dnA[x]=[]});CV.forEach(([lo,hi])=>{upA[lo].push(hi);dnA[hi].push(lo)});
+  const reach=(x,adj)=>{const s=new Set([x]),st=[x];while(st.length){const v=st.pop();adj[v].forEach(w=>{if(!s.has(w)){s.add(w);st.push(w)}})}return s};
+  const box=$('#hbox');let st={sel:null,up:new Set(),dn:new Set(),ring:new Set()},lw=0;
+  function draw(){const W=Math.min(box.clientWidth||300,460),H=300,mx=W*.18,sx=(W-2*mx)/2,top=22,sy=(H-44)/4;
+    const X=n=>mx+P[n][0]*sx,Y=n=>top+P[n][1]*sy;
+    let g=CV.map(([lo,hi])=>`<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" class="ge"/>`).join('');
+    Object.keys(P).forEach(n=>{let c='gn';if(n===st.sel)c+=' sel';else if(st.up.has(n))c+=' up';else if(st.dn.has(n))c+=' dn';if(st.ring.has(n))c+=' ring';g+=`<g class="${c}" data-n="${n}" role="button" tabindex="0" aria-label="節點 ${n}"><circle cx="${X(n)}" cy="${Y(n)}" r="15"/><text x="${X(n)}" y="${Y(n)+5}" text-anchor="middle">${n}</text></g>`});
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hasse 圖">${g}</svg>`}
+  function pick(n){const up=reach(n,upA),dn=reach(n,dnA);up.delete(n);dn.delete(n);st={sel:n,up,dn,ring:new Set()};draw();
+    $('#hmsg').textContent=`${n} 往上能到 ${[...up].join('、')||'（沒有）'}，所以 ${n}R 這些點；往下有 ${[...dn].join('、')||'（沒有）'}，這些點 R ${n}。`+(dn.size?'':` ${n} 是 minimal。`)+(up.size?'':` ${n} 是 maximal。`)}
+  const OPT={A(){pick('c');st.ring=new Set(['h']);draw();$('#hmsg').textContent='c 往上只到 f、g、k、l、m（藍色），h（黃圈）不在裡面，所以 cRh 不成立，A 是錯誤敘述。'},
+    B(){st={sel:'m',up:new Set(),dn:new Set(),ring:new Set()};draw();$('#hmsg').textContent='偏序一定反身，每個點都和自己有關係，mRm 成立。Hasse 圖只是把自己連自己的線省略不畫。'},
+    C(){pick('d');st.ring=new Set(['a']);draw();$('#hmsg').textContent='d 往上是 i、h、j、k、l、m（藍色）；a 在 d 下面（紅色）。成立的是 aRd，dRa 不成立，C 是錯誤敘述。'},
+    D(){pick('a');$('#hmsg').textContent='a 下面沒有任何點，所以 a 是 minimal，D 正確。'},
+    E(){st={sel:null,up:new Set(),dn:new Set(),ring:new Set(['a','c','l','m'])};draw();$('#hmsg').textContent='最底層有 a、b、c 三個點：a 和 c 往下沒有任何共同的點，沒有最大下界。最頂層 l、m 也沒有共同上界。只要有一對找不到，就不是 lattice。'}};
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(!t)return;$$('#hopt button').forEach(x=>x.classList.remove('on'));pick(t.dataset.n)});
+  box.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.closest('[data-n]');if(t){e.preventDefault();pick(t.dataset.n)}});
+  $('#hopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#hopt button').forEach(x=>x.classList.toggle('on',x===b));OPT[b.dataset.o]()});
+  const ro=new ResizeObserver(()=>{if(box.clientWidth!==lw){lw=box.clientWidth;draw()}});ro.observe(box);
+  OPT.E();
+}catch(e){console.error(e)}
+
+/* Q5 digraph */
+try{
+  const P0={a:[0,0],b:[2,0],c:[3,.75],d:[2,1.5],e:[0,1.5]},P1={a:[1.3,1.05],b:[1.3,0],c:[3,.75],d:[2.4,1.8],e:[.2,1.8]};
+  const E=[['b','a'],['a','e'],['a','d'],['e','b'],['e','d'],['d','b'],['b','c'],['d','c']];
+  const HP=[['a','e'],['e','d'],['d','b'],['b','c']];
+  const box=$('#dbox');let pos=JSON.parse(JSON.stringify(P0)),mode='0',hp=0,tm=null,raf=null,lw=0;
+  const MSG={'0':'8 條有向邊。注意 c 只有進來的箭頭，沒有出去的。','A':'c（紅框）的出度是 0，從 c 出發哪裡都到不了，所以不是強連通。但忽略方向時全部連在一起，是弱連通（B 對）。','E':'把 a 移進三角形 b-d-e 裡面，c 放在 b-d 邊外側，8 條邊就沒有任何交叉，所以是平面圖（E 對）。'};
+  function draw(){const W=box.clientWidth||300,H=230,mx=26,sx=(W-2*mx)/3,top=26,sy=(H-52)/1.8,r=16;
+    const X=n=>mx+pos[n][0]*sx,Y=n=>top+pos[n][1]*sy;
+    let g='<defs><marker id="dg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker><marker id="db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
+    const done=new Set(HP.slice(0,hp).map(x=>x.join('')));
+    E.forEach(([u,v])=>{const x1=X(u),y1=Y(u),x2=X(v),y2=Y(v),L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,on=mode==='D'&&done.has(u+v);
+      g+=`<line x1="${x1+ux*r}" y1="${y1+uy*r}" x2="${x2-ux*(r+3)}" y2="${y2-uy*(r+3)}" class="ge${on?' on':''}" marker-end="url(#${on?'db':'dg'})"/>`});
+    Object.keys(pos).forEach(n=>{let c='gn';if(mode==='A'&&n==='c')c+=' ring';if(mode==='D'&&(hp>0&&HP.slice(0,hp).some(([u,v])=>u===n||v===n)))c+=' up';g+=`<g class="${c}"><circle cx="${X(n)}" cy="${Y(n)}" r="${r}"/><text x="${X(n)}" y="${Y(n)+5}" text-anchor="middle">${n}</text></g>`});
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="有向圖 G">${g}</svg>`}
+  function morph(to){cancelAnimationFrame(raf);const from=JSON.parse(JSON.stringify(pos));const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){pos=JSON.parse(JSON.stringify(to));draw();return}const t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;Object.keys(pos).forEach(n=>{pos[n]=[from[n][0]+(to[n][0]-from[n][0])*e,from[n][1]+(to[n][1]-from[n][1])*e]});draw();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+  function set(m){mode=m;if(tm){clearInterval(tm);tm=null}
+    if(m==='E'){morph(P1)}else{morph(P0)}
+    if(m==='D'){hp=0;$('#dmsg').textContent='從 a 出發……';tm=setInterval(()=>{hp++;draw();if(hp>=HP.length){clearInterval(tm);tm=null;$('#dmsg').textContent='a → e → d → b → c，五個點各經過一次，是 Hamilton 路徑（D 對）。'}else $('#dmsg').textContent='走到 '+HP[hp-1][1]+'……'},700)}
+    else{hp=0;$('#dmsg').textContent=MSG[m]}draw()}
+  $('#dopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#dopt button').forEach(x=>x.classList.toggle('on',x===b));set(b.dataset.o)});
+  const ro=new ResizeObserver(()=>{if(box.clientWidth!==lw){lw=box.clientWidth;draw()}});ro.observe(box);
+  set('0');
+}catch(e){console.error(e)}
+
+/* Q8 payments */
+try{
+  const gen=n=>n===0?[[]]:n<0?[]:[...gen(n-1).map(s=>[...s,1]),...gen(n-2).map(s=>[...s,2])];
+  $('#pn').innerHTML=rng(1,7).map(n=>`<button type="button" data-n="${n}"${n===5?' class="on"':''}>n = ${n}</button>`).join('');
+  function show(n){const L=gen(n);$('#pnn').textContent=n;$('#pcnt').textContent=L.length;
+    const ends1=L.filter(s=>s[s.length-1]===1).length,ends2=L.length-ends1;
+    $('#pfm').textContent=n>=2?`＝ 最後是 1 元的 ${ends1} 種（a${n-1}）＋ 最後是 2 元的 ${ends2} 種（a${n-2}）`:'';
+    $('#pseq').innerHTML=L.map(s=>`<span>${s.map(v=>`<b style="color:var(--${v===1?'blue':'red'})">${v}</b>`).join('+')}</span>`).join('')}
+  $('#pn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#pn button').forEach(x=>x.classList.toggle('on',x===b));show(+b.dataset.n)});
+  show(5);
+}catch(e){console.error(e)}
+}
+</script>
+
+</body>
+</html>

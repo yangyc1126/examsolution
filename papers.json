@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ncu-110-hw",
+    "school": "中央",
+    "year": 110,
+    "dept": "資工類",
+    "category": "硬體",
+    "subject": "計算機組織與作業系統",
+    "url": "solutions/ncu-110-hw.html",
+    "quick": "1 ab　2 de　3 bc　4 abc　5 b　6 acd　7 bc　8 ace　9 cd　10 bce\n11 abcd　12 bd　13 c　14 bd　15 ab　16 d　17 de　18 a　19 b　20 c",
+    "note": "第 9 題 a 有爭議。"
+  },
+  {
+    "id": "ncu-110-sw",
+    "school": "中央",
+    "year": 110,
+    "dept": "資工類",
+    "category": "軟體",
+    "subject": "資料結構與演算法",
+    "url": "solutions/ncu-110-sw.html",
+    "quick": "1 AC　2 AD　3 B　4 AB　5 ABC　6 AD　7 ADE　8 ABD　9 ABD　10 BC",
+    "note": "第 2、3、6、8 題選錯誤的；選錯倒扣 1.5 分。第 2 題 C 有爭議。"
+  },
+  {
+    "id": "ncu-110-math",
+    "school": "中央",
+    "year": 110,
+    "dept": "資工類",
+    "category": "數學",
+    "subject": "離散數學與線性代數",
+    "url": "solutions/ncu-110-math.html",
+    "quick": "離散 1–10：BCE／ABCDE／CDE／ACE／BDE／CE／CD／D／ABE／送分\n線代 11–15：D／C／B／B／BE\n是非 16–35：只有 19、26、30、31、34 是 True\n線代 36–40：BC／ABCD／ACD／BC／ACD",
+    "note": "第 1–4 題選錯誤的。第 10 題送分；21–25 疑似印錯。"
+  }
+]
