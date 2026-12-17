@@ -31,5 +31,16 @@
     "url": "solutions/ncu-110-math.html",
     "quick": "離散 1–10：BCE／ABCDE／CDE／ACE／BDE／CE／CD／D／ABE／送分\n線代 11–15：D／C／B／B／BE\n是非 16–35：只有 19、26、30、31、34 是 True\n線代 36–40：BC／ABCD／ACD／BC／ACD",
     "note": "第 1–4 題選錯誤的。第 10 題送分；21–25 疑似印錯。"
+  },
+  {
+    "id": "ccu-110-math",
+    "school": "中正",
+    "year": 110,
+    "dept": "資訊工程學系甲、乙組",
+    "category": "數學",
+    "subject": "數學",
+    "url": "solutions/ccu-110-math.html",
+    "quick": "線代 1–5：1 rank 3、nullity 2／2 {v₁,v₃}→加 e₁／3 (1,2,1)/√6、(1,0,−1)/√2；最近點 (2/3,1/3,−1/3)／4 v₃=±(√2/6)(1,4,−1)、[T]_B=[[0,0,1],[0,−5,0],[1,0,0]]、P[T]_BPᵀ／5 QR 要欄獨立、SVD 任何矩陣\n離散 6–10：6 T F F F F／7 178、x≡136／8 8 個／9 aₙ=aₙ₋₁+aₙ₋₂，a₁=2、a₂=3，34／10 9 個點、x(x−1)/2−y",
+    "note": "全部問答題，沒有倒扣。2(a)(b)、4(a) 答案不唯一。"
   }
 ]
