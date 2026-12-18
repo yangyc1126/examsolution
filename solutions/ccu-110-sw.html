@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中正 110 軟體設計詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中正 110 軟體設計</h1>
+      <p class="lead">資訊工程學系甲組，C/C++、資料結構、演算法、C 程式設計。選擇題逐選項講，C++ 虛擬函式、DFS 找關節點、重建二元樹、Dijkstra、KMP failure function、BST 搜尋都有可以按的動畫。</p>
+    </div>
+    <div class="rules">
+      <div><b>1–6 題</b>圈選或選擇（a–f），共 50 分。第 2 題要寫出完整輸出。</div>
+      <div><b>7–12 題</b>演算法問答，共 25 分。第 10、11 題明說只答 yes/no 不給分，要寫理由。</div>
+      <div><b>13–15 題</b>C 程式除錯、寫函式、說明函式庫，共 25 分。改錯題要解釋每一處修改。</div>
+      <div><b>爭議</b>1.1(b) 單獨一行沒有初始化、5.2 和 5.3 依 Dijkstra 版本不同，答案會不同，詳見各題。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+        <div class="csec"><h4>C++（1–2）</h4>
+          <a class="row" href="#q1"><span class="n">1.1</span><span class="at"><i>a</i>No　<i>b</i>Yes <span class="flag alt">爭議</span></span></a>
+          <a class="row" href="#q1"><span class="n">1.2</span><span class="at"><i>a</i>Compiles　<i>b</i>Violates const-ness　<i>c</i>Violates const-ness</span></a>
+          <a class="row" href="#q2"><span class="n">2a</span><span class="at">A::A() → B::B() → A::~A()</span></a>
+          <a class="row" href="#q2"><span class="n">2b</span><span class="at"><i>甲</i>B::f1,　<i>乙</i>A::f2,　<i>丙</i>B::f3, C::f2,　<i>丁</i>B::f3,　<i>戊</i>B::f3, C::f2, A::f1,　<i>己</i>compiler error</span></a>
+        </div>
+        <div class="csec"><h4>資料結構（3–6）</h4>
+          <a class="row" href="#q3"><span class="n">3.1</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub on">e</span><span class="bub">f</span></span><span class="tp">DFS 樹</span></a>
+          <a class="row" href="#q3"><span class="n">3.2</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub on">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">dfn</span></a>
+          <a class="row" href="#q3"><span class="n">3.3</span><span class="bubs"><span class="bub">a</span><span class="bub on">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">low</span></a>
+          <a class="row" href="#q3"><span class="n">3.4</span><span class="bubs"><span class="bub on">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">關節點</span></a>
+          <a class="row" href="#q4"><span class="n">4</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub on">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">重建二元樹</span></a>
+          <a class="row" href="#q5"><span class="n">5.1</span><span class="bubs"><span class="bub">a</span><span class="bub on">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">選點順序</span></a>
+          <a class="row" href="#q5"><span class="n">5.2</span><span class="bubs"><span class="bub alt">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub on">e</span><span class="bub">f</span></span><span class="tp"><span class="flag alt">爭議</span>距離</span></a>
+          <a class="row" href="#q5"><span class="n">5.3</span><span class="bubs"><span class="bub on">a</span><span class="bub alt">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub">e</span></span><span class="tp"><span class="flag alt">爭議</span>A→D</span></a>
+          <a class="row" href="#q6"><span class="n">6</span><span class="bubs"><span class="bub on">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub">d</span><span class="bub">e</span><span class="bub">f</span></span><span class="tp">failure</span></a>
+        </div>
+        <div class="csec"><h4>演算法（7–12）</h4>
+          <a class="row" href="#q7"><span class="n">7</span><span class="at">T(n) = O(n)（其實是 Θ(n)）</span></a>
+          <a class="row" href="#q8"><span class="n">8</span><span class="at">T(n) = Ω(n² lg n)</span></a>
+          <a class="row" href="#q9"><span class="n">9</span><span class="at">成立（最壞情況），用決策樹證明</span></a>
+          <a class="row" href="#q10"><span class="n">10</span><span class="at">不一定，還需要 greedy-choice property</span></a>
+          <a class="row" href="#q11"><span class="n">11</span><span class="at">不會比較快：Johnson 自己就要跑一次 Bellman-Ford</span></a>
+          <a class="row" href="#q12"><span class="n">12</span><span class="at"><i>a</i>Y Y N　<i>b</i>Y Y Y（用 greedy 就夠）</span></a>
+        </div>
+        <div class="csec"><h4>C 程式（13–15）</h4>
+          <a class="row" href="#q13"><span class="n">13</span><span class="at">&amp;X、X % 2 == 0、int main</span></a>
+          <a class="row" href="#q14"><span class="n">14</span><span class="at">strcmp 比較，小往左、大往右</span></a>
+          <a class="row" href="#q15"><span class="n">15</span><span class="at">strcmp 回傳 &lt;0/0/&gt;0；strdup 用 malloc 複製字串</span></a>
+        </div>
+      </div>
+      <div class="legend"><span><span class="bub on">c</span>答案</span><span><span class="bub alt">a</span>另一種解讀的答案</span></div>
+    </div>
+    <aside class="cheat">
+      <h2>入門小抄</h2>
+      <p>這份考卷會用到的名詞，括號是題號。</p>
+      <dl class="cs">
+        <dt>T *p</dt><dd>指標：存放「另一個變數的位址」<small>（1、14）</small></dd>
+        <dt>T &amp;r</dt><dd>參考：另一個變數的別名，宣告時一定要綁定<small>（1）</small></dd>
+        <dt>const</dt><dd>不能改。const 在 * 左邊管「指到的東西」，在右邊管「指標本身」<small>（1）</small></dd>
+        <dt>virtual</dt><dd>虛擬函式：執行時依「物件真正的型別」決定呼叫誰<small>（2）</small></dd>
+        <dt>DFS</dt><dd>深度優先搜尋：一路往下走到底再退回來<small>（3）</small></dd>
+        <dt>traversal</dt><dd>走訪順序：pre 根左右、in 左根右、post 左右根<small>（4）</small></dd>
+        <dt>Dijkstra</dt><dd>每次挑目前最近的點確定距離；遇到負邊會出錯<small>（5、11）</small></dd>
+        <dt>Θ / O / Ω</dt><dd>剛好 / 上界 / 下界，描述成長速度<small>（7–9）</small></dd>
+        <dt>DP / greedy</dt><dd>動態規劃比較所有選擇；貪婪每步只挑眼前最好的<small>（10、12）</small></dd>
+        <dt>BST</dt><dd>二元搜尋樹：左子樹都比根小、右子樹都比根大<small>（14）</small></dd>
+        <dt>'\0'</dt><dd>C 字串結尾的空字元<small>（15）</small></dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　C++（1–2，25 分）</h2><p>const、指標、參考的宣告要「從右往左讀」；虛擬函式要分清楚「指標的型別」和「物件真正的型別」。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<!-- Q1 -->
+<section class="q nw" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">指標、參考與 const</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <div class="qq">1.1 下列宣告能否編譯？(a) <code>int &amp;* a1;</code>　(b) <code>int *&amp; a2;</code><br>1.2 已知 <code>const int* cip;</code>，圈出結果（Compiles／Invalid syntax／Violates const-ness）：(a) <code>const int** b1 = &amp;cip;</code>　(b) <code>int* const * b2 = &amp;cip;</code>　(c) <code>int ** const b3 = &amp;cip;</code></div>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>指標（pointer）</b> <code>int *p</code>：p 裡面存一個位址，<code>*p</code> 取出那個位址的 int。</li>
+      <li><b>參考（reference）</b> <code>int &amp;r = x;</code>：r 就是 x 的另一個名字。參考<b>不是物件</b>、沒有自己的位址，而且<b>宣告時一定要綁定</b>。</li>
+      <li>所以「指向參考的指標」不存在；但「綁到指標的參考」可以，它就是某個指標的別名。</li>
+      <li><b>從右往左讀</b>：<code>int *&amp; a2</code> → a2 是一個參考，綁到「指向 int 的指標」。<code>int &amp;* a1</code> → a1 是指標，指向「int 的參考」→ 不合法。</li>
+      <li><b>const 的位置</b>：<code>const int *p</code> 是「指到的 int 不能改」；<code>int * const p</code> 是「p 自己不能改指別處」。</li>
+      <li>cip 的型別是 <code>const int*</code>，所以 <code>&amp;cip</code> 是 <code>const int**</code>（指向「指向 const int 的指標」的指標）。</li>
+      <li>轉換規則：可以<b>加上</b> const，不能把最裡面那個 int 的 const <b>拿掉</b>，否則就能偷偷改掉原本說不能改的 int。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>從右往左讀。看最裡層的 int：原本是 const，新指標若讓你能改它，就是 violates const-ness。</p>
+  </div>
+  <div class="qb">
+    <p class="opth">1.1</p>
+    <ol class="opts">
+      <li class="no"><span class="mk">a</span><div><p class="en">int &amp;* a1;</p><p><b class="v">No</b>a1 是「指向 int&amp; 的指標」。參考沒有位址，不能有指向參考的指標。編譯器錯誤訊息：cannot declare pointer to 'int&amp;'。</p></div></li>
+      <li class="dq"><span class="mk">b</span><div><p class="en">int *&amp; a2;</p><p><b class="v">Yes（出題本意）</b>a2 是「綁到 int* 的參考」，型別合法，例如 <code>int *p; int *&amp;a2 = p;</code>。不過單獨寫成一行沒有初始化，實際編譯會出現「declared as reference but not initialized」。這題考的是型別是否合法，答 Yes，旁邊註明「需初始化」最保險。</p></div></li>
+    </ol>
+    <p class="opth">1.2　cip 是 const int*，&amp;cip 是 const int**</p>
+    <ol class="opts">
+      <li class="ok"><span class="mk">a</span><div><p class="en">const int** b1 = &amp;cip;</p><p><b class="v">Compiles</b>兩邊型別完全一樣。</p></div></li>
+      <li class="no"><span class="mk">b</span><div><p class="en">int* const * b2 = &amp;cip;</p><p><b class="v">Violates const-ness</b>b2 指向「不能改的 int* 指標」。透過 <code>**b2</code> 拿到的是可以修改的 int，等於把 cip 指到的 const int 的 const 拿掉了。</p></div></li>
+      <li class="no"><span class="mk">c</span><div><p class="en">int ** const b3 = &amp;cip;</p><p><b class="v">Violates const-ness</b>b3 本身是 const（不能改指別處），但 <code>**b3</code> 一樣是可修改的 int，同樣拿掉了 const。</p></div></li>
+    </ol>
+    <p class="mute" style="font-size:14px">以上都用 g++ 實際編譯驗證過。三題都不是語法錯誤（Invalid syntax），宣告本身都寫得對。</p>
+  </div>
+</section>
+
+<!-- Q2 -->
+<section class="q" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">繼承與虛擬函式</span><span class="pts">15 分</span></div>
+  <div class="qa">
+    <div class="qq">
+      <div class="code"><div>class A { public:</div><div>  void f1() { f2(); cout &lt;&lt; "A::f1, "; }</div><div>  virtual void f2() { cout &lt;&lt; "A::f2, "; } };</div><div>class B : public A { public:</div><div>  void f1() { cout &lt;&lt; "B::f1, "; }</div><div>  virtual void f3() { cout &lt;&lt; "B::f3, "; } };</div><div>class C : public B { public:</div><div>  virtual void f1() { cout &lt;&lt; "C::f1, "; }</div><div>  void f2() { f3(); cout &lt;&lt; "C::f2, "; } };</div></div>
+      (a) <code>A* ap = new B; delete ap;</code> 依序列出被呼叫的函式（含建構子、解構子）。<br>(b) <code>B b; C c; A *ap1 = &amp;c; B *bp1 = &amp;b; B *bp2 = &amp;c;</code>，寫出甲～己的輸出、compiler error 或 runtime error。</div>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>建構</b>：先建好基底類別，再建衍生類別（A → B）。<b>解構</b>反過來（B → A）。</li>
+      <li>但用<b>基底指標 delete</b>，而且基底的解構子不是 virtual 時，只會呼叫基底的解構子 A::~A()，B 的那部分沒清掉（標準說這是未定義行為）。</li>
+      <li><b>非 virtual 函式</b>：看<b>指標的型別</b>決定呼叫誰（編譯時就決定）。</li>
+      <li><b>virtual 函式</b>：看<b>物件真正的型別</b>決定（執行時才決定）。基底宣告成 virtual 後，衍生類別的同名函式自動也是 virtual，不寫 virtual 也一樣（C::f2 就是）。</li>
+      <li><b>能不能呼叫</b>是編譯器看<b>指標型別</b>的類別有沒有這個函式。A 沒有 f3，用 A* 呼叫 f3 就編譯失敗。</li>
+      <li>比喻：指標型別像名片上的職稱，virtual 的函式會去問「你本人到底是誰」，非 virtual 的只看名片。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先看指標型別的類別有沒有這個函式（沒有 → compiler error）；有的話看它是不是 virtual：不是就用指標型別的版本，是就用物件型別的版本。</p>
+  </div>
+  <div class="qw"><div class="w" id="w2">
+    <h4>一行一行追蹤</h4>
+    <p class="sub">選一列，看編譯器和執行時怎麼找到要呼叫的函式，最下面是印出的內容。</p>
+    <div class="pick" data-sw></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="vecs"></div><ol class="trc"></ol><div class="out"></div>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a)</h5>
+    <p><span class="box m">A::A() → B::B() → A::~A()</span></p>
+    <p>new B 時先建構 A 再建構 B。delete 透過 A*，而 A 的解構子不是 virtual，所以只呼叫 A::~A()，B::~B() 不會被呼叫（這是未定義行為，實務上就是這個結果；要修正就把 A 的解構子宣告成 virtual）。</p>
+    <h5>(b)</h5>
+    <div class="scroll"><table class="t"><tr><th></th><th>呼叫</th><th>結果</th></tr>
+      <tr><td>甲</td><td>bp1-&gt;f1()</td><td class="hl">B::f1,</td></tr>
+      <tr><td>乙</td><td>bp1-&gt;f2()</td><td class="hl">A::f2,</td></tr>
+      <tr><td>丙</td><td>bp2-&gt;f2()</td><td class="hl">B::f3, C::f2,</td></tr>
+      <tr><td>丁</td><td>bp2-&gt;f3()</td><td class="hl">B::f3,</td></tr>
+      <tr><td>戊</td><td>ap1-&gt;f1()</td><td class="hl">B::f3, C::f2, A::f1,</td></tr>
+      <tr><td>己</td><td>ap1-&gt;f3()</td><td class="hl">compiler error</td></tr></table></div>
+    <ul>
+      <li>甲：B::f1 不是 virtual，看指標型別 B。</li>
+      <li>乙：f2 是 virtual，b 是 B 物件，B 沒覆寫 f2 → A::f2。</li>
+      <li>丙：c 是 C 物件 → C::f2，它先呼叫 f3（virtual，C 沒覆寫 → B::f3）。</li>
+      <li>丁：f3 是 virtual，C 沒覆寫 → B::f3。</li>
+      <li>戊：A::f1 不是 virtual，看指標型別 A → A::f1；它呼叫 f2 是 virtual → C::f2 → B::f3。C::f1 雖然是 virtual，但那是 C 才開始的，A* 看不到。</li>
+      <li>己：A 沒有 f3，編譯失敗。</li>
+    </ul>
+    <p class="mute" style="font-size:14px">全部用 g++ 編譯執行驗證過。</p>
+    <div class="keys"><p><b class="k">得分關鍵</b>(a) 要寫出解構子只有 A::~A；戊要把 A::f1 內部呼叫的 f2 也展開。</p><p><b class="x">常見扣分</b>戊寫成 C::f1（以為 virtual 會往上傳）；己寫成 B::f3 或 runtime error。</p></div>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　資料結構（3–6，25 分）</h2><p>這部分用 Horowitz《Fundamentals of Data Structures in C》的寫法：dfn、low、failure function f(j) = −1。圖要自己一步步畫，不要用猜的。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<!-- Q3 -->
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">DFS 找關節點</span><span class="pts">9 分</span></div>
+  <div class="qa">
+    <p class="qq">從 A 開始做 DFS，同時有多個鄰居時先走字母小的。圖的邊：A–B、A–C、A–D、B–D、B–E、D–E、C–F、C–G、F–G。<br>3.1 DFS spanning tree 的邊？　3.2 各點的 dfn（依 A–G 順序）？　3.3 各點的 low？　3.4 關節點有哪些？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>關節點（articulation point）</b>：拿掉這個點（和它的邊），圖就斷成兩塊以上。</li>
+      <li><b>DFS 樹</b>：DFS 時「第一次走到某點」用的邊叫<b>樹邊（tree edge）</b>；連到已經走過的祖先的邊叫<b>回邊（back edge）</b>。</li>
+      <li><b>dfn(v)</b>：v 是第幾個被走到的。</li>
+      <li><b>low(v)</b>：從 v 出發，往下走樹邊（任意多步）再走<b>最多一條</b>回邊，能到達的最小 dfn。公式：low(v) = min{ dfn(v)、所有子節點的 low、所有回邊另一端的 dfn }。</li>
+      <li>判斷：<b>根</b>有兩個以上子節點 → 關節點。<b>非根</b>的 u，只要有某個子節點 w 的 low(w) ≥ dfn(u) → 關節點（w 那一支繞不回 u 的上面）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先畫樹、標 dfn，再從葉子往上算 low。關節點：根看孩子數，其他看「有沒有孩子的 low ≥ 自己的 dfn」。</p>
+  </div>
+  <div class="qw"><div class="w" id="w3">
+    <h4>DFS 一步一步走</h4>
+    <p class="sub">藍色粗線是樹邊，紅色虛線是回邊。點旁邊的數字是 dfn／low。最後一步標出關節點（紅圈）。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g3"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <pre>DFS 順序：A → B → D → E，退回 A → C → F → G
+樹邊：(A,B) (B,D) (D,E) (A,C) (C,F) (F,G)
+回邊：(D,A) (E,B) (G,C)</pre>
+    <div class="scroll"><table class="t"><tr><th>v</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr><tr><td>dfn</td><td>1</td><td>2</td><td>5</td><td>3</td><td>4</td><td>6</td><td>7</td></tr><tr><td>low</td><td>1</td><td>1</td><td>5</td><td>1</td><td>2</td><td>5</td><td>5</td></tr></table></div>
+    <p>3.1 <span class="box">(e)</span>　3.2 <span class="box">(c)</span>　3.3 <span class="box">(b)</span>　3.4 <span class="box">(a)</span></p>
+    <ul>
+      <li>A 是根，有兩個子節點 B、C → 關節點。</li>
+      <li>C 的子節點 F：low(F) = 5 ≥ dfn(C) = 5 → 關節點（拿掉 C，F、G 就和 A 斷開）。</li>
+      <li>B：子節點 D 的 low = 1 &lt; 2，不是。D：子節點 E 的 low = 2 &lt; 3，不是。F：子節點 G 的 low = 5 &lt; 6，不是。</li>
+    </ul>
+    <p class="mute" style="font-size:14px">3.1 的 (a) 和 (e) 只差最後一條：C 先走到 F，F 再走到 G，所以是 (F,G) 不是 (C,G)。</p>
+  </div></div>
+</section>
+
+<!-- Q4 -->
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">由走訪重建二元樹</span><span class="pts">3 分</span></div>
+  <div class="qa">
+    <p class="qq">中序 in-order：A B G E D I J F H C<br>後序 post-order：G E J I H F D C B A<br>求前序 pre-order。選項 (a) B,A,C,D,E,G,F,H,J,I　(b) A,B,C,H,G,E,D,I,F,J　(c) A,B,C,D,E,G,F,I,J,H　(d) A,C,F,I,J,G,E,H,D,B　(e) A,B,G,C,E,H,D,I,F,J　(f) 以上皆非</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>三種走訪：<b>前序</b> 根→左→右、<b>中序</b> 左→根→右、<b>後序</b> 左→右→根。</li>
+      <li>後序的<b>最後一個</b>一定是根。</li>
+      <li>在中序裡找到根：根左邊全部是左子樹，右邊全部是右子樹。</li>
+      <li>左右子樹各自遞迴做同一件事。後序裡左子樹的元素排在前面、右子樹在後面，數量和中序切出來的一樣。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>後序找根、中序切左右，一直遞迴。前序第一個一定是根 A，可以先刪掉 (a)。</p>
+  </div>
+  <div class="qw"><div class="w" id="w4">
+    <h4>一步一步長出樹</h4>
+    <p class="sub">黃色是這一步找到的根。下面的中序序列裡，藍色是它的左子樹、紅色是右子樹。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g4"></div><div class="chips io"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <pre>A（根，沒有左子樹）
+└─右 B（沒有左子樹）
+   └─右 C（沒有右子樹）
+      └─左 D
+         ├─左 E ── 左 G
+         └─右 F
+            ├─左 I ── 右 J
+            └─右 H</pre>
+    <p>前序：A, B, C, D, E, G, F, I, J, H → <span class="box">(c)</span></p>
+    <p class="mute" style="font-size:14px">驗算：這棵樹的中序 A B G E D I J F H C、後序 G E J I H F D C B A 都和題目相同（程式驗算過）。</p>
+  </div></div>
+</section>
+
+<!-- Q5 -->
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">Dijkstra 遇到負邊</span><span class="flag alt">爭議</span><span class="pts">8 分</span></div>
+  <div class="qa">
+    <p class="qq">有向圖邊：A→B 2、A→C 7、A→E 12、B→D 2、C→B 3、C→D −5、C→E 2、D→F 2、E→G −7、F→G 4。從 A 跑 Dijkstra。<br>5.1 選點順序？　5.2 跑完後 A 到各點（A–G）的距離？　5.3 跑完後 A 到 D 的路徑？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>Dijkstra</b>：每一輪從「還沒確定」的點裡挑距離最小的，宣布它確定（found），再用它的出邊更新別人（relax）。</li>
+      <li>它假設「確定了就不會再變短」，所以<b>有負邊時答案可能錯</b>。這題就是要你看它怎麼錯。</li>
+      <li><b>兩種版本</b>：Horowitz 課本的程式只更新「還沒確定」的點（<code>if (!found[w])</code>）；CLRS 的 RELAX 會更新所有鄰居，包括已確定的點。</li>
+      <li>兩版選點順序一樣，但 D 的距離不同：C 被選到時，7 + (−5) = 2 &lt; 4。Horowitz 版不改 D（D 已確定），CLRS 版會改成 2。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>題目問的是「Dijkstra 跑出來的」，不是真正的最短距離。真正的最短距離是 5.2 的 (b)，那是陷阱。</p>
+  </div>
+  <div class="qw"><div class="w" id="w5">
+    <h4>Dijkstra 逐步執行</h4>
+    <p class="sub">藍色是已確定的點，黃色是這一輪選中的點。切換兩種版本比較 D 的距離。</p>
+    <div class="ctl" data-sw><button type="button" data-k="h" class="on">Horowitz 版</button><button type="button" data-k="c">CLRS 版</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g5"></div><div class="scroll"><table class="t dj"></table></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><ol class="opts">
+    <li class="ok"><span class="mk">5.1</span><div><p class="en">選點順序 A, B, D, F, C, E, G</p><p><b class="v">(b)</b>距離依序 0、2、4、6、7、9、2（G 最後才被選，那時已被 E 更新成 2）。兩版相同。</p></div></li>
+    <li class="dq"><span class="mk">5.2</span><div><p class="en">(e) (0, 2, 7, 4, 9, 6, 2)　或　(a) (0, 2, 7, 2, 9, 6, 2)</p><p><b class="v">傾向 (e)</b>這份考卷的資料結構題（dfn、low、failure function）都是 Horowitz 的寫法，它的 Dijkstra 不更新已確定的點，D 停在 4。若用 CLRS 版，選 C 時 D 會被改成 2，答案是 (a)。F 兩版都停在 6（D 沒有再被拿來 relax），G 都被 E 改成 2。</p></div></li>
+    <li class="dq"><span class="mk">5.3</span><div><p class="en">(a) A→B→D　或　(b) A→C→D</p><p><b class="v">跟 5.2 一致</b>Horowitz 版 D 的前一個點是 B → (a)；CLRS 版 D 被 C 更新 → (b)。真正的最短路徑是 A→C→D（長度 2）。</p></div></li>
+  </ol>
+  <div class="ans" style="margin-top:12px"><h4>答題建議</h4><p>考場上選 5.2 (e)、5.3 (a)，並在旁邊寫一句「若 relax 已確定的點，則 5.2 為 (a)、5.3 為 (b)」。真正的最短距離 (0, 2, 7, 2, 9, 4, 2) 是 5.2 的 (b)，要用 Bellman-Ford 才算得出來。</p></div>
+  </div>
+</section>
+
+<!-- Q6 -->
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">KMP failure function</span><span class="pts">5 分</span></div>
+  <div class="qa">
+    <p class="qq">字串 "acacabacacabacacac"（18 個字元，索引 0–17）。f(j) = 最大的 k &lt; j 使得 p₀…p<sub>k</sub> = p<sub>j−k</sub>…p<sub>j</sub>；不存在則為 −1。求 f(0), f(3), f(5), f(10), f(13), f(17)。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>KMP 字串比對用 failure function 決定「比對失敗時要退回哪裡」。</li>
+      <li>f(j) 的意思：看 p₀…p<sub>j</sub> 這段，找<b>最長的開頭</b>，同時也是<b>結尾</b>（但不能是整段自己）。f(j) = 那段長度 − 1。</li>
+      <li>Horowitz 的定義用索引，所以「長度 1 的共同前後綴」記成 0，沒有則記成 −1。（有些課本用長度，會整體大 1，要看清楚定義。）</li>
+      <li>f(0) 永遠是 −1。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>f(j) 一定 ≤ f(j−1) + 1，而且 p<sub>j</sub> 不等於 p₀ 時多半是 −1。先算 f(0) = −1、f(5) 的 b 沒出現在開頭 → −1，就能刪掉大部分選項。</p>
+  </div>
+  <div class="qw"><div class="w" id="w6">
+    <h4>看前綴和後綴</h4>
+    <p class="sub">藍色是開頭那段，紅色是結尾那段，兩段一樣長、一樣內容。黃框是題目問的位置。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="strr"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <pre>j   0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+p   a c a c a b a c a c a  b  a  c  a  c  a  c
+f  -1-1 0 1 2-1 0 1 2 3 4  5  6  7  8  9 10  3</pre>
+    <ul>
+      <li>f(0) = −1：定義。</li>
+      <li>f(3) = 1：「acac」開頭 ac = 結尾 ac。</li>
+      <li>f(5) = −1：結尾是 b，開頭是 a，找不到。</li>
+      <li>f(10) = 4：「acacabacaca」開頭 acaca = 結尾 acaca。</li>
+      <li>f(13) = 7：開頭 acacabac = 結尾 acacabac。</li>
+      <li>f(17) = 3：開頭 acac = 結尾 acac（更長的 acacabacac 對不上）。</li>
+    </ul>
+    <p>(−1, 1, −1, 4, 7, 3) → <span class="box">(a)</span></p>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第三部分　演算法（7–12，25 分）</h2><p>CLRS 的寫法：substitution method 要「猜答案 → 代入 → 找出常數 c」；10、11 題一定要寫理由或反例。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<!-- Q7 -->
+<section class="q nw" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">代入法求上界</span><span class="pts">4 分</span></div>
+  <div class="qa">
+    <p class="qq">用 substitution method 求 T(n) = T(n/4) + T(n/5) + 6n 的緊上界。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>遞迴式</b>描述遞迴演算法的時間：把大小 n 的問題拆成 n/4 和 n/5 兩個子問題，再花 6n 合併。</li>
+      <li><b>Substitution method（代入法）</b>：先猜答案，例如 T(n) ≤ cn，再用數學歸納法證明「假設小的都成立，大的也成立」，過程中找出 c 要多大。</li>
+      <li>猜的方向：子問題加起來是 n/4 + n/5 = 9n/20 &lt; n，每層的工作量越來越少（等比遞減），總和被第一層 6n 主導 → 猜 O(n)。</li>
+      <li><b>緊（tight）</b>：上界和實際成長一樣快，不能再小。T(n) ≥ 6n，所以 O(n) 已經是最緊的。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>子問題大小比例加起來 &lt; 1 → 線性。代入後整理成 (something)·n ≤ cn，解出 c。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>猜</b> T(n) ≤ cn（對所有夠大的 n）。</p>
+    <p><b>歸納假設</b>對 n/4、n/5 成立，代入：</p>
+    <pre>T(n) ≤ c(n/4) + c(n/5) + 6n
+     = (9c/20)n + 6n
+     ≤ cn
+⇔ 6 ≤ c − 9c/20 = 11c/20
+⇔ c ≥ 120/11 ≈ 10.91</pre>
+    <p>取 c = 11（並讓 c 大到足以涵蓋基底情況），歸納成立，所以 <span class="box m">T(n) = O(n)</span>。</p>
+    <p>又 T(n) ≥ 6n = Ω(n)，所以這個上界是緊的，T(n) = Θ(n)。</p>
+    <div class="keys"><p><b class="k">得分關鍵</b>寫出猜測、代入、解出 c 的範圍，並說明為什麼是緊的。</p><p><b class="x">常見扣分</b>只寫「用遞迴樹看出 O(n)」沒有做代入；猜 O(n lg n) 雖然對但不緊。</p></div>
+  </div></div>
+</section>
+
+<!-- Q8 -->
+<section class="q nw" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">代入法求下界</span><span class="pts">4 分</span></div>
+  <div class="qa">
+    <p class="qq">用 substitution method 求 T(n) = 4T(n/2) + n² 的緊下界。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>下界 Ω</b>：證明 T(n) 至少這麼大，T(n) ≥ c·g(n)。</li>
+      <li>先用 master theorem 猜：a = 4、b = 2，n<sup>log₂4</sup> = n²，和 f(n) = n² 一樣大 → case 2 → Θ(n² lg n)。所以猜 T(n) ≥ c n² lg n。</li>
+      <li>直覺：遞迴樹每層 4<sup>i</sup> 個子問題，每個 (n/2<sup>i</sup>)²，每層總和都是 n²，共 lg n 層。</li>
+      <li>lg(n/2) = lg n − 1，代入時常用。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>下界的代入，最後要整理成「c n² lg n + (正的東西) ≥ c n² lg n」，看 c 要多小。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>猜</b> T(n) ≥ c n² lg n。歸納假設對 n/2 成立：</p>
+    <pre>T(n) ≥ 4c(n/2)² lg(n/2) + n²
+     = c n² (lg n − 1) + n²
+     = c n² lg n + (1 − c) n²
+     ≥ c n² lg n        當 0 &lt; c ≤ 1</pre>
+    <p>取 c = 1 即成立，所以 <span class="box m">T(n) = Ω(n² lg n)</span>。</p>
+    <p>同理可證上界 O(n² lg n)（猜 T(n) ≤ d n² lg n 需 d ≥ 1；嚴格做時可多減一項低次項），所以這個下界是緊的，T(n) = Θ(n² lg n)。</p>
+    <div class="keys"><p><b class="k">得分關鍵</b>寫出 lg(n/2) = lg n − 1 的展開，並找出 c ≤ 1。</p><p><b class="x">常見扣分</b>只寫 Ω(n²)：對，但不緊。</p></div>
+  </div></div>
+</section>
+
+<!-- Q9 -->
+<section class="q nw" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">比較排序下界</span><span class="pts">3 分</span></div>
+  <div class="qa">
+    <p class="qq">證明或用反例否定：每個比較式排序演算法的時間複雜度都是 Ω(n lg n)。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>比較式排序（comparison sort）</b>：只靠「a 和 b 誰大」來決定順序，例如 insertion、merge、heap、quick sort。counting sort、radix sort 不是。</li>
+      <li><b>決策樹（decision tree）</b>：把演算法做的每次比較畫成二元樹的一個節點，往左或往右代表比較結果。每一片葉子是一種最後的排列。</li>
+      <li>n 個數有 n! 種排列，每一種都要有一片葉子能到 → 至少 n! 片葉子。</li>
+      <li>高度 h 的二元樹最多 2<sup>h</sup> 片葉子，所以 2<sup>h</sup> ≥ n!，h ≥ lg(n!)。高度就是最壞情況下的比較次數。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>「時間複雜度」預設指最壞情況 → 成立。只有講「每個輸入」時才會被 insertion sort 的最佳情況 O(n) 推翻。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案：成立（指最壞情況）</h4>
+    <p>任何比較式排序演算法對 n 個相異元素的執行過程，可以表示成一棵二元決策樹：內部節點是一次比較 aᵢ ≤ aⱼ，葉子是一個排列。演算法要對每種輸入都排對，n! 種排列都必須出現在某片葉子，所以葉子數 ≥ n!。</p>
+    <p>設樹高 h（最壞情況的比較次數），高 h 的二元樹最多 2<sup>h</sup> 片葉子：</p>
+    <pre>2^h ≥ n!
+h ≥ lg(n!) ≥ lg((n/2)^(n/2)) = (n/2) lg(n/2) = Ω(n lg n)</pre>
+    <p>每次比較至少花常數時間，所以最壞情況時間是 <span class="box m">Ω(n lg n)</span>，命題成立。</p>
+    <p class="mute" style="font-size:14px">補充：這是最壞情況的下界。insertion sort 遇到已排好的輸入只要 n − 1 次比較，最佳情況是 Θ(n)，所以若把命題理解成「對每個輸入」就不成立。答題時寫清楚「worst case」最安全。counting sort 的 O(n + k) 不是反例，因為它不是比較式排序。</p>
+  </div></div>
+</section>
+
+<!-- Q10 -->
+<section class="q nw" id="q10">
+  <div class="qh"><h3>第 10 題</h3><span class="tag">最佳子結構 vs 貪婪</span><span class="pts">3 分</span></div>
+  <div class="qa">
+    <p class="qq">若 DP 問題有 optimal substructure，局部最佳解是否就是全域最佳解？只答 yes/no 不給分。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>Optimal substructure</b>：最佳解裡面包含子問題的最佳解。DP 和 greedy 都需要這個性質。</li>
+      <li><b>Greedy-choice property</b>：每一步只挑眼前最好的選擇，最後就是全域最佳。這是另一個獨立的性質。</li>
+      <li>DP 之所以要「比較所有選擇」，就是因為不知道眼前最好的那個能不能通往最佳解。</li>
+      <li>例子：找零錢，硬幣 {1, 3, 4}，湊 6 元。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>Optimal substructure 只保證「答案由子答案組成」，沒保證「哪個子答案」可以先挑。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案：不一定（No）</h4>
+    <p>Optimal substructure 說的是：全域最佳解裡用到的子問題解也是最佳的。但它不告訴我們該選哪個子問題；DP 必須比較所有可能的選擇才知道。局部最佳（每一步挑目前看起來最好的）要等於全域最佳，還需要 <b>greedy-choice property</b>。</p>
+    <p><b>反例</b>：硬幣面額 {1, 3, 4}，湊 6 元，最少幾枚？這個問題有 optimal substructure（最佳解拿掉一枚，剩下的就是較小金額的最佳解），可以用 DP。</p>
+    <pre>局部最佳（每次拿最大的）：4 + 1 + 1 → 3 枚
+全域最佳：3 + 3 → 2 枚</pre>
+    <p>所以有 optimal substructure 不代表局部最佳就是全域最佳。0-1 knapsack 也是一樣的例子。</p>
+  </div></div>
+</section>
+
+<!-- Q11 -->
+<section class="q nw" id="q11">
+  <div class="qh"><h3>第 11 題</h3><span class="tag">Johnson vs Bellman-Ford</span><span class="pts">5 分</span></div>
+  <div class="qa">
+    <p class="qq">G 是有負權重邊的 DAG（有向無環圖）。Johnson 的 reweighting 能否比 Bellman-Ford 更快解單一起點最短路徑？只答 yes/no 不給分。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>Bellman-Ford</b>：把所有邊 relax V − 1 輪，可處理負邊，O(VE)。</li>
+      <li><b>Johnson's algorithm</b>：加一個新點 s 連到所有點（權重 0），用 <b>Bellman-Ford</b> 算出 h(v)；把每條邊改成 w′(u,v) = w(u,v) + h(u) − h(v) ≥ 0；之後就能跑 Dijkstra。</li>
+      <li>Johnson 是為「全點對」設計的：Bellman-Ford 只跑一次，Dijkstra 跑 V 次，攤下來划算。</li>
+      <li><b>DAG</b> 有更快的專用方法：依拓撲順序把每個點的出邊 relax 一次，O(V + E)。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>Johnson 的第一步就是 Bellman-Ford，單一起點不可能比 Bellman-Ford 自己更快。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案：不會比較快（No）</h4>
+    <p>Johnson 的 reweighting 要先在加了虛擬點 s 的圖上跑一次 Bellman-Ford 求 h(v)，花 O(VE)；之後重新加權 O(E)，再跑一次 Dijkstra O(E + V lg V)。單一起點的總時間是</p>
+    <pre>O(VE) + O(E) + O(E + V lg V) = O(VE)</pre>
+    <p>和直接跑 Bellman-Ford 的 O(VE) 同級，而且多了額外的步驟，所以不會比較快。Johnson 只有在全點對（跑 V 次 Dijkstra）時才划算。</p>
+    <p>對 DAG 而言，最快的是依拓撲排序順序 relax（DAG-SHORTEST-PATHS），O(V + E)，比兩者都快，也不怕負邊。</p>
+    <p class="mute" style="font-size:14px">補充：若把 Johnson 的第一步換成 DAG 專用方法算 h，總時間可降到 O(E + V lg V)；但那時直接從起點跑 DAG 方法就已經得到答案了，不需要 reweighting。</p>
+  </div></div>
+</section>
+
+<!-- Q12 -->
+<section class="q nw" id="q12">
+  <div class="qh"><h3>第 12 題</h3><span class="tag">背包問題的性質</span><span class="pts">6 分</span></div>
+  <div class="qa">
+    <p class="qq">k 個物品，重量 w₁ &gt; w₂ &gt; … &gt; w<sub>k</sub>，價值 v₁ &lt; v₂ &lt; … &lt; v<sub>k</sub>。判斷 (a) fractional knapsack、(b) 0-1 knapsack 是否具有 (1) optimal substructure、(2) greedy choice、(3) overlapping subproblems。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>Fractional knapsack</b>：物品可以切一部分拿。<b>0-1 knapsack</b>：每個物品整個拿或不拿。</li>
+      <li><b>Overlapping subproblems</b>：遞迴時同一個子問題會被算很多次，這是 DP 用表格記起來的理由。</li>
+      <li>一般情況：fractional 用 greedy（照 價值/重量 由大到小拿）；0-1 沒有 greedy-choice，要用 DP，K(i, W) 會重複出現。</li>
+      <li><b>這題的特殊條件</b>：越後面的物品越輕、又越值錢。物品 k 同時是最輕和最貴的，所以「先拿最後面的」在兩種背包都不會吃虧。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>特殊條件讓 0-1 背包也能 greedy：從最輕（也最貴）的開始拿，拿到放不下為止。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <div class="scroll"><table class="t"><tr><th></th><th>(1) optimal substructure</th><th>(2) greedy choice</th><th>(3) overlapping subproblems</th></tr>
+      <tr><td>(a) fractional</td><td class="ok">Yes</td><td class="ok">Yes</td><td class="no">No</td></tr>
+      <tr><td>(b) 0-1</td><td class="ok">Yes</td><td class="ok">Yes（因為這題的條件）</td><td class="ok">Yes（但用不到）</td></tr></table></div>
+    <ul>
+      <li>(1) 兩者都有：最佳解拿掉某物品後，剩下的是「容量減少、物品少一個」子問題的最佳解。</li>
+      <li>(2a) v<sub>i</sub>/w<sub>i</sub> 隨 i 遞增，照 k, k−1, … 的順序拿，最後一個切一部分，就是標準的 greedy，正確。</li>
+      <li>(2b) 照 k, k−1, … 拿到放不下為止。理由：任何可行的 s 個物品，總重至少是最輕的 s 個 → s 不會超過 greedy 拿的個數 t；價值最多是最貴的 s 個，也就是最輕的 s 個 → 不超過 greedy 的價值。所以 greedy 最佳（用程式隨機測 3000 組驗證過）。</li>
+      <li>(3) greedy 每一步做完選擇後只剩<b>一個</b>子問題，不會重複，所以 fractional 不需要這個性質；0-1 的一般 DP 遞迴 K(i, W) = max(K(i−1, W), K(i−1, W − wᵢ) + vᵢ) 確實會重複，但這題有 greedy choice，可以 O(k) 直接解，不需要 DP。</li>
+    </ul>
+    <p class="mute" style="font-size:14px">(3) 這一格各家說法不同：有人認為 0-1 背包本質上就有 overlapping subproblems，也有人從「用 greedy 解時不存在」的角度答 No。寫出理由即可。</p>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第四部分　C 程式設計（13–15，25 分）</h2><p>改錯題每一處都要寫「錯在哪、會發生什麼、怎麼改」。寫函式題要先宣告結構。</p></div></section>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+
+<!-- Q13 -->
+<section class="q" id="q13">
+  <div class="qh"><h3>第 13 題</h3><span class="tag">C 程式除錯</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <div class="qq"><div class="code"><div>#include &lt;stdio.h&gt;</div><div>void main()</div><div>{</div><div>    int X;</div><div>    scanf("%d", X);</div><div>    if ( X&amp;2 == 0) {</div><div>        printf("%d is an even number\n", X);</div><div>    }</div><div>    else {</div><div>        printf("%d is an odd number\n", X);</div><div>    }</div><div>}</div></div></div>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><code>scanf</code> 要把讀到的值<b>寫進</b>變數，所以要給它變數的<b>位址</b> <code>&amp;X</code>。給 X 的值，scanf 會把資料寫到一個亂七八糟的位址，通常當掉。</li>
+      <li><b>運算子優先順序</b>：<code>==</code> 比位元 AND <code>&amp;</code> 先算。<code>X&amp;2 == 0</code> 其實是 <code>X &amp; (2 == 0)</code> = <code>X &amp; 0</code> = 0，永遠是假。</li>
+      <li>判斷奇偶看的是<b>最低位元</b>（bit 0）：<code>X &amp; 1</code>。<code>X &amp; 2</code> 看的是 bit 1，跟奇偶無關。或直接用 <code>X % 2</code>。</li>
+      <li>標準 C 的 main 必須回傳 int：<code>int main(void)</code>，最後 <code>return 0;</code>。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>scanf 加 &amp;；位元運算加括號；奇偶看 %2 或 &amp;1；main 回傳 int。</p>
+  </div>
+  <div class="qw"><div class="w" id="w13">
+    <h4>原本 vs 修正後</h4>
+    <p class="sub">輸入一個整數（假設 scanf 已經讀對），看三種條件式的結果。</p>
+    <div class="inrow"><label>X = <input type="number" value="4" step="1" aria-label="X 的值"></label><button type="button" data-v="4">4</button><button type="button" data-v="7">7</button><button type="button" data-v="2">2</button><button type="button" data-v="-3">−3</button></div>
+    <div class="scroll"><table class="t ev" style="margin-top:10px"></table></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <div class="code"><div>#include &lt;stdio.h&gt;</div><div> </div><div><span class="ok">int main(void)</span>            <span class="cm">/* 1 */</span></div><div>{</div><div>    int X;</div><div>    scanf("%d", <span class="ok">&amp;X</span>);       <span class="cm">/* 2 */</span></div><div> </div><div>    if (<span class="ok">X % 2 == 0</span>) {       <span class="cm">/* 3 */</span></div><div>        printf("%d is an even number\n", X);</div><div>    }</div><div>    else {</div><div>        printf("%d is an odd number\n", X);</div><div>    }</div><div>    <span class="ok">return 0;</span>                <span class="cm">/* 1 */</span></div><div>}</div></div>
+    <ol>
+      <li><b>void main() → int main(void)，最後 return 0</b>：C 標準規定 main 回傳 int，讓作業系統知道程式是否正常結束。</li>
+      <li><b>scanf("%d", X) → scanf("%d", &amp;X)</b>：scanf 需要變數的位址才能把值存進去。傳 X 的值（還沒初始化的亂數）會被當成位址寫入，造成未定義行為，通常 segmentation fault。</li>
+      <li><b>X&amp;2 == 0 → X % 2 == 0</b>（或 <code>(X &amp; 1) == 0</code>）：兩個錯誤。(a) == 優先於 &amp;，原式等於 X &amp; 0，永遠是 0，每個數都被判成 odd。(b) 就算加括號 (X &amp; 2) == 0，檢查的是 bit 1，例如 X = 2 會判成 odd、X = 1 會判成 even。判斷偶數要看 bit 0 或除以 2 的餘數。</li>
+    </ol>
+    <p class="mute" style="font-size:14px">修正後的程式已實際編譯測試：4、0 為 even，7、−3 為 odd。</p>
+  </div></div>
+</section>
+
+<!-- Q14 -->
+<section class="q" id="q14">
+  <div class="qh"><h3>第 14 題</h3><span class="tag">BST 搜尋（字串 key）</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">寫一個函式在 BST 中找 key：找到回傳節點位址，找不到回傳 NULL。節點有一個 key（字串）和兩個指標，要先宣告節點結構。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>BST</b>：每個節點的左子樹都比它小、右子樹都比它大。</li>
+      <li>搜尋：從根開始，比 key 小往左、大往右，相等就找到；走到 NULL 表示不存在。就像查字典，翻到中間看要往前還往後。</li>
+      <li>C 的字串是 <code>char *</code>，<b>不能用 == 或 &lt; 比較內容</b>（那是在比位址），要用 <code>strcmp</code>。</li>
+      <li><code>strcmp(a, b)</code>：a 比 b 小回傳負數、相等回傳 0、大回傳正數（字典順序）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>結構三欄：char *key、left、right。迴圈：cmp = strcmp(key, root-&gt;key)，0 回傳、負往左、正往右。</p>
+  </div>
+  <div class="qw"><div class="w" id="w14">
+    <h4>BST 搜尋過程</h4>
+    <p class="sub">切換要找的字串，看每一步 strcmp 的結果決定往哪走。</p>
+    <div class="ctl" data-sw><button type="button" data-k="kiwi" class="on">找 "kiwi"</button><button type="button" data-k="banana">找 "banana"</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g14"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+<pre>#include &lt;stddef.h&gt;   /* NULL */
+#include &lt;string.h&gt;   /* strcmp */
+
+typedef struct TreeNode {
+    char *key;
+    struct TreeNode *left;
+    struct TreeNode *right;
+} TreeNode;
+
+TreeNode *bst_search(TreeNode *root, const char *key)
+{
+    while (root != NULL) {
+        int cmp = strcmp(key, root-&gt;key);
+        if (cmp == 0)
+            return root;              /* 找到 */
+        root = (cmp &lt; 0) ? root-&gt;left  /* 比較小往左 */
+                         : root-&gt;right; /* 比較大往右 */
+    }
+    return NULL;                      /* 走到底沒找到 */
+}</pre>
+    <p>遞迴版：</p>
+<pre>TreeNode *bst_search_r(TreeNode *root, const char *key)
+{
+    if (root == NULL) return NULL;
+    int cmp = strcmp(key, root-&gt;key);
+    if (cmp == 0) return root;
+    return (cmp &lt; 0) ? bst_search_r(root-&gt;left, key)
+                     : bst_search_r(root-&gt;right, key);
+}</pre>
+    <p>時間複雜度 O(h)，h 是樹高：平衡時 O(lg n)，退化成一條鏈時 O(n)（每次 strcmp 另需 O(字串長度)）。</p>
+    <div class="keys"><p><b class="k">得分關鍵</b>結構宣告、用 strcmp 比較、處理 root 為 NULL、回傳節點指標。</p><p><b class="x">常見扣分</b>用 <code>key == root-&gt;key</code> 比字串；忘了空樹；遞迴版忘了 return 遞迴呼叫的結果。</p></div>
+    <p class="mute" style="font-size:14px">兩個版本都已編譯並用右邊的範例樹測試過。</p>
+  </div></div>
+</section>
+
+<!-- Q15 -->
+<section class="q nw" id="q15">
+  <div class="qh"><h3>第 15 題</h3><span class="tag">字串函式</span><span class="pts">5 分</span></div>
+  <div class="qa">
+    <p class="qq">說明 (a) strcmp()、(b) strdup() 的功能、參數型別與回傳值型別。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>C 字串是一串 char，最後以 <code>'\0'</code> 結尾。函式只拿到開頭的位址 <code>char *</code>。</li>
+      <li><code>const char *</code>：函式承諾不會改你的字串。</li>
+      <li><b>malloc</b>：向系統要一塊記憶體（heap），用完要 <b>free</b> 還回去，不然會記憶體洩漏（memory leak）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>strcmp 看正負號不看大小；strdup = malloc + strcpy，記得 free。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a) strcmp</h5>
+    <pre>int strcmp(const char *s1, const char *s2);   /* &lt;string.h&gt; */</pre>
+    <ul>
+      <li><b>功能</b>：從第一個字元開始逐一比較（以 unsigned char 的值），直到遇到不同的字元或 '\0'，依字典順序比較兩個字串。</li>
+      <li><b>參數</b>：兩個 <code>const char *</code>，要比較的字串，函式不會修改它們。</li>
+      <li><b>回傳 int</b>：s1 &lt; s2 回傳負數，相等回傳 0，s1 &gt; s2 回傳正數。只保證正負號，不保證是 −1 或 1。例：strcmp("apple", "apply") &lt; 0。</li>
+    </ul>
+    <h5>(b) strdup</h5>
+    <pre>char *strdup(const char *s);   /* &lt;string.h&gt;，POSIX，C23 起納入標準 */</pre>
+    <ul>
+      <li><b>功能</b>：用 malloc 配置 strlen(s) + 1 個 byte 的空間，把 s（包含結尾 '\0'）複製進去，回傳這份新的副本。</li>
+      <li><b>參數</b>：<code>const char *s</code>，要複製的來源字串。</li>
+      <li><b>回傳 char *</b>：指向新字串的指標；記憶體不足時回傳 NULL。新字串在 heap 上，<b>呼叫者用完必須 free()</b>。</li>
+    </ul>
+    <div class="keys"><p><b class="k">得分關鍵</b>寫出完整的函式原型、回傳值的意義，strdup 要提到 malloc 與 free。</p><p><b class="x">常見扣分</b>說 strcmp 回傳 −1/0/1；說 strdup 回傳的是原字串。</p></div>
+  </div></div>
+</section>
+
+</div></div>
+
+<footer class="band foot"><div class="wrap">
+  <p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。有爭議的題目：1.1(b)（單獨宣告參考沒有初始化會編譯失敗）、5.2 與 5.3（Horowitz 版 (e)/(a)，CLRS 版 (a)/(b)）、9（最壞情況成立，最佳情況不成立）、12(3)。</p>
+  <p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p>
+</div></footer>
+
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+/* Q2 virtual dispatch */
+try{
+  const root=$('#w2');
+  const R={
+    a:{lab:'(a)',code:'A* ap = new B; delete ap;',st:'A*',dy:'B',steps:[['new B：先建構基底 A','A::A() '],['再建構 B 自己的部分','B::B() '],['delete ap：ap 是 A*，A 的解構子不是 virtual → 只看指標型別，呼叫 A::~A()','A::~A() '],['B::~B() 沒被呼叫（未定義行為）。要修正就把 ~A() 宣告成 virtual。','']]},
+    '甲':{lab:'甲',code:'bp1->f1();',st:'B*',dy:'B',steps:[['編譯器在 B 裡找 f1：B::f1，沒有 virtual',''],['非 virtual → 看指標型別 B，呼叫 B::f1','B::f1, ']]},
+    '乙':{lab:'乙',code:'bp1->f2();',st:'B*',dy:'B',steps:[['B 沒寫 f2，繼承自 A::f2，它是 virtual',''],['virtual → 看物件實際型別 B；B 沒覆寫 f2 → 用 A::f2','A::f2, ']]},
+    '丙':{lab:'丙',code:'bp2->f2();',st:'B*',dy:'C',steps:[['f2 是 virtual → 看物件實際型別 C',''],['C 覆寫了 f2 → 執行 C::f2',''],['C::f2 第一句呼叫 f3()：virtual，物件是 C，C 沒覆寫 → B::f3','B::f3, '],['回到 C::f2，印出自己的字','C::f2, ']]},
+    '丁':{lab:'丁',code:'bp2->f3();',st:'B*',dy:'C',steps:[['f3 在 B 宣告成 virtual → 看物件實際型別 C',''],['C 沒覆寫 f3 → 用 B::f3','B::f3, ']]},
+    '戊':{lab:'戊',code:'ap1->f1();',st:'A*',dy:'C',steps:[['編譯器在 A 裡找 f1：A::f1，沒有 virtual',''],['非 virtual → 看指標型別 A，呼叫 A::f1（C::f1 的 virtual 是 C 才加的，A* 看不到）',''],['A::f1 第一句呼叫 f2()：virtual，物件是 C → C::f2',''],['C::f2 呼叫 f3 → B::f3','B::f3, '],['C::f2 印出自己的字','C::f2, '],['回到 A::f1，印出自己的字','A::f1, ']]},
+    '己':{lab:'己',code:'ap1->f3();',st:'A*',dy:'C',steps:[['編譯器在 A 裡找 f3：A 根本沒有 f3（f3 是 B 才宣告的）',''],['編譯時就失敗，不會執行','compiler error']]}};
+  let k='戊';
+  $('[data-sw]',root).innerHTML=Object.keys(R).map(x=>`<button type="button" data-k="${x}"${x===k?' class="on"':''}>${R[x].lab}</button>`).join('');
+  const st=stepper(root,R[k].steps.length,i=>{const r=R[k];
+    $('.vecs',root).innerHTML=`<span><b>${r.code}</b></span><span>指標型別 ${r.st}</span><span>物件型別 ${r.dy}</span>`;
+    $('.trc',root).innerHTML=r.steps.map((s,j)=>`<li class="${j===i?'cur':''}${j>i?' fut':''}">${s[0]}</li>`).join('');
+    $('.out',root).textContent='> '+r.steps.slice(0,i+1).map(s=>s[1]).join('')});
+  swBind(root,x=>{k=x;st.setCount(R[k].steps.length)});
+}catch(e){console.error(e)}
+
+/* shared graph drawer */
+function graphSVG(nodes,edges,opt={}){const {dir=false,w=340,h=230}=opt;let g='';
+  if(dir)g+=`<defs><marker id="ar${opt.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+  edges.forEach(e=>{const a=nodes[e.u],b=nodes[e.v],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),r=17;
+    const x1=a.x+dx/L*r,y1=a.y+dy/L*r,x2=b.x-dx/L*(r+(dir?3:0)),y2=b.y-dy/L*(r+(dir?3:0));
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ed ${e.cls||''}" ${dir?`marker-end="url(#ar${opt.id})"`:''}/>`;
+    if(e.w!==undefined){const mx=(a.x+b.x)/2+(e.ox||0),my=(a.y+b.y)/2+(e.oy||0);g+=`<text x="${mx}" y="${my}" text-anchor="middle" class="ew${e.w<0?' neg':''}">${e.w<0?'−'+(-e.w):e.w}</text>`}});
+  Object.entries(nodes).forEach(([k,n])=>{g+=`<g class="gn ${n.cls||''}"><circle cx="${n.x}" cy="${n.y}" r="16"/><text x="${n.x}" y="${n.y}">${k}</text>${n.tag?`<text x="${n.x+(n.tx||0)}" y="${n.y+(n.ty||-24)}" class="tag2">${n.tag}</text>`:''}</g>`});
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label||'圖'}">${g}</svg>`}
+
+/* Q3 DFS */
+try{
+  const root=$('#w3');
+  const P={A:{x:160,y:34},B:{x:70,y:100},C:{x:240,y:72},D:{x:70,y:200},E:{x:180,y:196},F:{x:250,y:172},G:{x:316,y:118}};
+  const E=[['A','B'],['A','C'],['A','D'],['B','D'],['B','E'],['D','E'],['C','F'],['C','G'],['F','G']];
+  const T=[{v:['A'],tr:[],bk:[],dfn:{A:1},low:{},m:'從 A 開始，dfn(A) = 1。A 的鄰居 B、C、D，先走字母最小的 B。'},
+    {v:['A','B'],tr:['AB'],bk:[],dfn:{A:1,B:2},low:{},m:'走到 B，dfn = 2。B 的鄰居 A（父親）、D、E → 先走 D。'},
+    {v:['A','B','D'],tr:['AB','BD'],bk:[],dfn:{A:1,B:2,D:3},low:{},m:'走到 D，dfn = 3。D 的鄰居 A 已走過而且不是父親 → 回邊 D–A。再走 E。'},
+    {v:['A','B','D','E'],tr:['AB','BD','DE'],bk:['AD'],dfn:{A:1,B:2,D:3,E:4},low:{},m:'走到 E，dfn = 4。E 的鄰居 B 已走過 → 回邊 E–B；D 是父親。E 沒有新鄰居，開始退回。'},
+    {v:['A','B','D','E'],tr:['AB','BD','DE'],bk:['AD','BE'],dfn:{A:1,B:2,D:3,E:4},low:{E:2,D:1,B:1},m:'退回時算 low：low(E) = min(4, dfn(B)=2) = 2；low(D) = min(3, dfn(A)=1, low(E)=2) = 1；low(B) = min(2, low(D)=1) = 1。'},
+    {v:['A','B','D','E','C'],tr:['AB','BD','DE','AC'],bk:['AD','BE'],dfn:{A:1,B:2,D:3,E:4,C:5},low:{E:2,D:1,B:1},m:'回到 A，下一個沒走過的鄰居是 C，dfn = 5。C 的鄰居 F、G，先走 F。'},
+    {v:['A','B','D','E','C','F','G'],tr:['AB','BD','DE','AC','CF','FG'],bk:['AD','BE','CG'],dfn:{A:1,B:2,D:3,E:4,C:5,F:6,G:7},low:{E:2,D:1,B:1},m:'F 的 dfn = 6，再走 G，dfn = 7。G 的鄰居 C 已走過 → 回邊 G–C。所以樹邊是 (F,G)，不是 (C,G)。'},
+    {v:['A','B','D','E','C','F','G'],tr:['AB','BD','DE','AC','CF','FG'],bk:['AD','BE','CG'],dfn:{A:1,B:2,D:3,E:4,C:5,F:6,G:7},low:{E:2,D:1,B:1,G:5,F:5,C:5,A:1},m:'low(G) = min(7, dfn(C)=5) = 5；low(F) = min(6, 5) = 5；low(C) = 5；low(A) = 1。'},
+    {v:['A','B','D','E','C','F','G'],tr:['AB','BD','DE','AC','CF','FG'],bk:['AD','BE','CG'],dfn:{A:1,B:2,D:3,E:4,C:5,F:6,G:7},low:{E:2,D:1,B:1,G:5,F:5,C:5,A:1},ap:['A','C'],m:'關節點：A 是根、有 B 和 C 兩個孩子 ✓；C 的孩子 F 的 low = 5 ≥ dfn(C) = 5 ✓。B、D、F 的孩子都繞得回更上面，不是。答案 {A, C}。'}];
+  stepper(root,T.length,i=>{const s=T[i],cur=s.v[s.v.length-1];
+    const nodes={};Object.entries(P).forEach(([k,p])=>{nodes[k]={...p,cls:(s.ap&&s.ap.includes(k))?'ap':(k===cur&&i<5||(i>=5&&i<7&&k===cur))?'cur':s.v.includes(k)?'vis':'',tag:s.dfn[k]?`${s.dfn[k]}/${s.low[k]??'?'}`:'',tx:k==='G'?0:k==='B'||k==='D'?-26:22,ty:k==='G'?-24:k==='D'||k==='E'||k==='F'?28:-14}});
+    const edges=E.map(([u,v])=>({u,v,cls:s.tr.includes(u+v)?'tree':s.bk.includes(u+v)?'back':''}));
+    $('.g3',root).innerHTML=graphSVG(nodes,edges,{w:340,h:240,label:'DFS 圖'});$('.msg',root).textContent=s.m});
+}catch(e){console.error(e)}
+
+/* Q4 rebuild tree */
+try{
+  const root=$('#w4');const IN='ABGEDIJFHC'.split('');
+  const par={B:['A','R'],C:['B','R'],D:['C','L'],E:['D','L'],F:['D','R'],G:['E','L'],I:['F','L'],H:['F','R'],J:['I','R']};
+  const dep={A:0,B:1,C:2,D:3,E:4,F:4,G:5,I:5,H:5,J:6};
+  const S=[{add:['A'],r:'A',L:[],R:'BGEDIJFHC',m:'後序最後一個是 A → 根是 A。中序裡 A 在最前面 → 沒有左子樹，右邊 9 個都是右子樹。'},
+    {add:['B'],r:'B',L:[],R:'GEDIJFHC',m:'右子樹的後序是 G E J I H F D C B，最後一個 B 是根。中序裡 B 在最前面 → B 沒有左子樹。'},
+    {add:['C'],r:'C',L:'GEDIJFH',R:[],m:'剩下後序 G E J I H F D C，根是 C。中序裡 C 在最後 → 前面 7 個都是 C 的左子樹。'},
+    {add:['D'],r:'D',L:'GE',R:'IJFH',m:'後序 G E J I H F D，根是 D。中序 G E | D | I J F H → 左子樹 {G, E}，右子樹 {I, J, F, H}。'},
+    {add:['E','G'],r:'E',L:'G',R:[],m:'左邊：後序 G E，根 E；中序 G E → G 是 E 的左孩子。'},
+    {add:['F','H'],r:'F',L:'IJ',R:'H',m:'右邊：後序 J I H F，根 F；中序 I J | F | H → 左 {I, J}、右 H。'},
+    {add:['I','J'],r:'I',L:[],R:'J',m:'{I, J}：後序 J I，根 I；中序 I J → J 是 I 的右孩子。'},
+    {add:[],r:null,L:[],R:[],m:'完成！前序（根左右）：A B C D E G F I J H → 選 (c)。'}];
+  const PRE='ABCDEGFIJH'.split('');
+  stepper(root,S.length,i=>{const have=new Set(S.slice(0,i+1).flatMap(s=>s.add)),s=S[i];
+    const W=340,x=c=>20+IN.indexOf(c)*33,y=c=>22+dep[c]*36;let g='';
+    have.forEach(c=>{if(par[c]&&have.has(par[c][0])){const p=par[c][0];g+=`<line x1="${x(p)}" y1="${y(p)}" x2="${x(c)}" y2="${y(c)}" class="ed tree"/>`}});
+    have.forEach(c=>{g+=`<g class="gn ${c===s.r?'cur':(i===S.length-1?'vis':'vis')}"><circle cx="${x(c)}" cy="${y(c)}" r="14"/><text x="${x(c)}" y="${y(c)}">${c}</text></g>`});
+    if(i===S.length-1)PRE.forEach((c,j)=>{g+=`<text x="${x(c)+17}" y="${y(c)-13}" class="ew">${j+1}</text>`});
+    $('.g4',root).innerHTML=`<svg viewBox="0 0 ${W} 252" role="img" aria-label="重建的二元樹">${g}</svg>`;
+    $('.io',root).className='chips io';
+    $('.io',root).innerHTML='<span style="border:0">中序</span>'+IN.map(c=>{let st='';if(c===s.r)st='background:var(--hl);color:var(--onhl);border-color:var(--hl)';else if(s.L.includes(c))st='color:var(--blue);border-color:var(--blue)';else if(s.R.includes(c))st='color:var(--red);border-color:var(--red)';return `<span style="${st}"><em>${c}</em></span>`}).join('');
+    $('.msg',root).textContent=s.m});
+}catch(e){console.error(e)}
+
+/* Q5 Dijkstra */
+try{
+  const root=$('#w5');let ver='h';
+  const P={A:{x:40,y:36},B:{x:160,y:30},C:{x:160,y:104},D:{x:290,y:104},E:{x:160,y:190},F:{x:280,y:180},G:{x:230,y:240}};
+  const ED=[['A','B',2,0,-8],['A','C',7,6,-8],['A','E',12,-14,0],['B','D',2,6,-8],['C','B',3,10,4],['C','D',-5,0,-8],['C','E',2,10,4],['D','F',2,10,0],['E','G',-7,-14,4],['F','G',4,12,4]];
+  const V='ABCDEFG'.split('');
+  function run(check){const d={},pi={},S=[],out=[];V.forEach(v=>{d[v]=Infinity;pi[v]=null});d.A=0;
+    out.push({S:[],d:{...d},pi:{...pi},u:null,m:'初始：d(A) = 0，其他都是 ∞。'});
+    while(S.length<7){const u=V.filter(v=>!S.includes(v)).sort((a,b)=>d[a]-d[b]||a.localeCompare(b))[0];S.push(u);const ch=[];
+      ED.filter(e=>e[0]===u).forEach(([_,v,w])=>{if(check&&S.includes(v)){if(d[u]+w<d[v])ch.push(`${v} 已確定，不更新（${d[u]}${w<0?'−'+(-w):'+'+w} = ${d[u]+w} 雖然比 ${d[v]} 小）`);return}
+        if(d[u]+w<d[v]){ch.push(`${v}: ${d[v]===Infinity?'∞':d[v]} → ${d[u]+w}${S.includes(v)?'（已確定的點也被改了）':''}`);d[v]=d[u]+w;pi[v]=u}});
+      out.push({S:S.slice(),d:{...d},pi:{...pi},u,m:`選 ${u}（目前最小 ${d[u]}）。`+(ch.length?'更新 '+ch.join('；')+'。':'沒有可更新的。')})}
+    const last=out[out.length-1];let p=['D'];while(last.pi[p[0]])p.unshift(last.pi[p[0]]);
+    last.m+=` 結束：距離 (${V.map(v=>last.d[v]).join(', ')})，A 到 D 的路徑 ${p.join('→')}。`+(check?' 對應 5.2 (e)、5.3 (a)。':' 對應 5.2 (a)、5.3 (b)。');
+    return out}
+  const RUN={h:run(true),c:run(false)};
+  const st=stepper(root,RUN.h.length,i=>{const s=RUN[ver][i];
+    const nodes={};V.forEach(v=>{nodes[v]={...P[v],cls:v===s.u?'cur':s.S.includes(v)?'vis':'',tag:s.d[v]===Infinity?'∞':String(s.d[v]),tx:v==='A'?0:22,ty:v==='A'?-22:v==='G'?4:-14}});
+    if(nodes.G)nodes.G.tx=26;
+    const edges=ED.map(([u,v,w,ox,oy])=>({u,v,w,ox,oy,cls:s.u&&u===s.u?'tree':''}));
+    $('.g5',root).innerHTML=graphSVG(nodes,edges,{dir:true,id:5,w:330,h:270,label:'有向加權圖'});
+    $('.dj',root).innerHTML='<tr><th></th>'+V.map(v=>`<th>${v}</th>`).join('')+'</tr><tr><td>d</td>'+V.map(v=>`<td class="${s.S.includes(v)?'ok':''}">${s.d[v]===Infinity?'∞':s.d[v]}</td>`).join('')+'</tr><tr><td>前一點</td>'+V.map(v=>`<td>${s.pi[v]||'–'}</td>`).join('')+'</tr>';
+    $('.msg',root).textContent=s.m});
+  swBind(root,k=>{ver=k;st.setCount(RUN[k].length)});
+}catch(e){console.error(e)}
+
+/* Q6 failure function */
+try{
+  const root=$('#w6');const s='acacabacacabacacac'.split(''),f=[-1,-1,0,1,2,-1,0,1,2,3,4,5,6,7,8,9,10,3],ASK=[0,3,5,10,13,17];
+  const M={0:'f(0) 永遠是 −1：只有一個字元，不能拿整段自己。',3:'p₀…p₃ = acac。開頭 ac = 結尾 ac，長度 2 → f(3) = 1。',5:'p₀…p₅ = acacab。結尾是 b，開頭是 a，任何長度都對不上 → f(5) = −1。',10:'p₀…p₁₀ = acacabacaca。開頭 acaca = 結尾 acaca，長度 5 → f(10) = 4。',13:'p₀…p₁₃。開頭 acacabac = 結尾 acacabac，長度 8 → f(13) = 7。',17:'p₀…p₁₇。原本可以接著延長，但 p₁₇ = c 和 p₁₁ = b 不同；退回去找，開頭 acac = 結尾 acac，長度 4 → f(17) = 3。答案 (−1, 1, −1, 4, 7, 3)，選 (a)。'};
+  stepper(root,ASK.length,i=>{const j=ASK[i],k=f[j];let h='';
+    h+=s.map((_,t)=>`<span class="ix">${t}</span>`).join('');
+    h+=s.map((c,t)=>{let cl='';const inP=k>=0&&t<=k,inS=k>=0&&t>=j-k&&t<=j;if(inP&&inS)cl='both';else if(inP)cl='pre';else if(inS)cl='suf';if(t>j)cl+=' ix';return `<span class="${cl}${ASK.includes(t)?' ask':''}">${c}</span>`}).join('');
+    h+=f.map((v,t)=>`<span class="fv ${t===j?'cur':''}" style="${t>j?'opacity:.25':''}">${v}</span>`).join('');
+    $('.strr',root).innerHTML=h;$('.msg',root).textContent=M[j]});
+}catch(e){console.error(e)}
+
+/* Q13 even/odd */
+try{
+  const root=$('#w13'),inp=$('input',root);
+  function show(){const X=parseInt(inp.value,10)||0;const a=X&(2==0),b=(X&2)==0,c=X%2==0;
+    const r=(v)=>v?'even':'odd';
+    $('.ev',root).innerHTML=`<tr><th>寫法</th><th>值</th><th>判斷</th></tr><tr><td>X&amp;2 == 0（原本）</td><td>X &amp; 0 = 0</td><td class="no">${r(a)}</td></tr><tr><td>(X &amp; 2) == 0</td><td>${X&2}</td><td class="${b===c?'ok':'no'}">${r(b)}</td></tr><tr><td>X % 2 == 0（修正）</td><td>${X%2}</td><td class="ok">${r(c)}</td></tr>`;
+    $('.msg',root).textContent=`X = ${X} 其實是 ${c?'偶數':'奇數'}。原本的寫法因為 == 先算，永遠是 0 → 永遠印 odd。`+(b!==c?` 只加括號也不對：X & 2 看的是 bit 1，這裡判成 ${r(b)}。`:'')}
+  inp.addEventListener('input',show);
+  $$('button[data-v]',root).forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.v;show()}));
+  show();
+}catch(e){console.error(e)}
+
+/* Q14 BST */
+try{
+  const root=$('#w14');let q='kiwi';
+  const N={mango:{d:0},cherry:{d:1,p:'mango'},peach:{d:1,p:'mango'},apple:{d:2,p:'cherry'},grape:{d:2,p:'cherry'},pear:{d:2,p:'peach'},kiwi:{d:3,p:'grape'}};
+  const ORD=['apple','cherry','grape','kiwi','mango','peach','pear'];
+  const PATH={kiwi:[['mango','strcmp("kiwi","mango") < 0 → 往左'],['cherry','strcmp("kiwi","cherry") > 0 → 往右'],['grape','strcmp("kiwi","grape") > 0 → 往右'],['kiwi','strcmp("kiwi","kiwi") == 0 → 找到，回傳這個節點的位址']],
+    banana:[['mango','strcmp("banana","mango") < 0 → 往左'],['cherry','strcmp("banana","cherry") < 0 → 往左'],['apple','strcmp("banana","apple") > 0 → 往右'],[null,'apple 的右邊是 NULL，迴圈結束 → 回傳 NULL']]};
+  const st=stepper(root,4,i=>{const P=PATH[q],seen=P.slice(0,i+1).map(p=>p[0]).filter(Boolean),cur=P[i][0];
+    const x=k=>28+ORD.indexOf(k)*47,y=k=>28+N[k].d*58;let g='';
+    Object.entries(N).forEach(([k,n])=>{if(n.p){const hot=seen.includes(k)&&seen.includes(n.p);g+=`<line x1="${x(n.p)}" y1="${y(n.p)}" x2="${x(k)}" y2="${y(k)}" class="ed ${hot?'tree':''}"/>`}});
+    if(cur===null){g+=`<line x1="${x('apple')}" y1="${y('apple')}" x2="${x('apple')+26}" y2="${y('apple')+44}" class="ed back"/><text x="${x('apple')+30}" y="${y('apple')+58}" class="ew neg">NULL</text>`}
+    Object.keys(N).forEach(k=>{g+=`<g class="gn ${k===cur?'cur':seen.includes(k)?'vis':''}"><rect x="${x(k)-23}" y="${y(k)-14}" width="46" height="28" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x(k)}" y="${y(k)}" style="font-size:11px">${k}</text></g>`});
+    $('.g14',root).innerHTML=`<svg viewBox="0 0 340 230" role="img" aria-label="字串 BST">${g}</svg>`;
+    $$('.g14 .gn.cur rect, .g14 .gn.vis rect',root).forEach(r=>{r.setAttribute('fill',r.parentNode.classList.contains('cur')?'var(--hl)':'var(--bluebg)')});
+    $('.msg',root).textContent=P[i][1]});
+  swBind(root,k=>{q=k;st.setCount(PATH[k].length)});
+}catch(e){console.error(e)}
+}
+</script>
+</body>
+</html>
