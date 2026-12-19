@@ -471,7 +471,14 @@ table.t{border-collapse:collapse;font-size:14px;width:100%}
 <section class="q nw" id="q11">
   <div class="qh"><h3>第 11–15 題</h3><span class="tag">矩陣分解需要的條件</span></div>
   <div class="qa">
-    <p class="qq">對每一種分解，選出矩陣 A 必須滿足的條件。條件選項：(A) 方陣但不對稱 (B) 方陣且對稱 (C) 各欄線性獨立 (D) 特徵向量線性獨立 (E) 正定。</p>
+    <p class="qq">Give the <b>necessary</b> conditions for matrix A can be factorized（複選）。題目問的是「必要條件」：只要 A 能這樣分解，就<b>一定會成立</b>的性質，全部都要選。條件選項：(A) 方陣但不對稱 (B) 方陣且對稱 (C) 各欄線性獨立 (D) 特徵向量線性獨立 (E) 正定。</p>
+    <div class="concept"><h4>先懂這個：必要條件是什麼</h4>
+      <ul>
+        <li><b>必要條件</b>：「能分解 ⇒ 一定有這個性質」。反過來不一定成立。</li>
+        <li>比喻：「是台北人」的必要條件有「是台灣人」。是台灣人不代表是台北人，但台北人一定是台灣人。所以只要是「一定會有」的性質，就算必要條件，就算它自己不足以保證能分解。</li>
+        <li>判斷方法：對每個選項問「能這樣分解的矩陣，有沒有可能<b>沒有</b>這個性質？」找得到反例就不選，找不到就選。</li>
+      </ul>
+    </div>
     <div class="concept"><h4>先懂這個：五種分解</h4>
       <ul>
         <li><b>PDP⁻¹（對角化）</b>：P 的欄是特徵向量，要可逆，所以需要 n 個線性獨立的特徵向量。</li>
@@ -481,14 +488,14 @@ table.t{border-collapse:collapse;font-size:14px;width:100%}
         <li><b>RᵀR（Cholesky）</b>：需要對稱且正定。</li>
       </ul>
     </div>
-    <p class="tip"><b>關於爭議</b>嚴格從邏輯看，能做 PDPᵀ 一定也有線性獨立的特徵向量（D），能做 Cholesky 也一定欄獨立（C）且有獨立特徵向量（D）。但這題考的是課本定理裡列的那個條件，建議照右邊作答。答案卡上斜線的就是邏輯上也成立的選項。</p>
+    <p class="tip"><b>判斷口訣</b>必要條件要「一網打盡」：對稱矩陣一定有獨立特徵向量（B ⇒ D），正定一定可逆、欄獨立（E ⇒ C）。選了 B 就要想到 D，選了 E 就要想到 C。<br><b>第 15 題的風險</b>如果出題者只想要課本定理裡的「對稱正定」（BE），BCDE 會被判錯。這大題全對才給分、答錯倒扣 1 分，沒把握時空著是 0 分。</p>
   </div>
   <div class="qb"><ol class="opts">
     <li class="ok" id="q11a"><span class="mk">11</span><div><p class="en">A = PDP⁻¹</p><p><b class="v">選 D</b>n 個線性獨立特徵向量。對稱、不對稱都可能對角化，所以不選 A。</p></div></li>
     <li class="ok" id="q12"><span class="mk">12</span><div><p class="en">A = QR</p><p><b class="v">選 C</b>各欄線性獨立，Gram-Schmidt 才不會做出零向量。A 可以不是方陣。</p></div></li>
-    <li class="ok" id="q13"><span class="mk">13</span><div><p class="en">A = PDPᵀ</p><p><b class="v">選 B</b>（PDPᵀ）ᵀ = PDPᵀ，所以 A 一定對稱；反過來，對稱矩陣都能這樣分解。</p></div></li>
-    <li class="ok" id="q14"><span class="mk">14</span><div><p class="en">A = λ<sub>1</sub>u<sub>1</sub>u<sub>1</sub>ᵀ + … + λ<sub>n</sub>u<sub>n</sub>u<sub>n</sub>ᵀ</p><p><b class="v">選 B</b>譜分解就是 PDPᵀ 拆成一項一項，每項 u<sub>i</sub>u<sub>i</sub>ᵀ 都對稱。</p></div></li>
-    <li class="ok" id="q15"><span class="mk">15</span><div><p class="en">A = RᵀR（Cholesky）</p><p><b class="v">選 B、E</b>對稱正定。RᵀR 本身就對稱，且 xᵀRᵀRx = ‖Rx‖² &gt; 0。</p></div></li>
+    <li class="ok" id="q13"><span class="mk">13</span><div><p class="en">A = PDPᵀ</p><p><b class="v">選 B、D</b>（PDPᵀ）ᵀ = PDPᵀ，所以 A 一定對稱（B）。P 的各欄就是 A 的特徵向量，而且互相垂直，垂直的非零向量一定線性獨立（D）。C 不選：D 的對角線可以有 0，例如零矩陣 = I·0·Iᵀ，欄並不獨立。E 不選：特徵值可以是負的。</p></div></li>
+    <li class="ok" id="q14"><span class="mk">14</span><div><p class="en">A = λ<sub>1</sub>u<sub>1</sub>u<sub>1</sub>ᵀ + … + λ<sub>n</sub>u<sub>n</sub>u<sub>n</sub>ᵀ</p><p><b class="v">選 B、D</b>譜分解就是 PDPᵀ 拆成一項一項（u<sub>i</sub> 是 P 的第 i 欄），所以和第 13 題完全一樣：一定對稱，u<sub>1</sub>…u<sub>n</sub> 一定是獨立的特徵向量。</p></div></li>
+    <li class="ok" id="q15"><span class="mk">15</span><div><p class="en">A = RᵀR（Cholesky）</p><p><b class="v">選 B、C、D、E</b>RᵀR 本身就對稱（B），且 xᵀRᵀRx = ‖Rx‖² &gt; 0，所以正定（E）。正定矩陣的特徵值都大於 0，所以可逆，各欄一定線性獨立（C）；對稱又保證有獨立特徵向量（D）。C、D 是從 B、E 推出來的，按「必要條件」也要選；答案卡上用斜線標示，提醒你這兩個有風險。</p></div></li>
   </ol></div>
 </section>
 
@@ -701,8 +708,8 @@ table.t{border-collapse:collapse;font-size:14px;width:100%}
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 try{const bk=document.getElementById('backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe(document.getElementById('card'))}catch(e){const b=document.getElementById('backBtn');if(b)b.hidden=false}
-const ANS={1:'BCE',2:'ABCDE',3:'CDE',4:'ACE',5:'BDE',6:'CE',7:'CD',8:'D',9:'ABE',10:'',11:'D',12:'C',13:'B',14:'B',15:'BE',36:'BC',37:'ABCD',38:'ACD',39:'BC',40:'ACD'};
-const DSP={9:'B',13:'D',14:'D',15:'CD'};
+const ANS={1:'BCE',2:'ABCDE',3:'CDE',4:'ACE',5:'BDE',6:'CE',7:'CD',8:'D',9:'ABE',10:'',11:'D',12:'C',13:'BD',14:'BD',15:'BCDE',36:'BC',37:'ABCD',38:'ACD',39:'BC',40:'ACD'};
+const DSP={9:'B',15:'CD'};
 const NEG=[1,2,3,4];
 const LINK={11:'q11a',12:'q12',13:'q13',14:'q14',15:'q15'};
 const bubs=i=>'ABCDE'.split('').map(l=>`<span class="bub${ANS[i].includes(l)?' on':''}${(DSP[i]||'').includes(l)?' dsp':''}">${l}</span>`).join('');

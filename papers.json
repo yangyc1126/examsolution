@@ -29,8 +29,8 @@
     "category": "數學",
     "subject": "離散數學與線性代數",
     "url": "solutions/ncu-110-math.html",
-    "quick": "離散 1–10：BCE／ABCDE／CDE／ACE／BDE／CE／CD／D／ABE／送分\n線代 11–15：D／C／B／B／BE\n是非 16–35：只有 19、26、30、31、34 是 True\n線代 36–40：BC／ABCD／ACD／BC／ACD",
-    "note": "第 1–4 題選錯誤的。第 10 題送分；21–25 疑似印錯。"
+    "quick": "離散 1–10：BCE／ABCDE／CDE／ACE／BDE／CE／CD／D／ABE／送分\n線代 11–15：D／C／BD／BD／BCDE\n是非 16–35：只有 19、26、30、31、34 是 True\n線代 36–40：BC／ABCD／ACD／BC／ACD",
+    "note": "第 1–4 題選錯誤的。第 10 題送分；11–15 問必要條件，第 15 題有風險；21–25 疑似印錯。"
   },
   {
     "id": "ccu-110-math",
