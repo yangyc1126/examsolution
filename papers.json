@@ -64,5 +64,16 @@
     "url": "solutions/ccu-110-sw.html",
     "quick": "1.1 No/Yes　1.2 Compiles/Violates/Violates\n2a A::A B::B A::~A　2b B::f1／A::f2／B::f3,C::f2／B::f3／B::f3,C::f2,A::f1／compiler error\n3.1 e 3.2 c 3.3 b 3.4 a　4 c　5.1 b 5.2 e 5.3 a　6 a\n7 O(n)　8 Ω(n² lg n)　9 成立　10 否　11 否",
     "note": "1.1(b) 沒初始化會編譯失敗；5.2、5.3 依 Dijkstra 版本為 (e)/(a) 或 (a)/(b)。"
+  },
+  {
+    "id": "nsysu-110-sw",
+    "school": "中山",
+    "year": 110,
+    "dept": "資工系碩士班甲組",
+    "category": "軟體",
+    "subject": "作業系統與資料結構",
+    "url": "solutions/nsysu-110-sw.html",
+    "quick": "1 輸出 1:hello\n2 FCFS 2975／LOOK 1425／C-LOOK 1475／SCAN 1775／C-SCAN 1925\n3 ≥ 80%　4 (a) 0 bytes (b) 2¹⁷+2²³+2³³+2⁴³+2⁵³ bytes\n5 (a) 160,000 (b) 3,200　6 (a) 4 (b) 34 85　7 CDBHGFEA\n8 [0]19 [1]35 [3]24 [5]3 [6]22 [8]16 [11]9\n9 (b) 根 8、左 3(2,6)、右 9　(c) 根 6、左 3(2,5)、右 8(右子 9)",
+    "note": "全部問答題，沒寫倒扣。第 7 題中序印錯（A 重複、少了 C），要先寫假設；另一種改法答案是 DHGFECBA。第 2 題 (c)(e) 含回程。"
   }
 ]

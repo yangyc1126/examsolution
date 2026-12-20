@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中山 110 作業系統與資料結構詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+
+/* nsysu-110-sw widgets */
+.svgw svg{max-width:460px;margin:0 auto}
+.g2 svg,.g3 svg{display:block;margin:0 auto;max-width:100%}
+.dk{font:700 14px "JetBrains Mono","Noto Sans TC",monospace;fill:var(--ink)}
+.dk.mu{font-weight:500;font-size:13px;fill:var(--mute)}
+.keys b.k,.keys b.x{margin-right:8px}
+.tip b~b{margin-right:0}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.gn.cur text{fill:var(--onhl)}
+.fdg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px}
+.fdt{border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.fdt h5{margin:0 0 6px;font-size:15px}
+.fd{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 8px;border-radius:6px;border:1.5px solid transparent}
+.fd b{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
+.fd.pp span{color:var(--blue);font-weight:700}
+.fd.off{opacity:.45}
+.fd.new{background:var(--hlbg);border-color:var(--hl)}
+.none{color:var(--mute);font-size:14px;margin:0}
+.pipe{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:10px;max-width:640px;border:2px solid var(--blue);border-radius:99px;padding:6px 18px;background:var(--bluebg);font-size:14px}
+.pipe b{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--blue);white-space:pre}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;min-height:60px}
+.chain i{font-style:normal;color:var(--mute)}
+.bx{display:grid;justify-items:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;line-height:1.4}
+.bx small{font:500 13px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.bx.in{border-color:var(--ink)}
+.bx.da{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.frs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px}
+.fr{border:2px solid var(--line);border-radius:10px;padding:10px 6px;display:grid;gap:2px;justify-items:center;text-align:center}
+.fr small{font-size:13px;color:var(--mute);line-height:1.4}
+.fr b{font:700 16px/1.5 "JetBrains Mono","Noto Sans TC",monospace}
+.fr.hit{border-color:var(--blue);background:var(--bluebg)}
+.fr.miss{border-color:var(--red);background:var(--redbg)}
+.fr.lock{border-style:dashed}
+.br{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px;max-width:520px}
+.br.fut{opacity:.2}
+.bl{font:700 13px "JetBrains Mono","Noto Sans TC",monospace}
+.bb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.bb i{font:500 15px/30px "JetBrains Mono",monospace;text-align:center;border:1.5px solid var(--line);border-radius:5px;color:var(--mute)}
+.bb i.one{font-weight:700;color:var(--blue);border-color:var(--blue);background:var(--bluebg)}
+.bb i.one.now{background:var(--hl);color:var(--onhl);border-color:var(--hl)}
+.xr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:48px}
+.xr span{display:grid;place-items:center;min-width:32px;height:38px;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;font:700 17px "JetBrains Mono",monospace;transition:opacity .2s}
+.xr i{font:500 14px "JetBrains Mono",monospace;color:var(--mute)}
+.xr .gone{opacity:.28;text-decoration:line-through}
+.xr .gone.now{opacity:1;background:var(--redbg);border-color:var(--red);color:var(--red)}
+.xr .keep{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ht{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.ht{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.sl{border:1.5px solid var(--line);border-radius:7px;text-align:center;padding:3px 0 6px}
+.sl small{display:block;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.sl b{display:block;min-height:26px;font:700 17px/26px "JetBrains Mono",monospace}
+.sl.has{border-color:var(--blue);background:var(--bluebg)}
+.sl.hit{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.sl.put{border-color:var(--hl);background:var(--hl);color:var(--onhl)}
+.sl.put small{color:var(--onhl)}
+@media (prefers-reduced-motion:reduce){.xr span{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中山 110 作業系統與資料結構</h1>
+      <p class="lead">資工系碩士班甲組。全部是計算和問答題，每題都從零講起，附可以直接寫上答案卷的參考答案。pipe、磁碟排程、換頁、雜湊、AVL 旋轉都有可以一步一步按的動畫。</p>
+    </div>
+    <div class="rules">
+      <div><b>題型</b>9 大題問答，共 100 分，考 100 分鐘。前 5 題作業系統 50 分，後 4 題程式與資料結構 50 分。</div>
+      <div><b>計分</b>考卷沒有寫倒扣，所以每一題都要寫，列出過程。</div>
+      <div><b>計算機</b>不可以使用。大數字寫成 2 的次方就好。</div>
+      <div><b>假設</b>考卷開頭說：題目不清楚時，把你的假設寫在答案最前面。第 7 題印錯，一定要用這一條。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+        <div class="csec"><h4>作業系統（1–5）</h4>
+          <a class="row" href="#q1"><span class="n">1</span><span class="at">1:hello</span></a>
+          <a class="row" href="#q2"><span class="n">2</span><span class="at"><i>a</i>2975　<i>b</i>1425　<i>c</i>1475　<i>d</i>1775　<i>e</i>1925</span></a>
+          <a class="row" href="#q3"><span class="n">3</span><span class="at">hit rate ≥ 80%</span></a>
+          <a class="row" href="#q4"><span class="n">4</span><span class="at"><i>a</i>0 bytes　<i>b</i>2¹⁷+2²³+2³³+2⁴³+2⁵³ = 9,016,003,946,217,472 bytes</span></a>
+          <a class="row" href="#q5"><span class="n">5</span><span class="at"><i>a</i>160,000 次　<i>b</i>3,200 次</span></a>
+        </div>
+        <div class="csec"><h4>程式與資料結構（6–9）</h4>
+          <a class="row" href="#q6"><span class="n">6</span><span class="at"><i>a</i>4　<i>b</i>34 85</span></a>
+          <a class="row" href="#q7"><span class="n">7</span><span class="at">CDBHGFEA <span class="flag">印錯</span><span class="flag alt">要寫假設</span></span></a>
+          <a class="row" href="#q8"><span class="n">8</span><span class="at">[0]19　[1]35　[3]24　[5]3　[6]22　[8]16　[11]9，其他空</span></a>
+          <a class="row" href="#q9"><span class="n">9</span><span class="at"><i>a</i>BST，且每個節點左右子樹高度差 ≤ 1<br><i>b</i>根 8，左 3（2, 6），右 9<br><i>c</i>根 6，左 3（2, 5），右 8（右子 9）</span></a>
+        </div>
+      </div>
+      <div class="legend"><span><span class="flag">印錯</span>題目本身有錯字</span><span><span class="flag alt">要寫假設</span>先寫你怎麼解讀再作答</span></div>
+    </div>
+    <aside class="cheat">
+      <h2>入門小抄</h2>
+      <p>這份考卷會用到的名詞，括號是題號。</p>
+      <dl class="cs">
+        <dt>process</dt><dd>行程：正在執行的一個程式<small>（1）</small></dd>
+        <dt>fork()</dt><dd>把目前的行程複製成兩個：父行程和子行程<small>（1）</small></dd>
+        <dt>fd</dt><dd>檔案描述子：一個編號，代表開啟的檔案。0 是輸入、1 是輸出<small>（1）</small></dd>
+        <dt>pipe</dt><dd>管線：一頭寫、另一頭讀的水管<small>（1）</small></dd>
+        <dt>cylinder</dt><dd>磁柱：磁碟讀寫頭可以停的位置編號<small>（2）</small></dd>
+        <dt>page</dt><dd>頁：把記憶體切成一樣大的小塊<small>（3、5）</small></dd>
+        <dt>page table</dt><dd>分頁表：查「這一頁放在實體記憶體哪裡」的表<small>（3）</small></dd>
+        <dt>TLB</dt><dd>分頁表的快取，像把常用電話抄在便利貼上<small>（3）</small></dd>
+        <dt>page fault</dt><dd>要用的頁不在記憶體裡，得去搬進來<small>（5）</small></dd>
+        <dt>i-node</dt><dd>UNIX 記錄「檔案內容放在哪些區塊」的資料卡<small>（4）</small></dd>
+        <dt>2¹⁰</dt><dd>1024，約一千 = 1 K。2²⁰ = M、2³⁰ = G、2⁴⁰ = T、2⁵⁰ = P<small>（4）</small></dd>
+        <dt>collision</dt><dd>碰撞：算出來的格子已經有人<small>（8）</small></dd>
+        <dt>BST</dt><dd>二元搜尋樹：左邊都比根小、右邊都比根大<small>（9）</small></dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　作業系統（1–5，50 分）</h2><p>每題 10 分。計算題一定要列出過程；有兩種算法的地方，先寫清楚你採用哪一種。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<!-- Q1 -->
+<section class="q" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">fork、pipe、dup</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">下面的 C 程式會印出什麼？（完整程式碼在動畫裡，行號和考卷相同。）重點：父行程用 <code>scanf("%s", buf)</code> 讀，再用 <code>printf("%d:%s\n", n, buf)</code> 印；子行程執行 <code>echo hello world!</code>。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>fork()</b> 把行程複製一份。父行程拿到的 pid 大於 0，子行程拿到 0，所以兩個人會走進不同的 if。</li>
+      <li><b>檔案描述子（file descriptor, fd）</b>是一排置物櫃的編號。0 號是標準輸入（scanf 從這裡讀），1 號是標準輸出（printf、echo 寫到這裡）。</li>
+      <li><b>pipe(fd)</b> 做一條水管：<code>fd[0]</code> 是出水口（讀），<code>fd[1]</code> 是進水口（寫）。</li>
+      <li><b>dup(x)</b> 把 x 複製到「<b>編號最小的空櫃子</b>」。所以先 <code>close(0)</code> 再 <code>dup(fd[0])</code>，0 號櫃就變成水管的出水口。</li>
+      <li><b>execl</b> 把子行程換成另一個程式（這裡是 echo），但置物櫃<b>保持原樣</b>。echo 以為自己在寫螢幕，其實寫進了水管。</li>
+      <li><b>scanf("%s")</b> 讀到<b>空白</b>就停，回傳「成功讀到幾個項目」，不是字數。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>看到 close(0) + dup → 輸入改接水管；close(1) + dup → 輸出改接水管。scanf 的 %s 遇空白停，回傳值是「項目數」。</p>
+  </div>
+  <div class="qw"><div class="w" id="w1">
+    <h4>置物櫃和水管怎麼接</h4>
+    <p class="sub">看兩個行程的 fd 各接到哪裡。黃色是這一步改變的櫃子。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="fdg"><div class="fdt" data-p="P"></div><div class="fdt" data-p="C"></div></div>
+    <div class="pipe"><span>水管內容</span><b class="pc"></b></div>
+    <p class="msg"></p>
+    <div class="out"></div>
+    <div class="code lst"></div>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>假設 fork 成功，輸出為：</p>
+    <p><span class="box m">1:hello</span></p>
+    <ol>
+      <li>第 12–13 行：父行程的標準輸入（fd 0）改接到 pipe 的讀取端。</li>
+      <li>第 23–24 行：子行程的標準輸出（fd 1）改接到 pipe 的寫入端。</li>
+      <li>第 26 行：echo 輸出 <code>hello world!\n</code>，進入 pipe，<b>不會</b>出現在螢幕上。</li>
+      <li>第 16 行：父行程等子行程結束，資料還留在 pipe 的緩衝區裡。</li>
+      <li>第 18 行：<code>%s</code> 讀到空白為止，所以 buf = "hello"；成功讀入 1 個項目，n = 1。</li>
+      <li>第 19 行：印出 <code>1:hello</code>。</li>
+    </ol>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出兩邊的重新導向，以及 %s 遇空白停止。</p>
+      <p><b class="x">常見錯誤</b>寫成 <code>1:hello world!</code>（忘了空白會停）、<code>5:hello</code>（把 n 當字數）、<code>2:hello</code>（把 n 當單字數），或多寫一行 <code>hello world!</code>。</p>
+      <p><b class="k">驗證</b>這個程式實際編譯執行過，輸出就是 1:hello。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q2 -->
+<section class="q" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">磁碟排程</span><span class="pts">5 小題 × 2 分</span></div>
+  <div class="qa">
+    <p class="qq">磁柱 0 到 1000。讀寫頭現在在 175，前一個服務的是 125。等待的請求依序是 50, 500, 225, 825, 350, 550, 400, 600, 100。求各演算法的總移動距離。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>讀寫頭像<b>電梯</b>，每個請求像有人在某一樓按鈕。移動越遠越花時間，所以要排順序。</li>
+      <li><b>方向</b>：上一個在 125、現在在 175，所以正在<b>往大的方向</b>走。題目給 125 就是為了告訴你方向。</li>
+      <li><b>FCFS</b>：先來先服務，照名單順序跑。</li>
+      <li><b>SCAN</b>：一路走到<b>磁碟盡頭</b>（1000）才掉頭，回程也服務。</li>
+      <li><b>LOOK</b>：和 SCAN 一樣，但走到<b>最後一個請求</b>（825）就掉頭，不用到盡頭。</li>
+      <li><b>C-</b> 開頭是環狀（circular）：只在往大的方向服務，到底後<b>直接跳回</b>小的那一端，再往大的方向走。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先排序：50, 100 | <b>175</b> | 225, 350, 400, 500, 550, 600, 825。有 LOOK 就「看到最後一個就停」，沒有 LOOK 就「走到牆壁」；有 C 就「跳回頭再同方向」。</p>
+  </div>
+  <div class="qw"><div class="w" id="w2">
+    <h4>讀寫頭的路線</h4>
+    <p class="sub">橫軸是磁柱編號，越往下時間越晚。紅色虛線是沒有服務請求的移動（走到底或跳回頭）。</p>
+    <div class="pick" data-sw></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="g2"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>由 125 → 175 可知磁頭正往編號大的方向移動。</p>
+    <h5>(a) FCFS</h5>
+    <p>125 + 450 + 275 + 600 + 475 + 200 + 150 + 200 + 500 = <span class="box m">2975</span></p>
+    <h5>(b) LOOK</h5>
+    <p>175 → 825 → 50：650 + 775 = <span class="box m">1425</span></p>
+    <h5>(c) C-LOOK</h5>
+    <p>175 → 825，跳回 50，再到 100：650 + 775 + 50 = <span class="box m">1475</span></p>
+    <h5>(d) SCAN</h5>
+    <p>175 → 1000 → 50：825 + 950 = <span class="box m">1775</span></p>
+    <h5>(e) C-SCAN</h5>
+    <p>175 → 1000，跳回 0，再到 100：825 + 1000 + 100 = <span class="box m">1925</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>每一小題都寫出服務順序，並寫明方向。</p>
+      <p><b class="k">不用逐段加</b>同一個方向一路走的話，直接「終點減起點」。例如 175 → 225 → … → 825 就是 825 − 175 = 650。</p>
+      <p><b class="x">常見爭議</b>C-LOOK、C-SCAN 跳回去那一段算不算？題目問的是磁臂移動的總距離，跳回去時磁臂也真的在動，所以要算。若老師不算回程，C-LOOK 是 700、C-SCAN 是 925，可以在答案旁註明「含回程」。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q3 -->
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">TLB 命中率</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">行程有 2048 頁，分頁表放在記憶體，讀一個 word 要 500 nsec。TLB 有 32 筆，查一次 50 nsec。<b>先查 TLB，沒有才讀分頁表</b>。命中率要多少，平均額外時間才會 ≤ 150 nsec？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>程式用的是<b>虛擬位址</b>，要先查<b>分頁表（page table）</b>才知道資料真正在哪。分頁表放在記憶體，每次查很慢（500）。</li>
+      <li><b>TLB</b> 是分頁表的小抄，查它很快（50），但只記得住 32 筆。</li>
+      <li><b>命中（hit）</b>：小抄上有，只花 50。</li>
+      <li><b>沒命中（miss）</b>：小抄查過了沒有，再去讀分頁表，花 50 + 500 = 550。</li>
+      <li><b>overhead</b> 是「翻譯位址」額外花的時間，<b>不包含</b>後面真正讀資料的那一次。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>「先查 TLB」= 50 一定要付；只有 miss 的人再多付 500。式子就是 50 + (1 − h) × 500。2048 頁和 32 筆是用不到的數字。</p>
+  </div>
+  <div class="qw"><div class="w" id="w3">
+    <h4>拉拉看命中率</h4>
+    <p class="sub">長條越短越好，要短到虛線（150）以內。</p>
+    <div class="g3"></div>
+    <label class="slide">命中率 <input type="range" min="0" max="100" value="80" aria-label="TLB 命中率"><b class="hv m"></b></label>
+    <p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>設 TLB 命中率為 h。命中花 50 nsec，沒命中花 50 + 500 = 550 nsec。</p>
+    <pre>平均 = h × 50 + (1 − h) × 550
+     = 550 − 500h  ≤ 150
+            500h  ≥ 400
+               h  ≥ 0.8</pre>
+    <p>命中率至少要 <span class="box m">80%</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>miss 要寫 550，不是 500，因為 TLB 已經先查過一次。</p>
+      <p><b class="x">常見錯誤</b>寫成 50h + 500(1 − h) ≤ 150，得到 h ≥ 77.8%。那是「TLB 和分頁表同時查」的算法，題目用斜體字強調先查 TLB，就是在避開這個。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q4 -->
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">i-node 最大檔案</span><span class="pts">2 小題 × 5 分</span></div>
+  <div class="qa">
+    <p class="qq">UNIX i-node 有 16 個直接區塊，加上 single、double、triple、quadruple 四種間接區塊各一個。指標 8 bytes，區塊 8 Kbytes。(a) 最小的檔案多大？(b) 最大的檔案多大？（以 bytes 為單位）</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>磁碟切成一塊一塊的<b>區塊（block）</b>，這裡每塊 8 KB = 2¹³ bytes。檔案內容就放在這些區塊裡。</li>
+      <li><b>i-node</b> 是檔案的資料卡，上面寫著「內容在哪些區塊」。寫的是<b>指標（pointer）</b>，也就是區塊的地址。</li>
+      <li><b>直接（direct）</b>：指標直接指到內容。16 個指標 = 16 塊。</li>
+      <li><b>間接（indirect）</b>：卡片寫不下，就指到一塊「寫滿地址的區塊」。一塊能寫 8 KB ÷ 8 bytes = 2¹³ ÷ 2³ = 2¹⁰ = 1024 個地址。</li>
+      <li>double 是「地址簿裡面寫的是其他地址簿的地址」，多一層就再乘 1024。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先算「一塊放幾個指標」= 區塊大小 ÷ 指標大小。之後每多一層就多乘一次。最小檔案是空檔案 0 bytes，不是一個區塊。</p>
+  </div>
+  <div class="qw"><div class="w" id="w4">
+    <h4>一層一層往下指</h4>
+    <p class="sub">每多一層地址簿，能指到的資料區塊就多 1024 倍。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="chain"></div>
+    <div class="scroll"><table class="t sum"></table></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a) 最小的檔案</h5>
+    <p><span class="box m">0 bytes</span>　空檔案是合法的：只有 i-node，不佔任何資料區塊。</p>
+    <h5>(b) 最大的檔案</h5>
+    <p>每個區塊可放的指標數 = 8 KB ÷ 8 B = 2¹³ ÷ 2³ = 2¹⁰ = 1024。</p>
+    <pre>資料區塊數
+= 16 + 2¹⁰ + 2²⁰ + 2³⁰ + 2⁴⁰
+
+最大檔案 = 區塊數 × 2¹³
+= 2¹⁷+2²³+2³³+2⁴³+2⁵³ bytes</pre>
+    <p>也就是 128 KB + 8 MB + 8 GB + 8 TB + 8 PB = <span class="box m">9,016,003,946,217,472 bytes</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出 1024 怎麼來，再寫出五項相加。考場沒有計算機，寫成 2 的次方就是完整答案。</p>
+      <p><b class="x">常見錯誤</b>(a) 寫成 8 KB 或 16 × 8 KB。8 KB 是「有內容的檔案最少佔的磁碟空間」，不是檔案大小。(b) 只算最大的那一層，忘了把五種加起來。</p>
+      <p><b class="k">隱含假設</b>檔案大小只受 i-node 結構限制，不考慮「檔案大小欄位」位元數不夠的問題。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q5 -->
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">陣列走訪與 page fault</span><span class="pts">2 小題 × 5 分</span></div>
+  <div class="qa">
+    <p class="qq"><code>double a[400][400]</code>，每個 double 8 bytes，<code>a[0][0]</code> 在位址 400，一頁 400 bytes，row-major 存放。共 3 個頁框，程式碼在 page 0 並佔住頁框 0，另外兩個一開始是空的，用 LRU。求兩種迴圈的 page fault 次數。<br>(a) 外層 j、內層 i　　(b) 外層 i、內層 j</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>記憶體切成一頁一頁（page），實體記憶體裡放頁的位子叫<b>頁框（frame）</b>。要用的頁不在頁框裡，就發生一次 <b>page fault</b>，要從磁碟搬進來。</li>
+      <li><b>row-major</b>：一列一列連著放。先放 a[0][0], a[0][1], …, a[0][399]，再放 a[1][0]。</li>
+      <li>一頁放 400 ÷ 8 = <b>50 個</b> double；一列有 400 個，佔 <b>8 頁</b>；全部 400 列共 <b>3200 頁</b>。</li>
+      <li><b>LRU</b>：位子滿了，踢掉「最久沒用到」的頁。</li>
+      <li>每做一個動作都要去 page 0 讀指令，所以 page 0 永遠是剛用過的，不會被踢。陣列實際上只有 <b>2 個頁框</b>可用。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>看<b>內層迴圈</b>的變數。C 的陣列「右邊的註標」連續，內層跑右邊（j）→ 順著讀，一頁用 50 次；內層跑左邊（i）→ 每次跳一整列，每次都 fault。</p>
+  </div>
+  <div class="qw"><div class="w" id="w5">
+    <h4>頁框裡現在是哪幾頁</h4>
+    <p class="sub">紅色是剛搬進來的頁（page fault），藍色是已經在裡面的頁。中間重複的過程省略。</p>
+    <div class="pick" data-sw><button type="button" data-k="a" class="on">(a) 內層 i</button><button type="button" data-k="b">(b) 內層 j</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="frs"></div>
+    <div class="cnt"><span>存取<b class="ca"></b></span><span>page fault<b class="cf"></b></span></div>
+    <p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>每頁可放 400 ÷ 8 = 50 個元素，每列 400 個元素佔 8 頁，a[0][0] 剛好在 page 1 的開頭，整個陣列佔 160000 ÷ 50 = 3200 頁（page 1 到 page 3200）。page 0 因為每次取指令都會用到，不會被 LRU 換掉，所以陣列只有 2 個頁框可用。</p>
+    <h5>(a) 內層是 i</h5>
+    <p>a[i][j] 和 a[i+1][j] 相差 8 頁，所以連續兩次存取一定在不同頁。走完一整行要用 400 個不同的頁，只有 2 個頁框，等到下一行要再用同一頁時早就被換掉了。每次存取都 fault：</p>
+    <p>400 × 400 = <span class="box m">160,000 次</span></p>
+    <h5>(b) 內層是 j</h5>
+    <p>順著記憶體的順序走，每一頁只在第一次碰到時 fault，後面 49 次都命中，而且用完就不再回來：</p>
+    <p>160,000 ÷ 50 = <span class="box m">3,200 次</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出「一頁 50 個元素」和「page 0 不會被換掉，所以只剩 2 個頁框」。</p>
+      <p><b class="x">常見錯誤</b>把頁框當成 3 個都給陣列用；或在 (b) 加上 page 0 那一次（它一開始就在裡面，不算）。</p>
+      <p><b class="k">驗證</b>用程式完整模擬 LRU，兩個答案都吻合。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　程式與資料結構（6–9，50 分）</h2><p>第 6、7 題各 10 分，第 8、9 題各 15 分。第 7 題的題目有錯字，先寫假設再作答。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<!-- Q6 -->
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">位元運算</span><span class="pts">2 小題 × 5 分</span></div>
+  <div class="qa">
+    <p class="qq">下面兩段程式各印出什麼？</p>
+    <pre>(a) int a=48;
+    printf("%d \n", (a&amp;(-a)) &gt;&gt;2);
+
+(b) int a=68, b=34, c=25;
+    printf("%d %d \n", a^a^a^b^a,
+           (a^b^c^b^a^c^a)+17);</pre>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>電腦用<b>二進位</b>存數字。48 = 32 + 16，寫成 <span class="m">0011 0000</span>。</li>
+      <li><b>負數用二補數</b>：先把每一位 0、1 對調，再加 1。−48 = <span class="m">1101 0000</span>。</li>
+      <li><b>&amp;（AND）</b>：兩個都是 1 才是 1。</li>
+      <li><b>a &amp; (−a)</b> 是一個有名的技巧：只留下 a 最右邊的那個 1。</li>
+      <li><b>&gt;&gt; 2</b>：整串往右移 2 格，正數等於除以 4。</li>
+      <li><b>^（XOR）</b>：一樣得 0，不一樣得 1。所以 <span class="m">x ^ x = 0</span>、<span class="m">x ^ 0 = x</span>，而且順序可以隨便換。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>一長串 XOR 不用換二進位，<b>數每個字母出現幾次</b>：偶數次消失，奇數次留下一個。</p>
+  </div>
+  <div class="qw"><div class="w" id="w6">
+    <h4>位元一步一步算</h4>
+    <p class="sub">(a) 看 8 個位元怎麼變；(b) 看成對的字母怎麼消掉。</p>
+    <div class="pick" data-sw><button type="button" data-k="a" class="on">(a)</button><button type="button" data-k="b1">(b) 第一個數</button><button type="button" data-k="b2">(b) 第二個數</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="g6"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a)</h5>
+    <pre>  48 = 0011 0000
+ 反轉 = 1100 1111
+ −48 = 1101 0000  （加 1）
+ AND = 0001 0000 = 16
+ 16 &gt;&gt; 2 = 0000 0100 = 4</pre>
+    <p>印出 <span class="box m">4</span></p>
+    <h5>(b)</h5>
+    <p>第一個數 a^a^a^b^a：a 出現 4 次（偶數）消掉，剩 b = 34。</p>
+    <p>第二個數 a^b^c^b^a^c^a：a 出現 3 次剩一個，b、c 各 2 次消掉，結果 a = 68，再加 17 = 85。</p>
+    <p>印出 <span class="box m">34 85</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出 x^x = 0、x^0 = x，以及 XOR 可以交換和結合。</p>
+      <p><b class="x">注意括號</b>C 的 +、&gt;&gt; 都比 &amp;、^ 先算。(a) 如果少了括號寫成 <code>a&amp;(-a)&gt;&gt;2</code>，會先算 −48 &gt;&gt; 2 = −12，答案變成 48。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q7 -->
+<section class="q" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">由走訪重建二元樹</span><span class="flag">印錯</span><span class="flag alt">要寫假設</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">二元樹的前序（preorder）是 ABCDEFGH，中序（inorder）是 <b>ABDAFGHE</b>。求後序（postorder）。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>三種走訪的差別是「根在什麼時候印」：<b>前序</b> 根→左→右、<b>中序</b> 左→根→右、<b>後序</b> 左→右→根。</li>
+      <li>前序的<b>第一個</b>一定是根。</li>
+      <li>在中序裡找到根：它左邊全部是左子樹，右邊全部是右子樹。</li>
+      <li>左右兩堆再各自做同一件事，直到分完。</li>
+    </ul></div>
+    <div class="concept"><h4>題目哪裡印錯</h4><ul>
+      <li>兩種走訪走的是同一棵樹，字母必須一樣。中序裡 <b>A 出現兩次、C 不見了</b>，所以有一個 A 應該是 C。</li>
+      <li>改<b>第一個</b> A：<span class="m">CBDAFGHE</span> → 可以組成一棵樹，後序 <span class="m">CDBHGFEA</span>。</li>
+      <li>改<b>第二個</b> A：<span class="m">ABDCFGHE</span> → 也可以組成一棵樹，後序 <span class="m">DHGFECBA</span>。</li>
+      <li>兩種都合法，所以沒辦法百分之百確定。我傾向第一種：A 在中間，左右子樹都有東西，比較像正常的考題；第二種的樹從根開始一路只往右長。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>前序找根、中序切左右，一直遞迴。動筆前先核對兩串字母是不是同一組，就能馬上抓到印錯。</p>
+  </div>
+  <div class="qw"><div class="w" id="w7">
+    <h4>一步一步長出樹</h4>
+    <p class="sub">黃色是這一步找到的根。中序裡藍色是它的左子樹、紅色是右子樹。</p>
+    <div class="pick" data-sw><button type="button" data-k="1" class="on">中序改成 CBDAFGHE</button><button type="button" data-k="2">中序改成 ABDCFGHE</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g7"></div><div class="chips io"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>假設：</b>題目的中序 ABDAFGHE 有兩個 A、沒有 C，與前序的節點不一致，應為筆誤。以下假設中序為 <b>CBDAFGHE</b>。</p>
+    <ol>
+      <li>前序第一個是 A → 根是 A。中序切成 左 {C, B, D}、右 {F, G, H, E}。</li>
+      <li>左：前序 BCD → 根 B；中序 C B D → 左子 C、右子 D。</li>
+      <li>右：前序 EFGH → 根 E；中序 F G H E → 全部在左邊。</li>
+      <li>E 的左：前序 FGH、中序 FGH → F，右子 G，G 的右子 H。</li>
+    </ol>
+    <div class="svgw"><svg viewBox="0 0 340 248" style="max-width:360px" role="img" aria-label="第 7 題的二元樹"><line x1="150.0" y1="24" x2="70.0" y2="74" class="ed tree"/><line x1="70.0" y1="74" x2="30.0" y2="124" class="ed tree"/><line x1="70.0" y1="74" x2="110.0" y2="124" class="ed tree"/><line x1="150.0" y1="24" x2="310.0" y2="74" class="ed tree"/><line x1="310.0" y1="74" x2="190.0" y2="124" class="ed tree"/><line x1="190.0" y1="124" x2="230.0" y2="174" class="ed tree"/><line x1="230.0" y1="174" x2="270.0" y2="224" class="ed tree"/><g class="gn vis"><circle cx="150.0" cy="24" r="16"/><text x="150.0" y="24">A</text></g><g class="gn vis"><circle cx="70.0" cy="74" r="16"/><text x="70.0" y="74">B</text></g><g class="gn vis"><circle cx="30.0" cy="124" r="16"/><text x="30.0" y="124">C</text></g><g class="gn vis"><circle cx="110.0" cy="124" r="16"/><text x="110.0" y="124">D</text></g><g class="gn vis"><circle cx="310.0" cy="74" r="16"/><text x="310.0" y="74">E</text></g><g class="gn vis"><circle cx="190.0" cy="124" r="16"/><text x="190.0" y="124">F</text></g><g class="gn vis"><circle cx="230.0" cy="174" r="16"/><text x="230.0" y="174">G</text></g><g class="gn vis"><circle cx="270.0" cy="224" r="16"/><text x="270.0" y="224">H</text></g></svg></div>
+    <p>後序（左 → 右 → 根）：<span class="box m">C D B H G F E A</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>第一行就寫出假設，並畫出樹。考卷的 INSTRUCTIONS 明說可以這樣做。</p>
+      <p><b class="k">更保險</b>最後補一句：「若中序應為 ABDCFGHE，則後序為 DHGFECBA。」</p>
+      <p><b class="x">常見錯誤</b>硬照印刷的中序畫，會畫出有兩個 A、沒有 C 的樹，和前序對不起來。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q8 -->
+<section class="q" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">雜湊與 rehash</span><span class="pts">15 分</span></div>
+  <div class="qa">
+    <p class="qq">雜湊表大小 13（編號 0 到 12）。插入 x 時第一次用 h₁(x)，碰撞就用 h₂(x)，再碰撞用 h₃(x)……，其中 hᵢ(x) = (5i + x) mod 13。依序插入 35, 22, 9, 24, 16, 19, 3，最後表的內容是什麼？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>雜湊表（hash table）</b>像一排有編號的信箱。用一個公式算出「這個數字該放幾號」，以後要找就直接去那一格。</li>
+      <li><b>mod 13</b> 是除以 13 的餘數，結果一定在 0 到 12，剛好對應 13 個信箱。</li>
+      <li><b>碰撞（collision）</b>：算出來的信箱已經有人。這時換下一個公式再算，直到找到空的。</li>
+      <li>這題 i 從 <b>1</b> 開始，所以第一次就要加 5：h₁(x) = (x + 5) mod 13。</li>
+      <li>每次換公式只是 i 加 1，也就是<b>位置往後跳 5 格</b>，超過 12 就繞回來（減 13）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>只算一次 (x + 5) mod 13，之後碰撞就「+5，超過 12 減 13」，不用每次重算。</p>
+  </div>
+  <div class="qw"><div class="w" id="w8">
+    <h4>一個一個放進信箱</h4>
+    <p class="sub">黃色是找到的空格，紅色是撞到別人的格子。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="ht"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <div class="scroll"><table class="t">
+      <tr><th>x</th><th>嘗試的位置</th><th>放入</th></tr>
+      <tr><td>35</td><td>40 mod 13 = 1</td><td class="ok">1</td></tr>
+      <tr><td>22</td><td>1 ✗ → 6</td><td class="ok">6</td></tr>
+      <tr><td>9</td><td>1 ✗ → 6 ✗ → 11</td><td class="ok">11</td></tr>
+      <tr><td>24</td><td>29 mod 13 = 3</td><td class="ok">3</td></tr>
+      <tr><td>16</td><td>21 mod 13 = 8</td><td class="ok">8</td></tr>
+      <tr><td>19</td><td>11 ✗ → 3 ✗ → 8 ✗ → 0</td><td class="ok">0</td></tr>
+      <tr><td>3</td><td>8 ✗ → 0 ✗ → 5</td><td class="ok">5</td></tr>
+    </table></div>
+    <p style="margin-top:12px">最後的雜湊表（— 表示空）：</p>
+    <div class="ht"><div class="sl has"><small>0</small><b>19</b></div><div class="sl has"><small>1</small><b>35</b></div><div class="sl"><small>2</small><b>—</b></div><div class="sl has"><small>3</small><b>24</b></div><div class="sl"><small>4</small><b>—</b></div><div class="sl has"><small>5</small><b>3</b></div><div class="sl has"><small>6</small><b>22</b></div><div class="sl"><small>7</small><b>—</b></div><div class="sl has"><small>8</small><b>16</b></div><div class="sl"><small>9</small><b>—</b></div><div class="sl"><small>10</small><b>—</b></div><div class="sl has"><small>11</small><b>9</b></div><div class="sl"><small>12</small><b>—</b></div></div>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>列出每個數字的嘗試過程，最後把 13 格都畫出來，空格也要標。</p>
+      <p><b class="x">常見錯誤</b>第一次用 x mod 13（等於從 i = 0 開始）。題目寫明「h₁( ) is applied for the first time」，第一次就是 i = 1。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q9 -->
+<section class="q" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">AVL 樹</span><span class="pts">3 小題 × 5 分</span></div>
+  <div class="qa">
+    <p class="qq">(a) 寫出 AVL 二元搜尋樹的定義。(b) 從空的 AVL 樹依序插入 8, 9, 6, 3, 2，畫出結果。(c) 再插入 5，畫出結果。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>二元搜尋樹（BST）</b>：每個節點左邊的都比它小，右邊的都比它大。找東西時一路比大小往下走。</li>
+      <li>BST 長歪了會變成一條線，找東西就變慢。<b>AVL 樹</b>規定不能太歪。</li>
+      <li><b>高度（height）</b>：從這個節點往下最長要走幾層。空的是 0，只有自己是 1。</li>
+      <li><b>平衡因子（balance factor, BF）</b>= 左子樹高度 − 右子樹高度，只能是 −1、0、+1。變成 ±2 就要<b>旋轉</b>。</li>
+      <li>從新節點往上找<b>第一個</b>不平衡的節點，再看新節點是從它的哪邊、哪邊進去的：
+        LL、RR 轉一次；LR、RL 轉兩次。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>從不平衡的節點往新節點走兩步，抓出三個節點，<b>中間大小的當老大</b>，小的放左、大的放右，其他子樹照大小接回去。LL、LR、RL、RR 都適用。</p>
+  </div>
+  <div class="qw"><div class="w" id="w9">
+    <h4>插入和旋轉</h4>
+    <p class="sub">節點旁的小數字是 BF。紅色是不平衡的節點，黃色是剛插入的節點。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="svgw g9"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a) 定義</h5>
+    <p>AVL 樹是一棵高度平衡的二元搜尋樹。空樹是 AVL 樹；若 T 不是空樹，左右子樹分別為 T<sub>L</sub>、T<sub>R</sub>，則 T 是 AVL 樹若且唯若：</p>
+    <ol>
+      <li>T 是二元搜尋樹（左子樹的鍵值都小於根，右子樹的鍵值都大於根）。</li>
+      <li>|h<sub>L</sub> − h<sub>R</sub>| ≤ 1，其中 h<sub>L</sub>、h<sub>R</sub> 是 T<sub>L</sub>、T<sub>R</sub> 的高度。</li>
+      <li>T<sub>L</sub> 和 T<sub>R</sub> 也都是 AVL 樹。</li>
+    </ol>
+    <h5>(b) 插入 8, 9, 6, 3, 2</h5>
+    <p>插入 2 之後，節點 6 的 BF = 2，是 LL 型，對 6 右旋，3 上來當 2 和 6 的父親：</p>
+    <div class="svgw"><svg viewBox="0 0 340 148" style="max-width:360px" role="img" aria-label="第 9 題 (b) 的 AVL 樹：根 8，左 3（2, 6），右 9"><line x1="222.0" y1="24" x2="118.0" y2="74" class="ed tree"/><line x1="118.0" y1="74" x2="66.0" y2="124" class="ed tree"/><line x1="118.0" y1="74" x2="170.0" y2="124" class="ed tree"/><line x1="222.0" y1="24" x2="274.0" y2="74" class="ed tree"/><g class="gn vis"><circle cx="222.0" cy="24" r="16"/><text x="222.0" y="24">8</text></g><g class="gn vis"><circle cx="118.0" cy="74" r="16"/><text x="118.0" y="74">3</text></g><g class="gn vis"><circle cx="66.0" cy="124" r="16"/><text x="66.0" y="124">2</text></g><g class="gn vis"><circle cx="170.0" cy="124" r="16"/><text x="170.0" y="124">6</text></g><g class="gn vis"><circle cx="274.0" cy="74" r="16"/><text x="274.0" y="74">9</text></g></svg></div>
+    <h5>(c) 再插入 5</h5>
+    <p>5 放在 6 的左邊。節點 8 的 BF = 3 − 1 = 2，路徑是左（3）再右（6），是 LR 型。先對 3 左旋，再對 8 右旋，6 成為新的根：</p>
+    <div class="svgw"><svg viewBox="0 0 340 148" style="max-width:360px" role="img" aria-label="第 9 題 (c) 的 AVL 樹：根 6，左 3（2, 5），右 8（右子 9）"><line x1="196.0" y1="24" x2="92.0" y2="74" class="ed tree"/><line x1="92.0" y1="74" x2="40.0" y2="124" class="ed tree"/><line x1="92.0" y1="74" x2="144.0" y2="124" class="ed tree"/><line x1="196.0" y1="24" x2="248.0" y2="74" class="ed tree"/><line x1="248.0" y1="74" x2="300.0" y2="124" class="ed tree"/><g class="gn vis"><circle cx="196.0" cy="24" r="16"/><text x="196.0" y="24">6</text></g><g class="gn vis"><circle cx="92.0" cy="74" r="16"/><text x="92.0" y="74">3</text></g><g class="gn vis"><circle cx="40.0" cy="124" r="16"/><text x="40.0" y="124">2</text></g><g class="gn vis"><circle cx="144.0" cy="124" r="16"/><text x="144.0" y="124">5</text></g><g class="gn vis"><circle cx="248.0" cy="74" r="16"/><text x="248.0" y="74">8</text></g><g class="gn vis"><circle cx="300.0" cy="124" r="16"/><text x="300.0" y="124">9</text></g></svg></div>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>定義要寫出「每個節點都要滿足」，只寫根節點不完整。畫圖題註明 LL、LR 和在哪個節點旋轉。</p>
+      <p><b class="x">常見錯誤</b>(c) 只對 8 做一次右旋，得到的樹仍然不平衡；或旋轉後把 5 接錯邊。5 比 3 大、比 6 小，所以接在 3 的右邊。</p>
+      <p><b class="k">檢查方法</b>旋轉完用中序讀一次，(c) 應該是 2 3 5 6 8 9，由小到大就沒接錯。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<footer class="band foot"><div class="wrap">
+  <p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。要注意的題目：第 7 題中序印錯，有兩種合法的改法；第 2 題 (c)(e) 以「含回程」計算。</p>
+  <p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p>
+</div></footer>
+
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+
+/* Q1 fork + pipe */
+try{
+  const root=$('#w1');
+  const SRC=['int fd[2];','pipe(fd);','pid_t pid = fork();','if (pid > 0) {','    close(fd[1]);','    close(0);','    dup(fd[0]);','    close(fd[0]);','    int status;','    waitpid(-1, &status, 0);','    char buf[128];','    int n = scanf("%s", buf);','    printf("%d:%s\\n", n, buf);','}','else if (pid == 0) {','    close(fd[0]);','    close(1);','    dup(fd[1]);','    close(fd[1]);','    execl("/bin/echo", "echo", "hello", "world!", (void*) 0);','}','else {','    return 1;','}'];
+  const K='鍵盤',W='螢幕',R='水管讀端',X='水管寫端';
+  const S=[
+    {l:[7,8],P:[K,W,W,R,X],C:null,h:{P:[3,4]},m:'第 8 行 pipe(fd)：做出一條水管。最小的空編號是 3 和 4，所以 fd[0] = 3 是讀端、fd[1] = 4 是寫端。'},
+    {l:[9],P:[K,W,W,R,X],C:[K,W,W,R,X],h:{C:[0,1,2,3,4]},m:'第 9 行 fork()：多出一個子行程，置物櫃整排照抄。兩邊接的是同一條水管。'},
+    {l:[11],P:[K,W,W,R,null],C:[K,W,W,R,X],h:{P:[4]},m:'父行程第 11 行 close(fd[1])：父行程只負責讀，把寫端關掉。'},
+    {l:[12,13],P:[R,W,W,R,null],C:[K,W,W,R,X],h:{P:[0]},m:'第 12–13 行 close(0) 再 dup(fd[0])：0 號先空出來，dup 會用最小的空編號，所以 0 號變成水管讀端。之後 scanf 會從水管讀。'},
+    {l:[14,16],P:[R,W,W,null,null],C:[K,W,W,R,X],h:{P:[3]},m:'第 14 行關掉多餘的 3 號。第 16 行 waitpid：父行程停在這裡，等子行程結束。'},
+    {l:[22],P:[R,W,W,null,null],C:[K,W,W,null,X],h:{C:[3]},m:'子行程第 22 行 close(fd[0])：子行程只負責寫，把讀端關掉。'},
+    {l:[23,24],P:[R,W,W,null,null],C:[K,X,W,null,X],h:{C:[1]},m:'第 23–24 行 close(1) 再 dup(fd[1])：1 號變成水管寫端。之後寫到「標準輸出」的東西都會流進水管。'},
+    {l:[25],P:[R,W,W,null,null],C:[K,X,W,null,null],h:{C:[4]},m:'第 25 行關掉多餘的 4 號。'},
+    {l:[26],P:[R,W,W,null,null],C:[K,X,W,null,null],h:{C:[1]},pc:'hello world!\\n',m:'第 26 行 execl：子行程變成 echo，置物櫃不變。echo 把 hello world! 寫到 1 號，也就是流進水管，螢幕上看不到。'},
+    {l:[16],P:[R,W,W,null,null],C:'end',h:{},pc:'hello world!\\n',m:'echo 結束，waitpid 返回，父行程醒來。資料還在水管裡，不會因為子行程結束就消失。'},
+    {l:[18],P:[R,W,W,null,null],C:'end',h:{P:[0]},pc:' world!\\n',m:'第 18 行 scanf("%s")：從 0 號（水管）讀，讀到空白就停，buf = "hello"。成功讀到 1 個項目，所以 n = 1。'},
+    {l:[19],P:[R,W,W,null,null],C:'end',h:{P:[1]},pc:' world!\\n',o:'1:hello',m:'第 19 行 printf：父行程的 1 號還是螢幕，印出 1:hello。水管裡剩下的 world! 沒有人讀。'}];
+  const lst=$('.lst',root);
+  lst.innerHTML=SRC.map((s,i)=>`<div data-l="${i+7}"><span class="cm">${String(i+7).padStart(2)}</span>  ${s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`).join('');
+  const tab=(t,f,h)=>{let b;
+    if(f===null)b='<p class="none">還沒出現</p>';else if(f==='end')b='<p class="none">已結束</p>';
+    else b=f.map((v,i)=>`<div class="fd${h.includes(i)?' new':''}${v===null?' off':''}${v&&v[0]==='水'?' pp':''}"><b>${i}</b><span>${v||'（關閉）'}</span></div>`).join('');
+    return `<h5>${t}</h5>${b}`};
+  stepper(root,S.length,i=>{const s=S[i];
+    $('[data-p=P]',root).innerHTML=tab('父行程',s.P,s.h.P||[]);
+    $('[data-p=C]',root).innerHTML=tab('子行程',s.C,s.h.C||[]);
+    $('.pc',root).textContent=s.pc||'（空）';
+    $('.out',root).textContent='螢幕> '+(s.o||'');
+    $$('div',lst).forEach(d=>d.classList.toggle('cur',s.l.includes(+d.dataset.l)));
+    $('.msg',root).textContent=s.m});
+}catch(e){console.error(e)}
+
+/* Q2 disk scheduling */
+try{
+  const root=$('#w2'),box=$('.g2',root);
+  const up=[225,350,400,500,550,600,825];
+  const A={a:{n:'FCFS',p:[50,500,225,825,350,550,400,600,100],x:[]},b:{n:'LOOK',p:[...up,100,50],x:[]},c:{n:'C-LOOK',p:[...up,50,100],x:[7]},d:{n:'SCAN',p:[...up,1000,100,50],x:[7]},e:{n:'C-SCAN',p:[...up,1000,0,50,100],x:[7,8]}};
+  let k='a',cur=0;
+  $('[data-sw]',root).innerHTML=Object.keys(A).map(x=>`<button type="button" data-k="${x}"${x===k?' class="on"':''}>(${x}) ${A[x].n}</button>`).join('');
+  function draw(i){cur=i;const r=A[k],P=[175,...r.p],w=Math.max(280,Math.min(760,box.clientWidth||340)),L=26,X=v=>L+v/1000*(w-2*L),Y=j=>48+j*27,H=Y(P.length-1)+24;let g='';
+    [0,250,500,750,1000].forEach(t=>{g+=`<line x1="${X(t)}" y1="26" x2="${X(t)}" y2="${H-6}" stroke="var(--line)"/><text x="${X(t)}" y="17" text-anchor="middle" class="dk mu">${t}</text>`});
+    for(let j=1;j<=i+1;j++){const free=r.x.includes(j-1),now=j===i+1;g+=`<line x1="${X(P[j-1])}" y1="${Y(j-1)}" x2="${X(P[j])}" y2="${Y(j)}" stroke="var(--${free?'red':'blue'})" stroke-width="${now?4:2.5}" ${free?'stroke-dasharray="6 5"':''}/>`}
+    for(let j=0;j<=i+1;j++){const right=X(P[j])>w-60;const req=j>0&&!((k==='d'&&j===8)||(k==='e'&&(j===8||j===9)));
+      g+=`<circle cx="${X(P[j])}" cy="${Y(j)}" r="5.5" fill="${j===0?'var(--ink)':req?'var(--blue)':'var(--bg)'}" stroke="${req||j===0?'none':'var(--red)'}" stroke-width="2"/><text x="${X(P[j])+(right?-10:10)}" y="${Y(j)+5}" text-anchor="${right?'end':'start'}" class="dk halo">${P[j]}</text>`}
+    box.innerHTML=`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${r.n} 的讀寫頭路線">${g}</svg>`;
+    const d=P.slice(1,i+2).map((v,j)=>Math.abs(v-P[j])),s=d.reduce((a,b)=>a+b,0),last=i===P.length-2;
+    const why=r.x.includes(i)?(k==='d'||(k==='e'&&i===7)?'沒有請求也要走到盡頭 1000。':'跳回小的那一端，這段不服務任何請求，但磁臂還是在移動。'):'';
+    $('.msg',root).textContent=`${P[i]} → ${P[i+1]}：移動 ${d[i]}，累計 ${s}。${why}`+(last?` ${r.n} 的總距離 = ${s}。`:'')}
+  const st=stepper(root,A[k].p.length,draw);
+  swBind(root,x=>{k=x;st.setCount(A[k].p.length)});
+  let pw=0;new ResizeObserver(()=>{const w=box.clientWidth;if(w!==pw){pw=w;draw(cur)}}).observe(box);
+}catch(e){console.error(e)}
+
+/* Q3 TLB */
+try{
+  const root=$('#w3'),box=$('.g3',root),inp=$('input',root);
+  function draw(){const h=+inp.value,t=(100-h)*5,tot=50+t,w=Math.max(280,Math.min(760,box.clientWidth||340)),X=v=>8+v/560*(w-16);
+    box.innerHTML=`<svg width="${w}" height="112" viewBox="0 0 ${w} 112" role="img" aria-label="平均 ${tot} nsec"><rect x="${X(0)}" y="34" width="${X(50)-X(0)}" height="40" fill="var(--blue)"/><rect x="${X(50)}" y="34" width="${X(tot)-X(50)}" height="40" fill="var(--red)" opacity=".75"/><line x1="${X(150)}" x2="${X(150)}" y1="22" y2="84" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(150)}" y="16" text-anchor="middle" class="dk">上限 150</text><text x="${X(0)}" y="102" class="dk" style="fill:var(--blue)">查 TLB 50</text><text x="${w-8}" y="102" text-anchor="end" class="dk" style="fill:var(--red)">讀分頁表，平均 ${t}</text></svg>`;
+    $('.hv',root).textContent=h+'%';
+    $('.msg',root).textContent=`100 次裡有 ${100-h} 次沒命中，平均每次多付 ${(100-h)}% × 500 = ${t}。總共 50 + ${t} = ${tot} nsec，`+(tot<150?'低於 150，符合。':tot===150?'剛好等於 150，符合。所以 80% 就是最低要求。':'超過 150，不符合。')}
+  inp.addEventListener('input',draw);draw();new ResizeObserver(draw).observe(box);
+}catch(e){console.error(e)}
+
+/* Q4 i-node */
+try{
+  const root=$('#w4');
+  const L=[['16 個直接','16 = 2⁴','2¹⁷ = 128 KB','i-node 上的 16 個指標直接指到資料區塊。16 × 8 KB = 128 KB。'],
+    ['single','2¹⁰','2²³ = 8 MB','指標指到 1 本地址簿，裡面有 1024 個地址 → 1024 塊 × 8 KB = 8 MB。'],
+    ['double','2²⁰','2³³ = 8 GB','地址簿裡寫的是 1024 本地址簿，每本又有 1024 個地址 → 1024² 塊 = 8 GB。'],
+    ['triple','2³⁰','2⁴³ = 8 TB','三層地址簿 → 1024³ 塊 = 8 TB。'],
+    ['quadruple','2⁴⁰','2⁵³ = 8 PB','四層地址簿 → 1024⁴ 塊 = 8 PB。五種全部加起來就是最大的檔案。']];
+  const SUP=['','1024','1024²','1024³','1024⁴'];
+  stepper(root,5,i=>{let c='<span class="bx in">i-node</span>';
+    for(let j=1;j<=i;j++)c+=`<i>→</i><span class="bx">第 ${j} 層<small>${j===1?'1':SUP[j-1]} 本</small></span>`;
+    c+=`<i>→</i><span class="bx da">資料區塊<small>${i?SUP[i]:'16'} 塊</small></span>`;
+    $('.chain',root).innerHTML=c;
+    $('.sum',root).innerHTML='<tr><th>種類</th><th>資料區塊數</th><th>容量（bytes）</th></tr>'+L.map((r,j)=>`<tr class="${j===i?'cur':''}"${j>i?' style="opacity:.3"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+    $('.msg',root).textContent=L[i][3]});
+}catch(e){console.error(e)}
+
+/* Q5 paging */
+try{
+  const root=$('#w5');let k='a';
+  const D={a:[[1,null,1,1,1,'a[0][0] 在 page 1，頁框是空的 → fault，搬進來。'],
+      [1,9,2,2,2,'a[1][0] 在下一列，差 8 頁，在 page 9 → fault。兩個頁框都滿了。'],
+      [17,9,1,3,3,'a[2][0] 在 page 17 → fault。最久沒用的是 page 1，踢掉。'],
+      [17,25,2,4,4,'a[3][0] 在 page 25 → fault，踢掉 page 9。之後每走一步都這樣。'],
+      [3185,3193,2,400,400,'走完第 0 行的 a[399][0]，在 page 3193。400 次存取，400 次 fault。'],
+      [1,3193,1,401,401,'換第 1 行，a[0][1] 又要用 page 1，但它早就被踢掉了 → 再 fault 一次。'],
+      [3192,3200,2,160000,160000,'最後一個 a[399][399]，在 page 3200。每一次存取都 fault，共 400 × 400 = 160,000 次。']],
+    b:[[1,null,1,1,1,'a[0][0] 在 page 1 → fault，搬進來。'],
+      [1,null,0,50,1,'a[0][1] 到 a[0][49] 都在同一頁 page 1 → 連續 49 次命中，不用搬。'],
+      [1,2,2,51,2,'a[0][50] 進到 page 2 → fault。'],
+      [3,2,1,101,3,'a[0][100] 進到 page 3 → fault，踢掉 page 1。page 1 以後不會再用到，踢掉也沒關係。'],
+      [7,8,0,400,8,'走完第 0 列，用了 8 頁 → 8 次 fault。'],
+      [9,8,1,401,9,'a[1][0] 接著在 page 9 → fault。一路順著往下走。'],
+      [3199,3200,0,160000,3200,'最後一個 a[399][399]，在 page 3200。每頁只 fault 一次，共 3,200 次。']]};
+  const st=stepper(root,7,i=>{const [f1,f2,n,a,f,m]=D[k][i];
+    const fr=(j,p,c)=>`<div class="fr ${c}"><small>頁框 ${j}</small><b>${p===null?'空':'page '+p}</b><small>${j===0?'程式碼，不會被踢':c==='miss'?'剛搬進來':p===null?' ':'已在裡面'}</small></div>`;
+    $('.frs',root).innerHTML=fr(0,0,'lock')+fr(1,f1,n===1?'miss':f1===null?'':'hit')+fr(2,f2,n===2?'miss':f2===null?'':'hit');
+    $('.ca',root).textContent=a.toLocaleString('en-US');$('.cf',root).textContent=f.toLocaleString('en-US');$('.msg',root).textContent=m});
+  swBind(root,x=>{k=x;st.setCount(7)});
+}catch(e){console.error(e)}
+
+/* Q6 bits */
+try{
+  const root=$('#w6');let k='a';
+  const bits=(n)=>((n&255)>>>0).toString(2).padStart(8,'0');
+  const ROW=[['a = 48',48,'48 = 32 + 16，二進位是 0011 0000。'],['每位對調',~48,'先把 0 和 1 對調：1100 1111。'],['加 1 = −48',-48,'再加 1，得到 −48 的二補數：1101 0000。（只畫最右邊 8 位，更左邊全是 1。）'],['a & −a',16,'上下都是 1 才是 1，只剩一個位置：0001 0000 = 16。這就是 48 最右邊的 1。'],['>> 2',4,'全部往右移 2 格：0000 0100 = 4。印出 4。']];
+  const XS={b1:{s:['a','a','a','b','a'],p:[[0,1,'前兩個 a 一樣，a ^ a = 0，消掉。'],[2,4,'XOR 的順序可以換，剩下的兩個 a 也消掉。']],e:'只剩 b = 34。印出的第一個數是 34。'},
+    b2:{s:['a','b','c','b','a','c','a'],p:[[0,4,'兩個 a 消掉。'],[1,3,'兩個 b 消掉。'],[2,5,'兩個 c 消掉。']],e:'只剩一個 a = 68，再加 17：68 + 17 = 85。印出的第二個數是 85。'}};
+  const cnt=()=>k==='a'?5:XS[k].p.length+2;
+  const st=stepper(root,cnt(),i=>{const g=$('.g6',root);
+    if(k==='a'){g.innerHTML=ROW.slice(0,5).map((r,j)=>`<div class="br${j>i?' fut':''}"><span class="bl">${r[0]}</span><span class="bb">${bits(r[1]).split('').map(b=>`<i class="${b==='1'?'one':''}${j===i?' now':''}">${b}</i>`).join('')}</span></div>`).join('');$('.msg',root).textContent=ROW[i][2];return}
+    const x=XS[k],gone=x.p.slice(0,i).flatMap(p=>[p[0],p[1]]),now=i>0&&i<=x.p.length?[x.p[i-1][0],x.p[i-1][1]]:[];
+    g.innerHTML='<div class="xr">'+x.s.map((c,j)=>`<span class="${now.includes(j)?'now':''}${gone.includes(j)?' gone':''}${i===x.p.length+1&&!gone.includes(j)?' keep':''}">${c}</span>`).join('<i>^</i>')+(k==='b2'?'<i>+</i><span class="'+(i===x.p.length+1?'keep':'')+'">17</span>':'')+'</div>';
+    $('.msg',root).textContent=i===0?'先把式子排出來，找一樣的字母配對。a = 68，b = 34，c = 25。':i<=x.p.length?x.p[i-1][2]:x.e});
+  swBind(root,x=>{k=x;st.setCount(cnt())});
+}catch(e){console.error(e)}
+
+/* tree drawing: nodes are [key,left,right] */
+const inord=t=>t?[...inord(t[1]),t[0],...inord(t[2])]:[];
+const ht=t=>t?1+Math.max(ht(t[1]),ht(t[2])):0;
+function treeSVG(t,o={}){const ks=o.keys||inord(t),W=340,step=Math.min(56,(W-60)/Math.max(1,ks.length-1)),x0=W/2-step*(ks.length-1)/2,X=c=>x0+ks.indexOf(c)*step,Y=d=>30+d*56;let l='',n='';
+  (function rec(a,d,p){if(!a)return;if(o.only&&!o.only.has(a[0]))return;if(p)l+=`<line x1="${X(p[0])}" y1="${Y(d-1)}" x2="${X(a[0])}" y2="${Y(d)}" class="ed tree"/>`;
+    const b=ht(a[1])-ht(a[2]);
+    n+=`<g class="gn ${o.cls?o.cls(a[0]):'vis'}"><circle cx="${X(a[0])}" cy="${Y(d)}" r="17"/><text x="${X(a[0])}" y="${Y(d)}">${a[0]}</text>${o.bf?`<text x="${X(a[0])+(p&&p[1]===a?-22:22)}" y="${Y(d)-15}" style="font-size:14px;fill:var(--${Math.abs(b)>1?'red':'mute'})">${b>0?'+'+b:b<0?'−'+(-b):'0'}</text>`:''}</g>`;
+    rec(a[1],d+1,a);rec(a[2],d+1,a)})(t,0,null);
+  return `<svg viewBox="0 0 ${W} ${Y((o.depth||ht(t))-1)+30}" role="img" aria-label="${o.label||'二元樹'}">${l}${n}</svg>`}
+
+/* Q7 rebuild */
+try{
+  const root=$('#w7');let k='1';
+  const V={1:{io:'CBDAFGHE',t:['A',['B',['C'],['D']],['E',['F',null,['G',null,['H']]],null]],s:[
+      ['A','CBD','FGHE','前序第一個是 A → 根是 A。中序裡 A 的左邊是 C B D、右邊是 F G H E。',['A']],
+      ['B','C','D','左子樹的前序是 B C D → 根是 B。中序 C | B | D → 左子 C、右子 D。',['B','C','D']],
+      ['E','FGH','','右子樹的前序是 E F G H → 根是 E。中序裡 E 在最後 → F G H 都在左邊。',['E']],
+      ['F','','GH','前序 F G H → 根是 F。中序裡 F 在最前面 → G H 都在右邊。',['F']],
+      ['G','','H','前序 G H → 根是 G，H 在它右邊。',['G','H']],
+      ['','','','完成。後序（左 → 右 → 根）：C D B H G F E A。',[]]]},
+    2:{io:'ABDCFGHE',t:['A',null,['B',null,['C',['D'],['E',['F',null,['G',null,['H']]],null]]]],s:[
+      ['A','','BDCFGHE','根是 A。中序裡 A 在最前面 → 沒有左子樹，其他都在右邊。',['A']],
+      ['B','','DCFGHE','前序下一個是 B，中序裡 B 也在最前面 → 又是只有右子樹。',['B']],
+      ['C','D','FGHE','根是 C。中序 D | C | F G H E → 左子 D，右邊 F G H E。',['C','D']],
+      ['E','FGH','','前序 E F G H → 根是 E，F G H 都在左邊。',['E']],
+      ['F','','GH','根是 F，G H 在右邊。',['F']],
+      ['G','','H','根是 G，H 在右邊。',['G','H']],
+      ['','','','完成。這個版本的後序是 D H G F E C B A。',[]]]}};
+  const st=stepper(root,V[k].s.length,i=>{const v=V[k],s=v.s[i],have=new Set(v.s.slice(0,i+1).flatMap(z=>z[4]));
+    $('.g7',root).innerHTML=treeSVG(v.t,{keys:v.io.split(''),only:have,cls:c=>c===s[0]?'cur':'vis',label:'重建的二元樹'});
+    $('.io',root).innerHTML='<span style="border:0">中序</span>'+v.io.split('').map(c=>{let z='';if(c===s[0])z='background:var(--hl);color:var(--onhl);border-color:var(--hl)';else if(s[1].includes(c))z='color:var(--blue);border-color:var(--blue)';else if(s[2].includes(c))z='color:var(--red);border-color:var(--red)';return `<span style="${z}"><em>${c}</em></span>`}).join('');
+    $('.msg',root).textContent=s[3]});
+  swBind(root,x=>{k=x;st.setCount(V[k].s.length)});
+}catch(e){console.error(e)}
+
+/* Q8 hashing */
+try{
+  const root=$('#w8');const S=[],T={};
+  [35,22,9,24,16,19,3].forEach(x=>{const hit=[];for(let i=1;;i++){const p=(5*i+x)%13;
+    const calc=i===1?`h₁(${x}) = (5 + ${x}) mod 13 = ${5+x} mod 13 = ${p}`:`再跳 5 格：h${'₀₁₂₃₄₅'[i]}(${x}) = ${5*i+x} mod 13 = ${p}`;
+    if(T[p]===undefined){T[p]=x;S.push({T:{...T},ok:p,hit:[...hit],m:`插入 ${x}：${calc}，空的，放進去。`});break}
+    hit.push(p);S.push({T:{...T},hit:[...hit],m:`插入 ${x}：${calc}，已經有 ${T[p]} 了，碰撞。`})}});
+  S.push({T:{...T},hit:[],m:'全部放完。0→19、1→35、3→24、5→3、6→22、8→16、11→9，其他都是空的。'});
+  stepper(root,S.length,i=>{const s=S[i];
+    $('.ht',root).innerHTML=Array.from({length:13},(_,p)=>`<div class="sl${s.ok===p?' put':s.hit.includes(p)?' hit':s.T[p]!==undefined?' has':''}"><small>${p}</small><b>${s.T[p]??''}</b></div>`).join('');
+    $('.msg',root).textContent=s.m});
+}catch(e){console.error(e)}
+
+/* Q9 AVL */
+try{
+  const root=$('#w9');
+  const S=[{t:[8],n:8,m:'插入 8，當根。'},
+    {t:[8,null,[9]],n:9,m:'插入 9：比 8 大，放右邊。8 的 BF = 0 − 1 = −1，可以。'},
+    {t:[8,[6],[9]],n:6,m:'插入 6：比 8 小，放左邊。左右一樣高。'},
+    {t:[8,[6,[3]],[9]],n:3,m:'插入 3：比 8 小、比 6 小。6 和 8 的 BF 都是 +1，還可以。'},
+    {t:[8,[6,[3,[2]]],[9]],n:2,bad:6,m:'插入 2：放在 3 的左邊。往上找，第一個不平衡的是 6（BF = +2），方向是左、左 → LL 型。'},
+    {t:[8,[3,[2],[6]],[9]],m:'對 6 右旋：2、3、6 裡中間的 3 當老大。平衡了，這就是 (b) 的答案。'},
+    {t:[8,[3,[2],[6,[5]]],[9]],n:5,bad:8,m:'(c) 插入 5：8 → 3 → 6 → 左邊。第一個不平衡的是 8（BF = 3 − 1 = +2），方向是左、右 → LR 型，要轉兩次。'},
+    {t:[8,[6,[3,[2],[5]]],[9]],bad:8,m:'第一轉：對 3 左旋，6 上來，3 變成 6 的左子。5 原本在 6 的左邊，改接到 3 的右邊。'},
+    {t:[6,[3,[2],[5]],[8,null,[9]]],m:'第二轉：對 8 右旋，6 當新的根，8 變成 6 的右子。每個節點都平衡，這就是 (c) 的答案。'}];
+  stepper(root,S.length,i=>{const s=S[i];
+    $('.g9',root).innerHTML=treeSVG(s.t,{bf:true,keys:[2,3,5,6,8,9],depth:4,cls:c=>c===s.bad?'ap':c===s.n?'cur':'vis',label:'AVL 樹'});
+    $('.msg',root).textContent=s.m});
+}catch(e){console.error(e)}
+}
+</script>
+</body>
+</html>
