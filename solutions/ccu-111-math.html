@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中正 111 數學詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+
+/* 111 additions */
+.tip b~b{margin-right:0}
+.svgw svg{max-width:500px;margin:0 auto}
+.svgw.wide svg{max-width:620px}
+.gn .tag2{font-size:13px;font-weight:700;fill:var(--red)}
+.ed.crit{stroke:var(--red);stroke-width:3.5}
+.bits.b8{grid-template-columns:repeat(8,minmax(0,1fr));max-width:420px}
+.rowl{font-size:14px;color:var(--mute);margin-top:8px}
+.ht{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;max-width:620px;margin:6px auto}
+.ht span{display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;height:36px;border:1.5px solid var(--line);border-radius:4px}
+.ht .ix{border:0;height:20px;font-weight:500;color:var(--mute)}
+.ht .f{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ht .hit{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.ht .new{background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.arr{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:8px}
+.arr span{font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:4px;padding:4px 6px;min-width:30px;text-align:center}
+.arr .new{background:var(--hl);color:var(--onhl);border-color:var(--hl)}
+.arr .out1{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.bar{height:26px;border-radius:5px;background:var(--panel);margin:3px 0;position:relative;overflow:hidden;font:700 13px/26px "JetBrains Mono","Noto Sans TC",monospace}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--bluebg)}
+.bar span{position:relative;padding-left:8px}
+.bar.fut{opacity:.2}
+.bar.cur i{background:var(--hl)}
+.mxs{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:center;margin:6px 0}
+.mxs figure{margin:0}
+.mxs figcaption{text-align:center;font-weight:700;font-size:14px;margin-bottom:4px}
+.mxs table.mx .mx td,.mxs .mx td,.mxs .mx th{min-width:34px;padding:4px 7px;text-align:center}
+.mxs .mx td.chg{background:var(--hl);color:var(--onhl);font-weight:700}
+.mxs .mx td.kk{background:var(--bluebg)}
+.tfc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1}
+.mini{font-size:14px;color:var(--mute)}
+.flag.blue{background:var(--blue)}
+.ctl .sw{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.tok{font:500 15px/1.7 "JetBrains Mono",monospace;word-break:break-all}
+
+/* math / hw additions */
+.cells{display:grid;gap:2px;margin:4px 0;font:700 13px "JetBrains Mono","Noto Sans TC",monospace}
+.cells span{display:grid;place-items:center;min-height:30px;border-radius:4px;border:1.5px solid var(--line);text-align:center;line-height:1.2}
+.cells .lb{border:0;color:var(--mute);justify-content:start}
+.cells .ix{border:0;color:var(--mute);min-height:20px;font-weight:500}
+.cells .b{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.cells .r{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.cells .y{background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.cells .g{background:var(--panel)}
+.cells .x{border-color:transparent}
+.cells .skip{text-decoration:line-through;color:var(--red);opacity:.75}
+.cells .ring{outline:2px solid var(--ink);outline-offset:1px}
+.mat.big{font-size:16px;gap:2px 14px}
+.eqs{font:500 15px/1.9 "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0;overflow-x:auto}
+.ans+.ans{margin-top:14px}
+.qh .ansx{font:700 15px "JetBrains Mono","Noto Sans TC",monospace}
+.prc{display:grid;gap:8px}
+.prc div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.prc .b{border-color:var(--blue);background:var(--bluebg)}
+.prc .y{border-color:var(--hl);background:var(--hlbg)}
+.prc .f{opacity:.35;border-style:dashed}
+@media(min-width:600px){.prc{grid-template-columns:1fr 1fr}}
+.plot .ax{stroke:var(--mute);stroke-width:1.2}
+.plot text{font:700 13px "JetBrains Mono","Noto Sans TC",monospace;fill:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap topg"><div><a class="home" href="../">← 詳解櫃</a><h1>中正 111 數學</h1><p class="lead">資訊工程學系甲、乙組。線性代數 5 題、離散數學 5 題，全部是問答題。每個名詞都從零講起，投影、外積、矩陣次方、Gram-Schmidt、圖同構、可數集合、樹都有可以按的動畫。</p></div>
+<div class="rules"><div><b>計分</b>10 題各 10 分，共 100 分，考卷沒有寫倒扣。空白一定 0 分，會多少就寫多少。</div><div><b>作答</b>全部是計算或證明，過程要寫。計算題寫完花幾秒驗算。</div><div><b>小題</b>第 6、10 題各分兩小題（5 + 5），第 9 題分五小題（各 2 分），要標清楚。</div><div><b>答案不唯一</b>第 2 題、第 5 題乘上非零倍數也對。</div></div></div></header>
+<section class="band" style="padding-top:0"><div class="wrap hero"><div><div class="card" id="card"><div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+<div class="csec"><h4>線性代數（1–5）</h4><a class="row" href="#q1"><span class="n">1</span><span class="at">沿 a：(5/14, 5/7, 15/14)<br>垂直 a：(23/14, −5/7, −1/14)</span></a><a class="row" href="#q2"><span class="n">2</span><span class="at">(6, −2, −2)，非零倍數都可以</span></a><a class="row" href="#q3"><span class="n">3</span><span class="at">(3, −2, −2)</span></a><a class="row" href="#q4"><span class="n">4</span><span class="at">A¹³ = 8191A − 8190I<br>(−8190, 0, −16382)<br>(8191, 8192, 8191)<br>(8191, 0, 16383)</span></a><a class="row" href="#q5"><span class="n">5</span><span class="at">{1, x, x² − 1/3}</span></a></div><div class="csec"><h4>離散數學（6–10）</h4><a class="row" href="#q6"><span class="n">6</span><span class="at">證明：設 n = 2k+1，n³+5 = 2(4k³+6k²+3k+3)</span></a><a class="row" href="#q7"><span class="n">7</span><span class="at">不同構：G₁ 有 2 度點連到 1 度點，G₂ 沒有</span></a><a class="row" href="#q8"><span class="n">8</span><span class="at">證明：照 p + q 由小到大排隊</span></a><a class="row" href="#q9"><span class="n">9</span><span class="at"><i>a</i>aₙ = 2aₙ₋₁　<i>b</i>α·2ⁿ　<i>c</i>−3n − 6<br><i>d</i>α·2ⁿ − 3n − 6　<i>e</i>7·2ⁿ − 3n − 6</span></a><a class="row" href="#q10"><span class="n">10</span><span class="at"><i>a</i>3 種　<i>b</i>4 種</span></a></div></div></div>
+<aside class="cheat"><h2>入門小抄</h2><p>這份考卷會用到的名詞，括號是題號。</p><dl class="cs"><dt>向量</dt><dd>一串數字，像一支有方向的箭頭<small>（1–3）</small></dd><dt>內積 u·v</dt><dd>對應相乘再加總，0 代表垂直<small>（1、2、5）</small></dd><dt>正交</dt><dd>垂直的正式說法<small>（1、2、5）</small></dd><dt>基底</dt><dd>一組積木，拼得出所有向量，拼法唯一<small>（3、5）</small></dd><dt>矩陣</dt><dd>一張數字表<small>（4、7）</small></dd><dt>λ 特徵值</dt><dd>Ax = λx：方向不變、只放大 λ 倍<small>（4）</small></dd><dt>∫ 積分</dt><dd>曲線下的面積，x 軸下方算負<small>（5）</small></dd><dt>P → Q</dt><dd>「如果 P，那麼 Q」<small>（6）</small></dd><dt>圖</dt><dd>點加上連線<small>（7、10）</small></dd><dt>度數</dt><dd>一個點連了幾條線<small>（7、10）</small></dd><dt>可數</dt><dd>能排成第 1、2、3… 個的隊伍<small>（8）</small></dd><dt>遞迴</dt><dd>用前一項算下一項<small>（9）</small></dd><dt>∎</dt><dd>證明結束的記號<small>（6–8）</small></dd></dl></aside></div></section>
+<div><div></div></div>
+<section class="band part"><div class="wrap"><h2>第一部分　線性代數（1–5，50 分）</h2><p>每題 10 分，都是固定步驟的計算。寫完一定要驗算，通常 10 秒就能抓到正負號錯誤。</p></div></section>
+<div class="band" style="padding-block:0"><div class="wrap">
+<section class="q" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">正交投影</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">u = (2, 0, 1)，a = (1, 2, 3)。求 u <b>沿著 a</b> 的向量分量（vector component of u along a），以及 u <b>垂直於 a</b> 的向量分量。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>向量（vector）</b>：一支有方向、有長度的箭頭，用一串數字表示。</li><li><b>內積（dot product）</b>：對應位置相乘再全部加起來。u·a = 2×1 + 0×2 + 1×3。內積是 0 代表兩支箭頭<b>垂直</b>（orthogonal，又叫正交）。</li><li><b>投影（projection）</b>：想像太陽從 a 的正上方照下來，u 在 a 這條線上的<b>影子</b>。影子就是「沿著 a 的分量」。</li><li><b>垂直分量</b>：u 扣掉影子剩下的那一段，會和 a 垂直。所以 u = 影子 + 垂直的部分。</li><li>公式：proj = <b>(u·a ÷ a·a) × a</b>。前面括號是一個數字，表示影子是 a 的幾倍長。</li></ul></div><p class="tip"><b>判斷口訣</b>先算倍數 k = u·a / a·a，影子是 k·a，剩下的是 u − k·a。最後驗算：剩下的和 a 內積要是 0。</p></div>
+  <div class="qw"><div class="w" id="w1"><h4>太陽照下來的影子</h4><p class="sub">把 u 和 a 所在的平面攤平，長度照真實比例。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="svgw plot g"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><ol><li>u·a = 2·1 + 0·2 + 1·3 = <b>5</b></li><li>a·a = 1² + 2² + 3² = <b>14</b></li>
+<li>沿著 a 的分量：(5/14)(1, 2, 3) = <span class="box">(5/14, 5/7, 15/14)</span></li>
+<li>垂直 a 的分量：(2, 0, 1) − (5/14, 10/14, 15/14) = <span class="box">(23/14, −5/7, −1/14)</span></li></ol>
+<p>驗算：(23/14)·1 + (−10/14)·2 + (−1/14)·3 = (23 − 20 − 3)/14 = 0 ✓</p><div class="keys"><p><b class="k">得分關鍵</b>　兩個答案都是<b>向量</b>，不是數字；寫出公式和 u·a、a·a。</p><p><b class="x">常見扣分</b>　分母寫成 |a| = √14（要用 a·a = 14）；算成 a 投影到 u。</p></div></div></div>
+</section>
+
+<section class="q" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">外積</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">找一個同時垂直於 u = (0, 2, −2) 和 v = (1, 3, 0) 的向量。</div><div class="concept"><h4>先懂這個</h4><ul><li>兩支不平行的箭頭會決定一個平面，像桌上放兩支筆。同時垂直兩支筆的方向，就是<b>從桌面直直立起來</b>的方向。</li><li><b>外積（cross product）u × v</b>：專門算出這個方向，結果是一個向量。（內積的結果是數字，不要搞混。）</li><li>公式：u × v = (u₂v₃ − u₃v₂,　u₃v₁ − u₁v₃,　u₁v₂ − u₂v₁)。</li><li>好記的做法：把 u、v 上下排好，<b>求第幾個就遮住第幾欄</b>，剩下 2×2 交叉相乘相減，<b>中間那個要變號</b>。</li><li>答案不只一個：乘上任何不是 0 的數，方向都還是垂直。</li></ul></div><p class="tip"><b>判斷口訣</b>遮欄、交叉相乘、中間變號。算完拿去跟 u、v 各做一次內積，兩個都要是 0。</p></div>
+  <div class="qw"><div class="w" id="w2"><h4>遮住一欄，交叉相乘</h4><p class="sub">紅色是遮住的欄，黃色是相乘的四個數。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="cells" style="grid-template-columns:40px repeat(3,minmax(0,1fr));max-width:340px;margin:auto"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>u × v：</p><ul><li>第 1 個：2·0 − (−2)·3 = <b>6</b></li><li>第 2 個：(−2)·1 − 0·0 = <b>−2</b></li><li>第 3 個：0·3 − 2·1 = <b>−2</b></li></ul>
+<p>答案：<span class="box">(6, −2, −2)</span>，或任何非零倍數，例如 (3, −1, −1)。</p>
+<p>驗算：(6,−2,−2)·(0,2,−2) = 0 − 4 + 4 = 0 ✓；(6,−2,−2)·(1,3,0) = 6 − 6 + 0 = 0 ✓</p>
+<h5>另一種做法：解方程式</h5><p>設 (x, y, z)。和 u 垂直：2y − 2z = 0 → y = z。和 v 垂直：x + 3y = 0 → x = −3y。取 y = −1，得到 (3, −1, −1)，一樣。</p><div class="keys"><p><b class="k">得分關鍵</b>　公式或行列式、三個分量、驗算內積為 0。</p><p><b class="x">常見扣分</b>　中間那一個忘了變號，會得到 (6, 2, −2)，和 v 的內積是 12，不是 0。</p></div></div></div>
+</section>
+
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">座標向量</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">求 v = (3, 4, 3) 相對於基底 S = {(3,2,1), (−2,1,0), (5,0,0)} 的座標向量（coordinate vector）。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>基底（basis）</b>：一組「積木」，可以拼出空間裡任何向量，而且拼法只有一種。</li><li><b>座標向量</b>：拼出 v 時，每種積木<b>各用幾塊</b>。</li><li>所以要找三個數 c₁、c₂、c₃，讓 c₁(3,2,1) + c₂(−2,1,0) + c₃(5,0,0) = (3,4,3)。</li><li>比較每個位置，就變成三條方程式。這組積木裡有很多 0，所以可以<b>從最下面那條開始解</b>，不用做高斯消去法。</li></ul></div><p class="tip"><b>判斷口訣</b>座標 = 「每個基底向量要用幾倍」。從 0 最多的那條方程式開始。順序要照基底的順序寫。</p></div>
+  <div class="qw"><div class="w" id="w3"><h4>一塊一塊拼出 v</h4><p class="sub">看目前拼到哪裡，離目標 (3, 4, 3) 還差多少。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="eu"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>設 v = c₁(3,2,1) + c₂(−2,1,0) + c₃(5,0,0)，比較三個分量：</p>
+<div class="eqs">3c₁ − 2c₂ + 5c₃ = 3<br>2c₁ +  c₂       = 4<br> c₁             = 3</div>
+<ol><li>第三條：c₁ = 3</li><li>代入第二條：6 + c₂ = 4 → c₂ = −2</li><li>代入第一條：9 + 4 + 5c₃ = 3 → c₃ = −2</li></ol>
+<p><span class="box">(v)<sub>S</sub> = (3, −2, −2)</span></p><p>驗算：3(3,2,1) − 2(−2,1,0) − 2(5,0,0) = (9+4−10, 6−2, 3) = (3, 4, 3) ✓</p><div class="keys"><p><b class="k">得分關鍵</b>　列出線性組合、三條方程式、依序解出。</p><p><b class="x">常見扣分</b>　−2 × (−2) 的正負號算錯；座標順序和基底順序不一致。</p></div></div></div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">矩陣的高次方（對角化）</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">求 A¹³，其中 A = <span class="mat " style="grid-template-columns:repeat(3,auto)"><span>0</span><span>0</span><span>−2</span><span>1</span><span>2</span><span>1</span><span>1</span><span>0</span><span>3</span></span></div><div class="concept"><h4>先懂這個</h4><ul><li><b>矩陣</b>是一張數字表，A¹³ 是 A 自己乘 13 次，硬乘會算到天荒地老。</li><li><b>對角矩陣</b>（只有對角線有數字）的 13 次方很簡單：每個數字各自 13 次方就好。</li><li><b>特徵值（eigenvalue）λ 和特徵向量（eigenvector）x</b>：滿足 Ax = λx，也就是 A 乘上 x，方向不變，只放大 λ 倍。</li><li><b>對角化（diagonalization）</b>：把特徵向量排成矩陣 P、特徵值排成對角矩陣 D，就有 <b>A = PDP⁻¹</b>。</li><li>為什麼好用：A² = PDP⁻¹·PDP⁻¹，中間的 P⁻¹P 抵消 → <b>A¹³ = P D¹³ P⁻¹</b>。</li><li>找 λ：解 det(λI − A) = 0。det 是行列式，I 是單位矩陣（對角線都是 1）。</li></ul></div><p class="tip"><b>判斷口訣</b>高次方 → 對角化：求 λ → 求特徵向量 → A¹³ = PD¹³P⁻¹。2¹³ = 8192（2¹⁰ = 1024，再乘 8）。</p></div>
+  <div class="qw"><div class="w" id="w4"><h4>看 Aⁿ 怎麼長大</h4><p class="sub">每按一步多乘一次 A，下面同時用公式 (2ⁿ − 1)A − (2ⁿ − 2)I 核對。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="mxs"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><h5>1. 特徵值</h5><p>det(λI − A) 沿第 2 欄展開（那欄只有一個非零數 λ − 2）：</p>
+<p>(λ − 2)·[λ(λ − 3) + 2] = (λ − 2)(λ² − 3λ + 2) = (λ − 1)(λ − 2)² = 0</p><p>λ = <b>2</b>（重根）、<b>1</b>。</p>
+<h5>2. 特徵向量</h5><p>λ = 2：解 (A − 2I)x = 0，三列都變成 x₁ + x₃ = 0，x₂ 自由 → (−1, 0, 1) 和 (0, 1, 0)。</p>
+<p>λ = 1：解 (A − I)x = 0，得 x₁ = −2x₃、x₂ = x₃ → (−2, 1, 1)。</p><p>共有 3 個獨立的特徵向量，可以對角化。</p>
+<h5>3. 寫成 PDP⁻¹</h5><div class="mats"><span>P =</span><span class="mat " style="grid-template-columns:repeat(3,auto)"><span>−1</span><span>0</span><span>−2</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>1</span></span><span>D =</span><span class="mat " style="grid-template-columns:repeat(3,auto)"><span>2</span><span>0</span><span>0</span><span>0</span><span>2</span><span>0</span><span>0</span><span>0</span><span>1</span></span><span>P⁻¹ =</span><span class="mat " style="grid-template-columns:repeat(3,auto)"><span>1</span><span>0</span><span>2</span><span>1</span><span>1</span><span>1</span><span>−1</span><span>0</span><span>−1</span></span></div>
+<h5>4. 13 次方</h5><p>D¹³ = diag(8192, 8192, 1)，A¹³ = P D¹³ P⁻¹：</p><div class="mats"><span>A¹³ =</span><span class="mat big" style="grid-template-columns:repeat(3,auto)"><span>−8190</span><span>0</span><span>−16382</span><span>8191</span><span>8192</span><span>8191</span><span>8191</span><span>0</span><span>16383</span></span></div>
+<h5>更快的算法（很適合驗算）</h5><p>因為可以對角化，(A − I)(A − 2I) = 0，所以 Aⁿ 一定能寫成 pA + qI。代入 λ = 2：2p + q = 2ⁿ；代入 λ = 1：p + q = 1。解得 p = 2ⁿ − 1、q = 2 − 2ⁿ。</p>
+<p><b>A¹³ = 8191·A − 8190·I</b>。例如左上角：8191·0 − 8190 = −8190 ✓；右下角：8191·3 − 8190 = 16383 ✓。</p><div class="keys"><p><b class="k">得分關鍵</b>　特徵值、特徵向量、P 和 D 的順序一致、P⁻¹、最後結果。</p><p><b class="x">常見扣分</b>　P 的第幾欄和 D 的第幾個特徵值對不上；P⁻¹ 算錯。可以先檢查 PDP⁻¹ 有沒有等於 A。</p></div></div></div>
+</section>
+
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">Gram-Schmidt 正交化</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">P₂ 的內積定義為 ⟨p, q⟩ = ∫₋₁¹ p(x)q(x) dx。用 Gram-Schmidt 把標準基底 {1, x, x²} 變成正交基底 {φ₁, φ₂, φ₃}。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>P₂</b>：所有次數 ≤ 2 的多項式。多項式也可以當成「向量」，{1, x, x²} 就是它的積木。</li><li>這裡的<b>內積</b>換了定義：兩個函式相乘，再從 −1 積分到 1（算曲線下面積，x 軸下方算負的）。積分 = 0 就叫<b>正交</b>。</li><li><b>Gram-Schmidt</b>：第 1 題的延伸。每拿一個新向量，就<b>扣掉它在前面每個向量上的影子</b>，剩下的就和前面都垂直。</li><li>公式：φ₃ = v₃ − (⟨v₃,φ₁⟩/⟨φ₁,φ₁⟩)φ₁ − (⟨v₃,φ₂⟩/⟨φ₂,φ₂⟩)φ₂。</li><li><b>偷吃步</b>：奇函數（x、x³，對原點對稱）從 −1 積到 1 一定是 <b>0</b>，左右兩邊正負抵消。</li></ul></div><p class="tip"><b>判斷口訣</b>新的 − 在舊的上面的影子。積分範圍 −1 到 1 時，先看是不是奇函數，是就直接寫 0。</p></div>
+  <div class="qw"><div class="w" id="w5"><h4>面積正負抵消 = 正交</h4><p class="sub">塗色的是「兩個函式相乘」的圖形。藍色是正的面積，紅色是負的，抵消成 0 就是正交。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="svgw plot g"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>令 v₁ = 1、v₂ = x、v₃ = x²。</p>
+<h5>φ₁</h5><p>φ₁ = v₁ = <b>1</b>，⟨φ₁, φ₁⟩ = ∫₋₁¹ 1 dx = 2</p>
+<h5>φ₂</h5><p>⟨x, 1⟩ = ∫₋₁¹ x dx = 0（奇函數），沒有影子可以扣 → φ₂ = <b>x</b>，⟨φ₂, φ₂⟩ = ∫₋₁¹ x² dx = 2/3</p>
+<h5>φ₃</h5><p>⟨x², 1⟩ = ∫₋₁¹ x² dx = 2/3；⟨x², x⟩ = ∫₋₁¹ x³ dx = 0</p><p>φ₃ = x² − ((2/3)/2)·1 − 0·x = <b>x² − 1/3</b></p>
+<p><span class="box">{1, x, x² − 1/3}</span></p><p>驗算：⟨φ₃, 1⟩ = 2/3 − (1/3)·2 = 0 ✓；⟨φ₃, x⟩ = ∫(x³ − x/3)dx = 0 ✓</p>
+<p class="mini">題目只要 orthogonal（正交），不用再除以長度。寫成倍數也對，例如 3x² − 1；(3x² − 1)/2 就是有名的 Legendre 多項式。如果題目改問 ortho<b>normal</b>，才要再除以長度。</p><div class="keys"><p><b class="k">得分關鍵</b>　每個內積的積分都寫出來、公式、最後三個多項式。</p><p><b class="x">常見扣分</b>　分母忘了除 ⟨φ₁, φ₁⟩ = 2，直接寫成 x² − 2/3；把 x² 在 x 上的影子積成非 0。</p></div></div></div>
+</section>
+</div></div>
+<section class="band part"><div class="wrap"><h2>第二部分　離散數學（6–10，50 分）</h2><p>證明題要把「假設什麼、推到什麼」寫清楚。這幾題都是課本經典題，值得把寫法背起來。</p></div></section>
+<div class="band" style="padding-block:0"><div class="wrap">
+<section class="q nw" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">證明方法</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">證明：如果 n 是整數而且 n³ + 5 是奇數，那麼 n 是偶數。(a) 5 分：用 contraposition（逆否命題證法）；(b) 5 分：用 contradiction（矛盾證法，又叫反證法）。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>奇數</b>可以寫成 2k + 1，<b>偶數</b>可以寫成 2k（k 是整數）。</li><li>題目的形式是「如果 P，那麼 Q」。P：n³ + 5 是奇數；Q：n 是偶數。</li><li><b>逆否命題（contrapositive）</b>：「如果不是 Q，那麼不是 P」，和原命題真假<b>完全一樣</b>。例：「下雨 → 地濕」等於「地沒濕 → 沒下雨」。</li><li><b>矛盾證法（contradiction）</b>：先假裝結論是錯的（P 成立、Q 不成立），一路推到不可能的事，表示假裝錯了。</li><li>差別：逆否證法<b>只假設「不是 Q」</b>，直接推出「不是 P」；矛盾證法<b>同時假設 P 和「不是 Q」</b>，推出自相矛盾。</li></ul></div><p class="tip"><b>判斷口訣</b>contraposition：假設 n 奇 → 推出 n³+5 偶。contradiction：假設 n³+5 奇<b>而且</b> n 奇 → 撞牆。第一句話寫對就贏一半。</p></div>
+  
+  <div class="qb"><div class="ans"><h4>(a) 逆否命題證法（contraposition）</h4><p>要證的逆否命題：<b>如果 n 是奇數，那麼 n³ + 5 是偶數。</b></p><p>假設 n 是奇數，則存在整數 k 使 n = 2k + 1。</p>
+<div class="eqs">n³ + 5 = (2k + 1)³ + 5<br>= 8k³ + 12k² + 6k + 1 + 5<br>= 8k³ + 12k² + 6k + 6<br>= 2(4k³ + 6k² + 3k + 3)</div>
+<p>括號裡是整數，所以 n³ + 5 是偶數，逆否命題成立，因此原命題也成立。∎</p></div><div class="ans"><h4>(b) 矛盾證法（contradiction）</h4><p>假設命題不成立，也就是 <b>n³ + 5 是奇數，而且 n 是奇數</b>。</p><p>n 是奇數 → n³ = n·n·n 是三個奇數相乘，還是奇數。</p>
+<p>5 也是奇數，奇數 + 奇數 = 偶數，所以 n³ + 5 是<b>偶數</b>。</p><p>這和假設「n³ + 5 是奇數」矛盾。所以假設錯誤，n 一定是偶數。∎</p><div class="keys"><p><b class="k">得分關鍵</b>　第一句說清楚假設什麼；(a) 寫出 2×(整數)；(b) 明確寫出「和哪個假設矛盾」。</p><p><b class="x">常見扣分</b>　兩小題寫成一樣的證明；拿幾個數字代入就說成立（例子不是證明）；寫成「n 偶 → n³+5 奇」，那是反方向。</p></div></div></div>
+</section>
+
+<section class="q" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">圖的同構</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">G₁、G₂ 用 incidence matrix（關聯矩陣）表示，證明它們是否同構（isomorphic）。<div class="mats">G₁ = <span class="mat " style="grid-template-columns:repeat(7,auto)"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span>G₂ = <span class="mat " style="grid-template-columns:repeat(7,auto)"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span></div></div><div class="concept"><h4>先懂這個</h4><ul><li><b>圖（graph）</b>：一些點（vertex）加上連線（edge）。</li><li><b>關聯矩陣</b>：<b>列是點、欄是邊</b>。某一欄的兩個 1，就是這條邊連接的兩個點。例如 G₁ 第 1 欄的 1 在第 1、2 列 → 邊 v1–v2。</li><li><b>同構</b>：兩張圖只是點的名字或畫法不同，重新命名後連線完全一樣。像同一個人換衣服。</li><li><b>度數（degree）</b>：一個點連了幾條邊，就是那一列有幾個 1。</li><li><b>證明不同構</b>：找一個「同構不會改變的性質」，兩張圖不一樣就行。常用：點數、邊數、度數、<b>鄰居的度數</b>、圈的長度、距離。</li></ul></div><p class="tip"><b>判斷口訣</b>先比點數、邊數、度數。都一樣就看<b>鄰居</b>：度數 2 的點旁邊是誰？找到一個不一樣就結束。</p></div>
+  <div class="qw"><div class="w" id="w7"><h4>把矩陣畫成圖再比較</h4><p class="sub">點旁邊的紅字是度數。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="svgw g"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案：不同構</h4><h5>1. 從每一欄讀出邊</h5><p>G₁：v1v2、v2v3、v3v4、v3v5、v5v6、v6v7、v6v8<br>G₂：v1v2、v2v3、v2v4、v4v5、v5v6、v6v7、v6v8</p>
+<h5>2. 先比基本性質</h5><p>都是 8 個點、7 條邊，度數都是 3, 3, 2, 2, 1, 1, 1, 1，<b>看不出差別</b>，不能就此說同構。</p>
+<h5>3. 比鄰居</h5><p>假設有同構 f: G₁ → G₂。同構保持度數和相鄰關係。</p>
+<ul><li>G₁ 中，度數 2 的點 <b>v2</b> 和度數 1 的點 <b>v1</b> 相鄰。</li><li>G₂ 中，度數 2 的點只有 v4、v5。v4 的鄰居是 v2（3 度）和 v5（2 度）；v5 的鄰居是 v4（2 度）和 v6（3 度）。<b>沒有一個連到度數 1 的點。</b></li></ul>
+<p>f(v2) 必須是度數 2、而且連到度數 1 的點，G₂ 裡不存在這種點，矛盾。所以 <span class="box">G₁ 和 G₂ 不同構</span>。∎</p>
+<p class="mini">另一個理由（寫一個就夠）：兩個度數 3 的點，在 G₁ 距離是 2（v3–v5–v6），在 G₂ 距離是 3（v2–v4–v5–v6）。</p><div class="keys"><p><b class="k">得分關鍵</b>　正確讀出邊、指出一個同構不變的性質、說明兩圖不同。</p><p><b class="x">常見扣分</b>　因為度數序列相同就說同構；只寫「看起來不一樣」，沒有指出性質。</p></div></div></div>
+</section>
+
+<section class="q" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">可數集合</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">證明正有理數（positive rational numbers）的集合是可數的（countable）。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>有理數</b>：可以寫成分數 p/q 的數。<b>正有理數</b>：p、q 都是正整數。</li><li><b>可數（countable）</b>：可以把所有元素<b>排成一列</b>：第 1 個、第 2 個、第 3 個……每個元素都輪得到，排在某個<b>有限</b>的位置。</li><li>正整數 1, 2, 3, … 當然可數。分數看起來密密麻麻，任兩個之間都還有無限多個，但還是排得出來。</li><li><b>錯誤的排法</b>：先排分母 1 的：1/1, 2/1, 3/1 …，永遠排不完，1/2 永遠輪不到。</li><li><b>對角線排法</b>：照 <b>p + q 的和</b>從小排到大。每個和只有<b>有限個</b>分數，所以每一組都排得完，大家都輪得到。</li></ul></div><p class="tip"><b>判斷口訣</b>一句話：「照 p + q 由小到大排，每組有限個，重複的跳過」。這就是 Cantor 的對角線排法。</p></div>
+  <div class="qw"><div class="w" id="w8"><h4>沿著對角線排隊</h4><p class="sub">方格是 p/q（列是 p，欄是 q），小數字是排到第幾個。劃掉的是重複的分數，跳過。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="cells g" style="grid-template-columns:repeat(6,minmax(0,1fr));max-width:420px;margin:auto"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>每個正有理數都能寫成 p/q，p、q 是正整數。把 p/q 放在一張無限大的表的第 p 列、第 q 欄。</p>
+<p>依照 s = p + q = 2, 3, 4, … 的順序列出；同一個 s 裡，依 p 由小到大列 1/(s−1), 2/(s−2), …, (s−1)/1。如果這個分數不是最簡分數（值已經出現過），就跳過。得到：</p>
+<p class="tok">1, 1/2, 2, 1/3, 3, 1/4, 2/3, 3/2, 4, 1/5, 5, …</p>
+<ul><li><b>沒有遺漏</b>：任意正有理數寫成最簡分數 p/q，它在 s = p + q 這一組。前面各組加起來的個數是 1 + 2 + … + (s − 2)，是有限的，所以它一定在有限步內被列到。</li><li><b>沒有重複</b>：每個正有理數只有一種最簡分數，其他都跳過了。</li></ul>
+<p>令 f(n) = 列表中的第 n 個數，f 是從正整數到正有理數的一對一且映成（bijection）函數，所以正有理數的集合是<b>可數的</b>。∎</p>
+<h5>另一種短證明</h5><p>對最簡分數 p/q，令 g(p/q) = 2ᵖ·3^q。由質因數分解的唯一性，g 是一對一，把正有理數送進正整數，所以正有理數可數。</p><div class="keys"><p><b class="k">得分關鍵</b>　說出排列順序、說明每一組有限、處理重複、結論是和正整數一一對應。</p><p><b class="x">常見扣分</b>　一列一列排（永遠排不到第二列）；沒有提到 2/2 = 1/1 這種重複。</p></div></div></div>
+</section>
+
+<section class="q" id="q9">
+  <div class="qh"><h3>第 9 題</h3><span class="tag">遞迴關係</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">遞迴關係 aₙ = 2aₙ₋₁ + 3n。(a) 寫出對應的齊次遞迴　(b) 齊次的一般解　(c) 一個特解　(d) 一般解　(e) a₀ = 1 時的解。每小題 2 分。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>遞迴關係（recurrence relation）</b>：用前一項算下一項。知道 a₀ 就能一直往下算，但我們想要<b>直接算出第 n 項</b>的公式。</li><li><b>齊次（homogeneous）</b>：只留下含有 a 的項，把多出來的 3n 丟掉。</li><li>齊次 aₙ = 2aₙ₋₁ 就是每次乘 2，所以解是 <b>α·2ⁿ</b>，α 是還不知道的常數。</li><li><b>特解（particular solution）</b>：隨便找一個能滿足<b>完整</b>式子的公式。多出來的是 3n（一次式），就猜一次式 <b>pn + q</b>，再把 p、q 解出來。</li><li><b>一般解 = 齊次解 + 特解</b>。最後才用 a₀ 算出 α。</li></ul></div><p class="tip"><b>判斷口訣</b>順序不能亂：齊次 → 特解 → 相加 → <b>最後</b>才代初始條件。多出來的是幾次式，就猜幾次式（不要漏掉常數 q）。</p></div>
+  <div class="qw"><div class="w" id="w9"><h4>兩種算法對答案</h4><p class="sub">左邊一步一步遞迴，右邊直接代公式。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="scroll"><table class="t tb"></table></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p><b>(a)</b> <span class="box">aₙ = 2aₙ₋₁</span></p><p><b>(b)</b> 特徵方程式 r − 2 = 0，r = 2 → <span class="box">aₙ = α·2ⁿ</span>，α 是常數</p>
+<p><b>(c)</b> 猜 aₙ = pn + q，代入：</p><div class="eqs">pn + q = 2[p(n − 1) + q] + 3n<br>pn + q = (2p + 3)n + (2q − 2p)</div>
+<p>比較 n 的係數：p = 2p + 3 → p = −3。比較常數：q = 2q − 2p → q = 2p = −6。<br><span class="box">aₙ = −3n − 6</span></p>
+<p><b>(d)</b> <span class="box">aₙ = α·2ⁿ − 3n − 6</span></p><p><b>(e)</b> a₀ = 1：α − 6 = 1 → α = 7<br><span class="box">aₙ = 7·2ⁿ − 3n − 6</span></p>
+<p>驗算：遞迴算 a₁ = 2·1 + 3 = 5，公式 14 − 3 − 6 = 5 ✓；a₂ = 2·5 + 6 = 16，公式 28 − 6 − 6 = 16 ✓</p><div class="keys"><p><b class="k">得分關鍵</b>　五小題分開寫、(c) 的係數比較、(e) 把 a₀ 代進<b>完整</b>的一般解。</p><p><b class="x">常見扣分</b>　特解只猜 pn，漏掉常數；在 (b) 就代 a₀ = 1 得到 α = 1。</p></div></div></div>
+</section>
+
+<section class="q" id="q10">
+  <div class="qh"><h3>第 10 題</h3><span class="tag">不同構的樹</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">(a) 5 分：畫出所有 5 個點、互不同構的<b>樹</b>。(b) 5 分：畫出所有 4 個點、互不同構的<b>有根樹</b>（rooted tree）。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>樹（tree）</b>：全部連在一起、而且沒有圈的圖。n 個點的樹一定有 n − 1 條邊。</li><li><b>互不同構</b>：轉一轉、拉一拉、換名字之後能變成一樣的，只算一種。</li><li><b>有根樹</b>：指定其中一個點當「老祖宗」（根），畫在最上面。<b>根不一樣就可能算不同</b>。</li><li>不漏掉的方法：(a) 依「<b>最長的路有幾條邊</b>」分類；(b) 先畫出沒有根的樹，再讓每個點輪流當根。</li></ul></div><p class="tip"><b>判斷口訣</b>5 點的樹有 <b>3</b> 種：一直線、叉子、星星。4 點的有根樹有 <b>4</b> 種。背數字：樹 1,1,1,2,3,6；有根樹 1,1,2,4,9。</p></div>
+  <div class="qw"><div class="w" id="w10"><h4>一種一種畫出來</h4><p class="sub">黃色的點是根。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="a" class=on>(a) 5 點的樹</button><button type="button" data-k="b">(b) 4 點的有根樹</button></div><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="svgw wide g"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>(a) 5 個點的樹：3 種</h4><p>4 條邊，依最長路徑分類：</p><div class="scroll"><table class="t"><tr><th style="white-space:normal;text-align:left">形狀</th><th style="white-space:normal;text-align:left">最長路徑</th><th style="white-space:normal;text-align:left">度數</th></tr><tr><td style="white-space:normal;text-align:left">一直線（path）</td><td style="white-space:normal;text-align:left">4 條邊</td><td style="white-space:normal;text-align:left">2,2,2,1,1</td></tr><tr><td style="white-space:normal;text-align:left">叉子：3 條邊的直線，中間的點再接 1 個</td><td style="white-space:normal;text-align:left">3 條邊</td><td style="white-space:normal;text-align:left">3,2,1,1,1</td></tr><tr><td style="white-space:normal;text-align:left">星星（star）</td><td style="white-space:normal;text-align:left">2 條邊</td><td style="white-space:normal;text-align:left">4,1,1,1,1</td></tr></table></div><p style="margin-top:8px">度數總和一定是 2 × 4 = 8，5 個正整數加起來是 8 只有這三種分法，所以沒有漏。每種度數分法剛好對應一棵樹。</p></div><div class="ans"><h4>(b) 4 個點的有根樹：4 種</h4><p>4 個點的樹只有兩種：直線和星星。各自挑不同的點當根：</p><ul><li>直線，根在<b>端點</b> → 一條直直往下（高度 3）</li><li>直線，根在<b>中間的點</b> → 根有兩個孩子，其中一個又有一個孩子（高度 2）</li><li>星星，根在<b>邊緣</b> → 根有一個孩子，孩子有兩個孩子（高度 2）</li><li>星星，根在<b>中心</b> → 根有三個孩子（高度 1）</li></ul><div class="keys"><p><b class="k">得分關鍵</b>　種類數正確、圖清楚、(b) 標出根。</p><p><b class="x">常見扣分</b>　(b) 少畫星星從邊緣當根的那種；把左右對調的當成不同（這裡沒有分左右，不是 ordered tree）。</p></div></div></div>
+</section>
+</div></div><footer class="band foot"><div class="wrap"><p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。第 2、5 題答案不唯一，非零倍數都正確。</p><p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p></div></footer>
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+const neg=v=>v===Infinity?'∞':v<0?'−'+(-v):String(v);
+/* shared graph drawer: e.off shifts a line sideways so two opposite arrows do not overlap */
+function graphSVG(nodes,edges,opt={}){const {dir=false,w=340,h=230}=opt;let g='';
+  if(dir)g+=`<defs><marker id="ar${opt.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  edges.forEach(e=>{const a=nodes[e.u],b=nodes[e.v],dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy),r=opt.r||16,o=e.off||0,px=-dy/D*o,py=dx/D*o;
+    const x1=a.x+dx/D*r+px,y1=a.y+dy/D*r+py,x2=b.x-dx/D*(r+(dir?2:0))+px,y2=b.y-dy/D*(r+(dir?2:0))+py;
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ed ${e.cls||''}" ${dir?`marker-end="url(#ar${opt.id})"`:''}/>`;
+    if(e.w!==undefined){const mx=(a.x+b.x)/2+(e.ox||0),my=(a.y+b.y)/2+(e.oy||0);g+=`<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" class="ew${e.w<0?' neg':''}" style="font-size:14px">${typeof e.w==='number'?neg(e.w):e.w}</text>`}});
+  Object.entries(nodes).forEach(([k,n])=>{g+=`<g class="gn ${n.cls||''}"><circle cx="${n.x}" cy="${n.y}" r="${opt.r||16}"/><text x="${n.x}" y="${n.y}">${n.t??k}</text>${n.tag!==undefined&&n.tag!==''?`<text x="${n.x+(n.tx||0)}" y="${n.y+(n.ty??-25)}" class="tag2">${n.tag}</text>`:''}</g>`});
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label||'圖'}">${g}</svg>`}
+const arrH=(a,f=()=>'')=>a.map((x,i)=>`<span class="${f(x,i)}">${x}</span>`).join('');
+/* complete-tree layout from heap index (1-based) */
+function hpos(i,w,top,dy){const d=Math.floor(Math.log2(i)),n=2**d;return{x:w*(i-n+.5)/n,y:top+d*dy}}
+
+const eu=(root,S,i)=>{$('.eu',root).innerHTML=S.slice(0,i+1).map((s,j)=>`<div class="${j===i?'cur':''}">${s}</div>`).join('')};
+const arrow=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`;
+/* 1 */
+try{const root=$('#w1'),k=76,O=[24,180],L=3.742*k,px=1.336*k,hy=1.793*k;
+  const ln=(x1,y1,x2,y2,c,w=3,ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" stroke-width="${w}" ${ex}/>`;
+  const M=['u 和 a 從同一點出發。','從 u 的尖端往 a 這條線垂直落下去。','影子長度是 a 的 5/14 倍 → 沿著 a 的分量 (5/14, 5/7, 15/14)。','從影子尖端到 u 尖端，就是垂直的部分 u − 影子 = (23/14, −5/7, −1/14)。兩段相加剛好回到 u。'];
+  stepper(root,4,i=>{let g='<defs>'+arrow('m1a','mute')+arrow('m1u','ink')+arrow('m1b','blue')+arrow('m1r','red')+'</defs>';
+    g+=ln(O[0],O[1],O[0]+L,O[1],'mute',2.5,'marker-end="url(#m1a)"')+`<text x="${O[0]+L-10}" y="${O[1]+20}">a</text>`;
+    if(i>=2)g+=ln(O[0],O[1],O[0]+px,O[1],'blue',5,'marker-end="url(#m1b)"')+`<text x="${O[0]+px/2}" y="${O[1]+22}" text-anchor="middle" style="fill:var(--blue)">影子</text>`;
+    if(i===1||i===2)g+=ln(O[0]+px,O[1]-hy,O[0]+px,O[1],'mute',1.5,'stroke-dasharray="5 4"');
+    if(i===3)g+=ln(O[0]+px,O[1],O[0]+px,O[1]-hy,'red',4,'marker-end="url(#m1r)"')+`<text x="${O[0]+px+10}" y="${O[1]-hy/2}" style="fill:var(--red)">垂直的部分</text>`;
+    if(i>=1)g+=`<path d="M${O[0]+px+12} ${O[1]}v-12h-12" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
+    g+=ln(O[0],O[1],O[0]+px,O[1]-hy,'ink',3,'marker-end="url(#m1u)"')+`<text x="${O[0]+px/2-18}" y="${O[1]-hy/2-6}">u</text>`;
+    $('.g',root).innerHTML=`<svg viewBox="0 0 340 212" role="img" aria-label="u 投影到 a">${g}</svg>`;$('.msg',root).textContent=M[i]})
+}catch(e){console.error(e)}
+/* 2 */
+try{const root=$('#w2'),U=[0,2,-2],V=[1,3,0];const M=['遮第 1 欄：2 × 0 − (−2) × 3 = 0 + 6 = 6','遮第 2 欄：0 × 0 − (−2) × 1 = 2，中間要變號 → −2','遮第 3 欄：0 × 3 − 2 × 1 = −2','合起來 (6, −2, −2)。和 u 的內積：−4 + 4 = 0 ✓；和 v 的內積：6 − 6 = 0 ✓'];const R=['6','−2','−2'];
+  stepper(root,4,i=>{const r=(n,A)=>`<span class="lb">${n}</span>`+A.map((x,j)=>`<span class="${i===3?'':j===i?'r skip':'y'}">${neg(x)}</span>`).join('');
+    $('.cells',root).innerHTML=r('u',U)+r('v',V)+'<span class="lb">u×v</span>'+R.map((x,j)=>`<span class="${j<=i?'b':''}">${j<=i?x:'?'}</span>`).join('');$('.msg',root).textContent=M[i]})
+}catch(e){console.error(e)}
+/* 3 */
+try{const root=$('#w3');const S=['目標 (3, 4, 3)，目前 (0, 0, 0)','只有第一塊 (3,2,1) 的第 3 格不是 0 → 要用 3 塊　目前 (9, 6, 3)','第 2 格還差 4 − 6 = −2，第二塊 (−2,1,0) 用 −2 塊　目前 (13, 4, 3)','第 1 格還差 3 − 13 = −10，第三塊 (5,0,0) 用 −2 塊　目前 (3, 4, 3)'];
+  const M=['從第 3 格開始，因為只有一塊積木影響它。','第 3 格對了。第二、三塊積木的第 3 格都是 0，不會再動到它。','第 2 格也對了。第三塊積木只會影響第 1 格。','拼好了：用了 3、−2、−2 塊 → 座標向量 (3, −2, −2)。'];
+  stepper(root,4,i=>{eu(root,S,i);$('.msg',root).textContent=M[i]})
+}catch(e){console.error(e)}
+/* 4 */
+try{const root=$('#w4'),A=[[0,0,-2],[1,2,1],[1,0,3]],mul=(X,Y)=>X.map(r=>[0,1,2].map(j=>r[0]*Y[0][j]+r[1]*Y[1][j]+r[2]*Y[2][j]));
+  const S=[A];for(let i=1;i<13;i++)S.push(mul(S[i-1],A));
+  stepper(root,13,i=>{const n=i+1,p=2**n,F=A.map((r,a)=>r.map((x,b)=>(p-1)*x-(a===b?p-2:0))),same=JSON.stringify(F)===JSON.stringify(S[i]);
+    $('.mxs',root).innerHTML=`<figure><figcaption>A 的 ${n} 次方</figcaption><table class="mx">${S[i].map(r=>'<tr>'+r.map(x=>`<td>${neg(x)}</td>`).join('')+'</tr>').join('')}</table></figure>`;
+    $('.msg',root).textContent=`2 的 ${n} 次方 = ${p}，公式 ${p-1}·A − ${p-2}·I ${same?'算出來完全一樣 ✓':'不一致'}。`+(n===13?' 這就是答案。':'')})
+}catch(e){console.error(e)}
+/* 5 */
+try{const root=$('#w5');const W=340,H=200,X=x=>170+x*130,Y=y=>120-y*80;
+  const S=[{f:x=>x,nm:'x',pr:x=>x,m:'1 乘以 x：左邊面積負、右邊面積正，剛好抵消 → ⟨x, 1⟩ = 0，已經正交，φ₂ = x。'},
+   {f:x=>x*x,nm:'x²',pr:x=>x*x,m:'1 乘以 x²：整個都在上面，面積是 2/3，不是 0 → 不正交，要扣掉影子。'},
+   {f:x=>x*x,nm:'x²',pr:x=>x**3,m:'x 乘以 x² = x³：左右抵消 → ⟨x², x⟩ = 0，在 x 上沒有影子，不用扣。'},
+   {f:x=>x*x-1/3,nm:'x² − 1/3',pr:x=>x*x-1/3,m:'把 x² 往下移 1/3：中間的負面積和兩邊的正面積抵消 → 和 1 正交了，φ₃ = x² − 1/3。'}];
+  stepper(root,4,i=>{const s=S[i];let g='';const N=80;for(let j=0;j<N;j++){const x=-1+2*j/N+1/N,v=s.pr(x);g+=`<rect x="${X(x)-1.7}" y="${Math.min(Y(0),Y(v))}" width="3.4" height="${Math.abs(v)*80}" fill="var(--${v>=0?'blue':'red'})" opacity=".35"/>`}
+    g+=`<line class="ax" x1="20" x2="320" y1="${Y(0)}" y2="${Y(0)}"/><line class="ax" x1="170" x2="170" y1="20" y2="196"/><text x="${X(-1)}" y="${Y(0)+16}" text-anchor="middle">−1</text><text x="${X(1)}" y="${Y(0)+16}" text-anchor="middle">1</text>`;
+    g+=`<path d="${Array.from({length:61},(_,j)=>{const x=-1+j/30;return(j?'L':'M')+X(x)+' '+Y(s.f(x))}).join('')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="${X(.62)}" y="${Math.max(16,Y(s.f(.8))-12)}" text-anchor="end">${s.nm}</text>`;
+    $('.g',root).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="函式與面積">${g}</svg>`;$('.msg',root).textContent=s.m})
+}catch(e){console.error(e)}
+/* 7 */
+try{const root=$('#w7');
+  const P1={1:[24,50],2:[78,50],3:[132,50],5:[196,50],6:[256,50],7:[314,24],8:[314,84],4:[132,106]},P2={1:[24,186],2:[78,212],3:[24,246],4:[138,212],5:[196,212],6:[256,212],7:[314,186],8:[314,246]};
+  const E1=[[1,2],[2,3],[3,4],[3,5],[5,6],[6,7],[6,8]],E2=[[1,2],[2,3],[2,4],[4,5],[5,6],[6,7],[6,8]];
+  const M=['每一欄的兩個 1 就是一條邊。上面是 G₁，下面是 G₂。','數度數：兩張圖都是兩個 3、兩個 2、四個 1，還分不出來。','看度數 2 的點（黃色）：G₁ 是 v2、v5，G₂ 是 v4、v5。','G₁ 的 v2 連到度數 1 的 v1（紅圈）。G₂ 的 v4、v5 彼此相連，另一邊都是度數 3，沒有人連到度數 1 → 不同構。'];
+  stepper(root,4,i=>{const nodes={},edges=[];[[P1,E1,'a'],[P2,E2,'b']].forEach(([P,E,t])=>{const d={};E.flat().forEach(v=>d[v]=(d[v]||0)+1);
+      Object.entries(P).forEach(([v,p])=>nodes[t+v]={x:p[0],y:p[1]+10,t:'v'+v,cls:i===3&&t==='a'&&v==='1'?'ap':i>=2&&d[v]===2?'cur':'vis',tag:i>=1?d[v]:'',tx:v==='4'&&t==='a'?24:0,ty:v==='4'&&t==='a'?0:-25});
+      E.forEach(([u,v])=>edges.push({u:t+u,v:t+v,cls:i===3&&((t==='a'&&u===1)||(t==='b'&&u===4))?'crit':'tree'}))});
+    $('.g',root).innerHTML=graphSVG(nodes,edges,{w:340,h:280,label:'G1 與 G2'}).replace('</svg>','<text x="4" y="22" class="ew">G₁</text><text x="4" y="166" class="ew">G₂</text></svg>');$('.msg',root).textContent=M[i]})
+}catch(e){console.error(e)}
+/* 8 */
+try{const root=$('#w8');const gcd=(a,b)=>b?gcd(b,a%b):a,ord={};let c=0;const L={};for(let s=2;s<=7;s++){L[s]=[];for(let p=1;p<s;p++){const q=s-p,k=p+'/'+q;if(gcd(p,q)===1){ord[k]=++c;L[s].push(k)}}}
+  stepper(root,6,i=>{const s=i+2;let h='';for(let p=1;p<=6;p++)for(let q=1;q<=6;q++){const k=p+'/'+q,on=p+q<=s,dup=gcd(p,q)>1;h+=`<span class="${!on?'':dup?'skip':p+q===s?'y':'b'}" style="min-height:42px">${k}${on&&!dup?`<small style="font-size:13px;font-weight:500">#${ord[k]}</small>`:''}</span>`}
+    $('.g',root).innerHTML=h;$('.msg',root).textContent=`p + q = ${s} 這條對角線有 ${s-1} 個分數，列出 ${L[s].join('、')}${L[s].length<s-1?'，其他是重複的，跳過':''}。`+(i===5?' 一直做下去，每個正有理數都會排到一個號碼。':'')})
+}catch(e){console.error(e)}
+/* 9 */
+try{const root=$('#w9');const a=[1];for(let n=1;n<=7;n++)a.push(2*a[n-1]+3*n);
+  stepper(root,8,i=>{$('.tb',root).innerHTML='<tr><th>n</th><th>遞迴 2aₙ₋₁ + 3n</th><th>公式 7·2ⁿ − 3n − 6</th></tr>'+a.slice(0,i+1).map((v,n)=>`<tr class="${n===i?'cur':''}"><td>${n}</td><td>${n?`2×${a[n-1]} + ${3*n} = ${v}`:'1（題目給的）'}</td><td>${7*2**n} − ${3*n} − 6 = ${7*2**n-3*n-6}</td></tr>`).join('');
+    $('.msg',root).textContent=i===7?'每一項都一樣，公式正確。':`n = ${i}：兩邊都是 ${a[i]} ✓`})
+}catch(e){console.error(e)}
+/* 10 */
+try{const root=$('#w10');let k='a';
+  const T={a:[{o:0,n:[[20,30],[20,72],[20,114],[20,156],[20,198]],e:[[0,1],[1,2],[2,3],[3,4]],m:'最長路徑 4 條邊：5 個點排成一直線。'},
+     {o:110,n:[[30,30],[30,80],[30,130],[30,180],[84,80]],e:[[0,1],[1,2],[2,3],[1,4]],m:'最長路徑 3 條邊：4 個點排直線，第 5 個點只能接在中間的點（接端點會變成 4 條邊）。接上面或下面的中間點都一樣，只算一種。'},
+     {o:230,n:[[50,110],[50,56],[50,164],[4,110],[96,110]],e:[[0,1],[0,2],[0,3],[0,4]],m:'最長路徑 2 條邊：一個中心連到其他 4 個。共 3 種，完成。'}],
+   b:[{o:0,r:1,n:[[24,30],[24,78],[24,126],[24,174]],e:[[0,1],[1,2],[2,3]],m:'直線，根在端點：一條往下。'},
+     {o:70,r:1,n:[[40,30],[16,78],[64,78],[16,126]],e:[[0,1],[0,2],[1,3]],m:'直線，根在中間：根有兩個孩子，其中一個再接一個。'},
+     {o:156,r:1,n:[[40,30],[40,78],[16,126],[64,126]],e:[[0,1],[1,2],[1,3]],m:'星星，根在邊緣：根只有一個孩子，這個孩子有兩個孩子。'},
+     {o:240,r:1,n:[[46,30],[8,78],[46,78],[84,78]],e:[[0,1],[0,2],[0,3]],m:'星星，根在中心：根有三個孩子。共 4 種，完成。'}]};
+  const st=stepper(root,3,i=>{let g='';T[k].slice(0,i+1).forEach((t,j)=>{const N=t.n.map(p=>[p[0]+t.o+8,p[1]]);t.e.forEach(([a,b])=>g+=`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" class="ed tree"/>`);
+      N.forEach((p,v)=>g+=`<g class="gn ${t.r&&v===0?'cur':'vis'}"><circle cx="${p[0]}" cy="${p[1]}" r="10"/></g>`)});
+    $('.g',root).innerHTML=`<svg viewBox="0 0 346 216" role="img" aria-label="不同構的樹">${g}</svg>`;$('.msg',root).textContent=T[k][i].m});
+  swBind(root,x=>{k=x;st.setCount(T[x].length)})
+}catch(e){console.error(e)}
+
+}
+</script>
+</body>
+</html>

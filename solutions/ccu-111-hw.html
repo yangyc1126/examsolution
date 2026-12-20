@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中正 111 計算機系統詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+
+/* 111 additions */
+.tip b~b{margin-right:0}
+.svgw svg{max-width:500px;margin:0 auto}
+.svgw.wide svg{max-width:620px}
+.gn .tag2{font-size:13px;font-weight:700;fill:var(--red)}
+.ed.crit{stroke:var(--red);stroke-width:3.5}
+.bits.b8{grid-template-columns:repeat(8,minmax(0,1fr));max-width:420px}
+.rowl{font-size:14px;color:var(--mute);margin-top:8px}
+.ht{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;max-width:620px;margin:6px auto}
+.ht span{display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;height:36px;border:1.5px solid var(--line);border-radius:4px}
+.ht .ix{border:0;height:20px;font-weight:500;color:var(--mute)}
+.ht .f{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ht .hit{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.ht .new{background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.arr{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:8px}
+.arr span{font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:4px;padding:4px 6px;min-width:30px;text-align:center}
+.arr .new{background:var(--hl);color:var(--onhl);border-color:var(--hl)}
+.arr .out1{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.bar{height:26px;border-radius:5px;background:var(--panel);margin:3px 0;position:relative;overflow:hidden;font:700 13px/26px "JetBrains Mono","Noto Sans TC",monospace}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--bluebg)}
+.bar span{position:relative;padding-left:8px}
+.bar.fut{opacity:.2}
+.bar.cur i{background:var(--hl)}
+.mxs{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:center;margin:6px 0}
+.mxs figure{margin:0}
+.mxs figcaption{text-align:center;font-weight:700;font-size:14px;margin-bottom:4px}
+.mxs table.mx .mx td,.mxs .mx td,.mxs .mx th{min-width:34px;padding:4px 7px;text-align:center}
+.mxs .mx td.chg{background:var(--hl);color:var(--onhl);font-weight:700}
+.mxs .mx td.kk{background:var(--bluebg)}
+.tfc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1}
+.mini{font-size:14px;color:var(--mute)}
+.flag.blue{background:var(--blue)}
+.ctl .sw{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.tok{font:500 15px/1.7 "JetBrains Mono",monospace;word-break:break-all}
+
+/* math / hw additions */
+.cells{display:grid;gap:2px;margin:4px 0;font:700 13px "JetBrains Mono","Noto Sans TC",monospace}
+.cells span{display:grid;place-items:center;min-height:30px;border-radius:4px;border:1.5px solid var(--line);text-align:center;line-height:1.2}
+.cells .lb{border:0;color:var(--mute);justify-content:start}
+.cells .ix{border:0;color:var(--mute);min-height:20px;font-weight:500}
+.cells .b{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.cells .r{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.cells .y{background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.cells .g{background:var(--panel)}
+.cells .x{border-color:transparent}
+.cells .skip{text-decoration:line-through;color:var(--red);opacity:.75}
+.cells .ring{outline:2px solid var(--ink);outline-offset:1px}
+.mat.big{font-size:16px;gap:2px 14px}
+.eqs{font:500 15px/1.9 "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0;overflow-x:auto}
+.ans+.ans{margin-top:14px}
+.qh .ansx{font:700 15px "JetBrains Mono","Noto Sans TC",monospace}
+.prc{display:grid;gap:8px}
+.prc div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.prc .b{border-color:var(--blue);background:var(--bluebg)}
+.prc .y{border-color:var(--hl);background:var(--hlbg)}
+.prc .f{opacity:.35;border-style:dashed}
+@media(min-width:600px){.prc{grid-template-columns:1fr 1fr}}
+.plot .ax{stroke:var(--mute);stroke-width:1.2}
+.plot text{font:700 13px "JetBrains Mono","Noto Sans TC",monospace;fill:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap topg"><div><a class="home" href="../">← 詳解櫃</a><h1>中正 111 計算機系統</h1><p class="lead">資訊工程學系甲組，考作業系統和計算機結構。選擇題逐選項講，問答題附可以直接照寫的參考答案。fork/exec、優先權反轉、管線、分支預測、快取都有可以按的動畫。</p></div>
+<div class="rules"><div><b>選擇題</b>第一大題 15 題各 2 分，共 30 分，單選。考卷沒有寫倒扣，不會也要猜。</div><div><b>簡答題</b>第二大題 4 題各 5 分。題目要求 3 到 5 句，不用寫長文。</div><div><b>計算機結構</b>第 3–6 題每小題 5 分，第 7 題 10 分，共 50 分。</div><div><b>爭議</b>1-(1) 和 1-(4) 有兩個選項看起來都說得通，詳見各題。第 4-(2) 題的答案依假設而定，要先寫假設。</div></div></div></header>
+<section class="band" style="padding-top:0"><div class="wrap hero"><div><div class="card" id="card"><div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+<div class="csec"><h4>選擇題（1-(1) 到 1-(15)，30 分）</h4><a class="row" href="#q1-1"><span class="n">1</span><span class="bubs"><span class="bub">A</span><span class="bub alt">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp"><span class="flag alt">爭議</span>硬體鎖</span></a><a class="row" href="#q1-2"><span class="n">2</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="tp">共享記憶體</span></a><a class="row" href="#q1-3"><span class="n">3</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub on">E</span></span><span class="tp">exec</span></a><a class="row" href="#q1-4"><span class="n">4</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub alt">E</span></span><span class="tp"><span class="flag alt">爭議</span><span class="flag">找錯</span>核心執行緒</span></a><a class="row" href="#q1-5"><span class="n">5</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub on">E</span></span><span class="tp"><span class="flag">找錯</span>位址綁定</span></a><a class="row" href="#q1-6"><span class="n">6</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">TLB</span></a><a class="row" href="#q1-7"><span class="n">7</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">valid bit</span></a><a class="row" href="#q1-8"><span class="n">8</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">頁表數量</span></a><a class="row" href="#q1-9"><span class="n">9</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">日誌檔案系統</span></a><a class="row" href="#q1-10"><span class="n">10</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="tp">數位簽章</span></a><a class="row" href="#q1-11"><span class="n">11</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">虛擬機器</span></a><a class="row" href="#q1-12"><span class="n">12</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="tp"><span class="flag">找錯</span>磁碟效能</span></a><a class="row" href="#q1-13"><span class="n">13</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="tp">kernel</span></a><a class="row" href="#q1-14"><span class="n">14</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp"><span class="flag">找錯</span>I/O 參數</span></a><a class="row" href="#q1-15"><span class="n">15</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="tp">區域性</span></a></div><div class="csec"><h4>簡答題（2，20 分）</h4><a class="row" href="#q2-1"><span class="n">2.1</span><span class="at">loading：用到才載入；linking：執行時才連結、可共用</span></a><a class="row" href="#q2-2"><span class="n">2.2</span><span class="at">留在同一顆 CPU，沿用快取</span></a><a class="row" href="#q2-3"><span class="n">2.3</span><span class="at">低握鎖、高在等、中插隊</span></a><a class="row" href="#q2-4"><span class="n">2.4</span><span class="at">空轉浪費 CPU，改用 semaphore／mutex</span></a></div><div class="csec"><h4>計算機結構（3–7，50 分）</h4><a class="row" href="#q3"><span class="n">3</span><span class="at"><i>(1)</i> IC × CPI × 週期時間<br><i>(2)</i> IC ↓，CPI、週期時間可能 ↑</span></a><a class="row" href="#q4"><span class="n">4</span><span class="at"><i>(1)</i> 下一個指令不能照常執行：結構／資料／控制<br><i>(2)</i> 分支多丟 1 個；隔 3 個指令的 RAW</span></a><a class="row" href="#q5"><span class="n">5</span><span class="at"><i>(1)</i> 分支歷史表<br><i>(2)</i> 迴圈每輪：1-bit 錯 2 次，2-bit 錯 1 次</span></a><a class="row" href="#q6"><span class="n">6</span><span class="at"><i>(1)</i> 10 次，全部 compulsory<br><i>(2)</i> 7 次：6 compulsory + 1 conflict（38）</span></a><a class="row" href="#q7"><span class="n">7</span><span class="at">每瓦效能、統一記憶體、專用加速器</span></a></div></div><div class="legend"><span><span class="bub on">C</span>答案</span><span><span class="bub alt">B</span>另一個容易混淆的選項</span></div></div>
+<aside class="cheat"><h2>入門小抄</h2><p>這份考卷會用到的名詞，括號是題號。</p><dl class="cs"><dt>process</dt><dd>行程：正在執行的程式<small>（1-2、1-3、1-8）</small></dd><dt>thread</dt><dd>執行緒：行程裡的一條工作線，共用記憶體<small>（1-4）</small></dd><dt>kernel</dt><dd>核心：作業系統常駐記憶體的部分<small>（1-4、1-13）</small></dd><dt>lock</dt><dd>鎖：一次只讓一個進去<small>（1-1、2-3、2-4）</small></dd><dt>page</dt><dd>把記憶體切成一樣大的小塊<small>（1-6 到 1-8）</small></dd><dt>interrupt</dt><dd>中斷：叫 CPU 先停下來處理別的事<small>（1-4、1-14）</small></dd><dt>cache</dt><dd>快取：小而快，放常用的東西<small>（1-15、2-2、6）</small></dd><dt>locality</dt><dd>區域性：剛用過的、隔壁的很快會再用<small>（1-15、6）</small></dd><dt>CPI</dt><dd>平均每個指令要幾個時脈週期<small>（3）</small></dd><dt>pipeline</dt><dd>管線：像洗衣店，分段同時處理<small>（4）</small></dd><dt>stall</dt><dd>停一拍等資料<small>（4）</small></dd><dt>branch</dt><dd>分支：決定要不要跳走的指令<small>（4、5）</small></dd><dt>SoC</dt><dd>整個系統做在一顆晶片上<small>（7）</small></dd></dl></aside></div></section>
+<div><div></div></div>
+<section class="band part"><div class="wrap"><h2>第一大題　選擇題（15 題，每題 2 分，共 30 分）</h2><p>考作業系統觀念。第 4、5、12、14 題問的是 <b>NOT</b>（哪個「不是」），看到大寫 NOT 先圈起來。</p></div></section>
+<div class="band" style="padding-block:0"><div class="wrap">
+<section class="q nw" id="q1-1">
+  <div class="qh"><h3>1-(1)</h3><span class="tag">硬體鎖</span><span class="flag alt">爭議</span><span class="bubs"><span class="bub">A</span><span class="bub alt">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">應用程式可能不用硬體提供的 locking／unlocking 指令，可能的原因是什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>鎖（lock）</b>：像廁所的門鎖。兩個程式要改同一份資料時，一次只能進去一個，另一個要等。</li><li><b>硬體鎖指令</b>：CPU 提供 test-and-set、compare-and-swap 這類指令，可以「檢查 + 上鎖」一口氣做完，中間不會被打斷，這叫 <b>atomic（不可分割）</b>。</li><li>只用這種指令上鎖，拿不到鎖時就要<b>一直重試</b>：鎖了嗎？鎖了嗎？這叫 <b>spin（空轉）</b>或 busy waiting。</li><li>空轉的時候 CPU 滿載，卻沒做任何有用的事。</li></ul></div><p class="tip"><b>判斷口訣</b>直接用硬體指令上鎖 = 空轉等待 = <b>浪費 CPU</b>。和第二大題 (4) 是同一個觀念。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Because the instructions are privileged</p><p><b class="v">錯</b>test-and-set、compare-and-swap 都不是特權指令（privileged），一般程式就能執行。「關閉中斷」才是特權指令。</p></div></li><li class="dq"><span class="mk">B</span><div><p class="en">Because high level languages don't support them</p><p><b class="v">另一種看法</b>早期的 C 沒有標準語法可以用，確實是個理由。但是可以透過函式庫或內嵌組合語言使用，現在 C11、C++11、Java 也都有 atomic，所以不是最好的答案。</p></div></li><li class="ok"><span class="mk">C</span><div><p class="en">Because they waste CPU cycles</p><p><b class="v">選這個</b>拿不到鎖時一直空轉，白白燒 CPU 時間。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Because they are not atomic</p><p><b class="v">錯</b>剛好相反，它們的重點就是 atomic。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(C) 是合理的原因。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-2">
+  <div class="qh"><h3>1-(2)</h3><span class="tag">共享記憶體</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">Shared memory 是很快的行程間溝通方式，主要缺點是什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>行程（process）</b>：正在執行的程式。每個行程平常只看得到自己的記憶體。</li><li><b>行程間溝通（IPC）</b>：兩個行程要交換資料的方法。</li><li><b>共享記憶體（shared memory）</b>：請作業系統劃一塊大家都看得到的區域，像共用白板，寫上去對方馬上看到，所以很快。</li><li>問題：兩個人<b>同時</b>寫白板會亂掉，這叫 <b>race condition（競爭情況）</b>。要自己約好誰先寫，也就是<b>同步（synchronization）</b>。</li></ul></div><p class="tip"><b>判斷口訣</b>共享記憶體：快，但<b>同步要自己來</b>。訊息傳遞（message passing）：慢，但作業系統幫你處理。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">It is limited to a small space.</p><p><b class="v">錯</b>可以開很大的空間。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">It requires an OS call.</p><p><b class="v">錯</b>只有<b>一開始建立</b>時要呼叫作業系統，之後讀寫都不用，這反而是它快的原因。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">It is limited to two processes at one time.</p><p><b class="v">錯</b>可以很多個行程一起共用。</p></div></li><li class="ok"><span class="mk">D</span><div><p class="en">It may require synchronization.</p><p><b class="v">選這個</b>同時讀寫會出錯，要自己用 semaphore、mutex 之類的工具協調。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(D) 就是缺點。</p></div></li></ol></div>
+</section>
+
+<section class="q" id="q1-3">
+  <div class="qh"><h3>1-(3)</h3><span class="tag">fork 與 exec</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub on">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">UNIX 的 <code>exec</code> 系統呼叫做什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>系統呼叫（system call）</b>：程式請作業系統幫忙做事的窗口。</li><li><b>fork()</b>：把目前的行程<b>複製</b>一份，多出一個子行程（child）。像影印。</li><li><b>exec()</b>：<b>不會產生新行程</b>，而是把目前行程裡的程式整個換成另一個。像同一個人換了一顆腦袋，身分證字號（PID）不變。</li><li>你在終端機打 <code>ls</code>：shell 先 fork 出分身，分身再 exec 變成 ls。</li></ul></div><p class="tip"><b>判斷口訣</b><b>fork 生小孩，exec 換腦袋</b>。看到 exec 就找 current process。</p></div>
+  <div class="qw"><div class="w" id="w3x"><h4>shell 執行 ls 的過程</h4><p class="sub">看 PID（行程編號）有沒有變。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="prc"></div><p class="msg"></p></div></div>
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Creates a new empty process.</p><p><b class="v">錯</b>exec 不會建立行程。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Creates a copy of the parent process.</p><p><b class="v">錯</b>這是 <b>fork</b>。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Creates a new process from another program file.</p><p><b class="v">錯</b>「另一個程式檔」對了，但沒有產生<b>新行程</b>。這比較像 Windows 的 CreateProcess。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Starts a new program running in another process.</p><p><b class="v">錯</b>是在自己身上，不是別的行程。</p></div></li><li class="ok"><span class="mk">E</span><div><p class="en">Starts a new program running in current process.</p><p><b class="v">選這個</b>目前行程的程式碼、資料、stack 都換成新程式的，PID 不變。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-4">
+  <div class="qh"><h3>1-(4)</h3><span class="tag">核心執行緒</span><span class="flag">選「不是」的</span><span class="flag alt">爭議</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub alt">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">哪一個<b>不是</b>使用 kernel thread library 的優點？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>執行緒（thread）</b>：同一個程式裡同時進行的多條工作線。像一家餐廳（行程）裡有好幾個廚師（執行緒），共用同一個廚房。</li><li><b>user thread</b>：由程式自己的函式庫管理，作業系統（kernel）不知道有幾個廚師。</li><li><b>kernel thread</b>：作業系統知道每一條執行緒，直接排班。</li><li>kernel thread 的好處：可以分到<b>不同 CPU</b> 同時跑；一條在等 I/O（<b>blocking</b>）時，其他條照跑。</li><li>代價：建立、切換都要<b>進 kernel</b>（透過 trap，一種軟體中斷），比較慢。</li></ul></div><p class="tip"><b>判斷口訣</b>kernel thread：好處是多 CPU、不互相卡；壞處是<b>每次呼叫都要進 kernel，比較慢</b>。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Threads can use multiple CPUs.</p><p><b class="v">是優點</b>kernel 可以把不同執行緒排到不同 CPU。</p></div></li><li class="ok"><span class="mk">B</span><div><p class="en">Library calls involve an interrupt.</p><p><b class="v">選這個</b>每次呼叫都要中斷／trap 進 kernel，有額外成本，是<b>缺點</b>。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Simplified programming model.</p><p><b class="v">是優點</b>不用自己處理「一條卡住全部卡住」的麻煩，程式比較好寫。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Blocking calls do not block entire process.</p><p><b class="v">是優點</b>一條執行緒等 I/O，其他的還能跑。</p></div></li><li class="dq"><span class="mk">E</span><div><p class="en">They are not “thread safe”.</p><p><b class="v">不選</b>這句也不是優點，但它本身說錯了：kernel thread library 並不會因此就不 thread safe。題目要選的是「<b>真實的性質、但不是優點</b>」，所以是 (B)。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-5">
+  <div class="qh"><h3>1-(5)</h3><span class="tag">位址綁定</span><span class="flag">選「不是」的</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub on">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">下列哪一個<b>不是</b>「可以把程式位址綁定到實體記憶體位址」的時機？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>位址綁定（address binding）</b>：程式裡寫的變數名稱（例如 count），最後要對應到記憶體的某一格。「什麼時候決定是哪一格」就是綁定時機。</li><li><b>寫程式時（coding）</b>：直接寫死數字位址，例如早期或嵌入式系統的組合語言。</li><li><b>連結時（linking）</b>：把好幾個編譯好的檔案組成一個執行檔時決定。</li><li><b>載入時（loading）</b>：把程式放進 RAM 時才決定。</li><li><b>執行時（execution）</b>：每次存取才由硬體（MMU）換算，現代系統都用這種，程式還可以中途搬家。</li></ul></div><p class="tip"><b>判斷口訣</b>從寫程式到執行，<b>每一站都可以綁定</b>，越晚綁越有彈性。四個選項都是時機 → 選 All of the above。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Coding</p><p><b class="v">可以</b>直接在程式裡寫絕對位址。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Linking</p><p><b class="v">可以</b>連結器決定位址。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Loading into RAM</p><p><b class="v">可以</b>載入器決定，程式搬家要重新載入。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Process execution</p><p><b class="v">可以</b>由 MMU 在執行時轉換。</p></div></li><li class="ok"><span class="mk">E</span><div><p class="en">All of the above are times that addresses can be bound …</p><p><b class="v">選這個</b>四個都是可能的時機，沒有「不是」的。</p></div></li></ol><p class="mini" style="margin-top:10px">題目寫「did we NOT say」，是照出題老師上課的內容。恐龍本只列 compile、load、execution 三個，但這樣 (A) 和 (B) 都不在清單裡，沒辦法單選，所以 (E) 最合理。</p></div>
+</section>
+
+<section class="q" id="q1-6">
+  <div class="qh"><h3>1-(6)</h3><span class="tag">TLB</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">用了分頁（paging）之後，每次存取都要多讀好幾次記憶體。電腦加了什麼硬體來減少這件事？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>分頁（paging）</b>：把程式的記憶體切成一樣大的小塊，叫 <b>page（頁）</b>；實體記憶體也切成一樣大的 <b>frame（頁框）</b>。</li><li><b>頁表（page table）</b>：記錄「第幾頁放在第幾框」的對照表，本身也放在記憶體裡。</li><li>所以拿一筆資料要讀<b>兩次</b>記憶體：先查表，再拿資料，慢一倍。</li><li><b>TLB（Translation Lookaside Buffer）</b>：CPU 裡的小型高速快取，記住最近查過的對照。像把常打的電話抄在便利貼上，不用每次翻電話簿。</li></ul></div><p class="tip"><b>判斷口訣</b>分頁變慢 → 加 <b>TLB</b>。看到 paging + 減少記憶體存取，一律 TLB。</p></div>
+  <div class="qw"><div class="w" id="w6x"><h4>拿一筆資料要多久？</h4><p class="sub">假設讀記憶體一次 100 ns、查 TLB 10 ns（示意數字）。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="n" class=on>沒有 TLB</button><button type="button" data-k="h">TLB 命中</button><button type="button" data-k="s">TLB 沒命中</button></div></div><div class="bars"></div><p class="msg"></p></div></div>
+  <div class="qb"><ol class="opts"><li class="ok"><span class="mk">A</span><div><p class="en">TLB</p><p><b class="v">選這個</b>命中（hit）時直接拿到頁框號碼，少讀一次頁表。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Page limit register</p><p><b class="v">錯</b>檢查頁號有沒有超出範圍，是保護用的。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Valid bit</p><p><b class="v">錯</b>標記這一頁能不能用，不會減少存取次數。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Relocation register</p><p><b class="v">錯</b>連續配置時用的「加一個起始位址」，和分頁無關。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(A) 正確。</p></div></li></ol></div>
+</section>
+
+<section class="q" id="q1-7">
+  <div class="qh"><h3>1-(7)</h3><span class="tag">valid bit</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">頁表的 valid bit 原本標示「這一頁不屬於這個行程的邏輯位址空間」。有了虛擬記憶體之後，它改成代表什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>valid bit（有效位元）</b>：頁表每一列附的一個 0／1 標記。</li><li>原本的意思：0（invalid）= 這一頁不是你的，碰了就是非法存取。</li><li><b>虛擬記憶體（virtual memory）</b>：程式可以比實體記憶體大，暫時用不到的頁先放在<b>硬碟</b>。</li><li>於是 0 多了一個意思：這一頁<b>現在不在記憶體裡</b>。碰到時發生 <b>page fault（分頁錯誤）</b>，作業系統去硬碟把它搬進來，再重新執行那條指令。</li></ul></div><p class="tip"><b>判斷口訣</b>虛擬記憶體的 invalid = <b>不在記憶體裡</b> → page fault → 從硬碟搬進來。</p></div>
+  <div class="qw"><div class="w" id="w7x"><h4>碰到 valid = 0 會發生什麼</h4><p class="sub">程式要讀第 2 頁。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="scroll"><table class="t pt"></table></div><p class="msg"></p></div></div>
+  <div class="qb"><ol class="opts"><li class="ok"><span class="mk">A</span><div><p class="en">The page was not currently in memory.</p><p><b class="v">選這個</b>存取時會觸發 page fault。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">The page had not been referenced lately.</p><p><b class="v">錯</b>這是 <b>reference bit</b>（參考位元），給頁面置換用的。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">The page was read only.</p><p><b class="v">錯</b>這是保護位元（protection bit）。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">The page was part of the kernel space.</p><p><b class="v">錯</b>這是另外的權限位元。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">The page was not a part of the logical address space.</p><p><b class="v">錯</b>這是題目說的<b>原本</b>意思，不是改變後的。</p></div></li></ol><p class="mini" style="margin-top:10px">實際上 invalid 變成兩種可能：「不是你的」或「在硬碟裡」，作業系統再查另一張表分辨。</p></div>
+</section>
+
+<section class="q nw" id="q1-8">
+  <div class="qh"><h3>1-(8)</h3><span class="tag">頁表的數量</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">一般的單層分頁系統裡有幾個頁表？</div><div class="concept"><h4>先懂這個</h4><ul><li>每個行程都覺得自己從第 0 頁開始用記憶體，但大家的「第 0 頁」放在不同的頁框。</li><li>所以每個行程要有<b>自己的</b>對照表。行程 A 的第 0 頁 → 框 5；行程 B 的第 0 頁 → 框 9。</li><li>切換行程（context switch）時，把「頁表在哪裡」的暫存器（PTBR）換成下一個行程的。</li><li>同一個行程裡的執行緒共用記憶體，所以<b>共用同一個</b>頁表。</li></ul></div><p class="tip"><b>判斷口訣</b>記憶體空間是跟著<b>行程</b>走的 → 一個行程一個頁表。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">One</p><p><b class="v">錯</b>整個系統只有一張的是 inverted page table（反轉頁表），不是一般的。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">One per thread</p><p><b class="v">錯</b>同行程的執行緒共用位址空間。</p></div></li><li class="ok"><span class="mk">C</span><div><p class="en">One per process</p><p><b class="v">選這個</b>每個行程有獨立的位址空間，要有獨立的對照表。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">One per CPU</p><p><b class="v">錯</b>每個 CPU 各有一個的是 <b>TLB</b> 和 PTBR。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(C) 正確。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-9">
+  <div class="qh"><h3>1-(9)</h3><span class="tag">日誌式檔案系統</span><span class="bubs"><span class="bub on">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">log-based file system 的功能是什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>檔案系統</b>：管理檔案放在硬碟哪裡。</li><li><b>metadata（中繼資料）</b>：關於檔案的資料，例如檔名、大小、放在哪幾塊。檔案內容本身叫 data。</li><li>新增一個檔案要改好幾個地方。改到一半<b>停電</b>，就會前後不一致，例如空間被占用了卻沒有檔案指向它。</li><li><b>log（日誌）</b>：動手之前先把「我要改這些」寫進日誌，再真的去改。停電後重開機，照日誌重做或取消就好，不用掃描整顆硬碟。像會計先記帳再搬錢。</li><li>一組要嘛全做、要嘛全不做的修改叫 <b>transaction（交易）</b>。</li></ul></div><p class="tip"><b>判斷口訣</b>log-based／journaling = 先寫日誌，記的是 <b>metadata</b> 的修改，目的是<b>可靠</b>（reliability）。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="ok"><span class="mk">A</span><div><p class="en">Log transactions of file system metadata updates to increase reliability.</p><p><b class="v">選這個</b>恐龍本的說法：所有 metadata 的改變都循序寫進 log，當機後可以復原。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Log all data writes for security auditing.</p><p><b class="v">錯</b>目的不是資安稽核。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Log all file opens to limit access to files.</p><p><b class="v">錯</b>限制存取靠權限，不是日誌。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Log all data transactions to increase reliability.</p><p><b class="v">錯</b>最像的陷阱。目的對了，但一般只記 metadata；連檔案內容都記，等於每筆資料寫兩次，太慢（有些系統可以選擇開啟）。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(A) 正確。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-10">
+  <div class="qh"><h3>1-(10)</h3><span class="tag">數位簽章</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">message signing（訊息簽章）可以達成什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>公開金鑰密碼</b>：每個人有一對鑰匙。<b>私鑰</b>自己藏好，<b>公鑰</b>給全世界。</li><li><b>數位簽章</b>：用<b>私鑰</b>對訊息做出一段簽名，別人用你的<b>公鑰</b>驗證。只有你有私鑰，所以只有你簽得出來。像蓋只有你有的印章。</li><li><b>不可否認（non-repudiation）</b>：既然只有你簽得出來，你之後就不能賴帳說「不是我寫的」。</li><li>簽章跟內容綁在一起，內容改了一個字，驗證就會失敗。這叫<b>發現</b>修改，不是<b>阻止</b>修改。</li></ul></div><p class="tip"><b>判斷口訣</b>簽章 = 證明<b>是誰</b> + <b>不能賴帳</b>。對「修改」只能 detect（發現），不能 prevent（阻止）。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">It verifies the sender.</p><p><b class="v">對，但不完整</b>能用你的公鑰驗過，就是你簽的。(B) 也對，所以要選 (D)。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">It prevents repudiation of the message.</p><p><b class="v">對，但不完整</b>發送者不能否認。(A) 也對，所以要選 (D)。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">It prevents modification of the message after receipt.</p><p><b class="v">錯</b>收到的人還是可以改自己手上的檔案，只是改了之後簽章就驗不過。是「發現」不是「阻止」。</p></div></li><li class="ok"><span class="mk">D</span><div><p class="en">Both A and B are true.</p><p><b class="v">選這個</b>A、B 對，C 錯。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">All of the above are true.</p><p><b class="v">錯</b>(C) 的 prevent 用錯字，這是陷阱。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-11">
+  <div class="qh"><h3>1-(11)</h3><span class="tag">虛擬機器</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">什麼技術可以在同一台電腦上<b>同時</b>跑好幾個作業系統？</div><div class="concept"><h4>先懂這個</h4><ul><li>平常一台電腦只有一個作業系統管理硬體。</li><li><b>虛擬機器（virtual machine, VM）</b>：用軟體假裝出一台完整的電腦，裡面可以再裝一個作業系統。</li><li>負責假裝的軟體叫 <b>hypervisor</b> 或 VMM，例如 VMware、VirtualBox。</li><li>例：在 Mac 上開一個視窗跑 Windows，同時還在用 macOS。</li></ul></div><p class="tip"><b>判斷口訣</b>multiple OS + same time + same machine = <b>Virtual Machines</b>。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Interrupt Vectors</p><p><b class="v">錯</b>中斷向量表：記錄每種中斷要跳去執行哪段程式。</p></div></li><li class="ok"><span class="mk">B</span><div><p class="en">Virtual Machines</p><p><b class="v">選這個</b>每個作業系統都以為自己獨占一台電腦。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Soft Real-Time</p><p><b class="v">錯</b>軟即時系統：重要工作優先，但偶爾超過期限還可以接受，例如影片播放。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Network OS</p><p><b class="v">錯</b>很多台電腦連網路，各有自己的作業系統，互相分享檔案。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">Distributed OS</p><p><b class="v">錯</b>很多台電腦合起來像一台，是「多機器、一個系統」，剛好相反。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-12">
+  <div class="qh"><h3>1-(12)</h3><span class="tag">磁碟效能</span><span class="flag">選「不是」的</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">哪個機制<b>不是</b>為了提升磁碟系統的效能（performance）？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>效能（performance）</b>是「快不快」，<b>可靠度（reliability）</b>是「會不會壞、會不會掉資料」，兩件事要分開。</li><li>傳統硬碟要轉動碟片、移動讀寫頭，非常慢，所以有很多加速的方法。</li><li><b>磁區（sector）</b>：硬碟上存資料的最小單位。用久了有些會壞掉。</li><li><b>Sector sparing</b>：預留一些備用磁區，壞掉的就用備用的代替。像車上的備胎，是為了能繼續開，不是為了開更快。</li></ul></div><p class="tip"><b>判斷口訣</b>spare = 備用 → 處理<b>壞軌</b> → 可靠度，不是效能。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Tagged queuing (native command queuing)</p><p><b class="v">是為了效能</b>一次給硬碟好幾個命令，讓它自己排出最順路的順序。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Disk (controller) hardware buffering</p><p><b class="v">是為了效能</b>硬碟上的小記憶體，先把附近的資料讀進來放著。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Dynamic Memory Access</p><p><b class="v">是為了效能</b>應該是 <b>Direct</b> Memory Access（DMA）印錯：資料直接搬進記憶體，不用 CPU 一個一個搬。</p></div></li><li class="ok"><span class="mk">D</span><div><p class="en">Sector Sparing</p><p><b class="v">選這個</b>用備用磁區取代壞掉的，是為了可靠度。備用磁區離得遠，反而可能更慢。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">All of the above were for increased performance.</p><p><b class="v">錯</b>(D) 不是。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-13">
+  <div class="qh"><h3>1-(13)</h3><span class="tag">核心</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub">C</span><span class="bub on">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">開機後<b>一直</b>留在記憶體裡的那部分作業系統叫什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li>作業系統很大，不是全部都要一直放在記憶體裡。</li><li><b>kernel（核心）</b>：最重要、隨時會用到的部分，例如排程、記憶體管理、處理中斷。從開機到關機都在記憶體。</li><li><b>shell（殼）</b>：你打指令的地方，是使用者和 kernel 之間的介面，只是一個普通程式，關掉也沒事。</li></ul></div><p class="tip"><b>判斷口訣</b>always in memory = <b>kernel</b>。教科書定義就是「電腦上隨時都在執行的那個程式」。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Shell</p><p><b class="v">錯</b>命令列介面，可以關掉、可以換一個。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Command Interface</p><p><b class="v">錯</b>和 shell 同類。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Device Driver</p><p><b class="v">錯</b>驅動程式，很多是需要時才載入。</p></div></li><li class="ok"><span class="mk">D</span><div><p class="en">Kernel</p><p><b class="v">選這個</b>常駐記憶體的核心部分。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">Scheduler</p><p><b class="v">錯</b>排程器是 kernel 裡的<b>一小部分</b>，範圍太小。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-14">
+  <div class="qh"><h3>1-(14)</h3><span class="tag">I/O 參數</span><span class="flag">選「不是」的</span><span class="bubs"><span class="bub">A</span><span class="bub on">B</span><span class="bub">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">程式要叫裝置控制器（device controller）做 I/O，哪個<b>不是</b>需要傳給控制器的參數？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>I/O</b>：輸入／輸出，例如讀硬碟、印東西。</li><li><b>裝置控制器</b>：管理硬體裝置的小晶片。CPU 把命令寫給它，它自己去做。</li><li>像叫外送，要說：<b>做什麼</b>（讀或寫）、<b>東西在哪</b>（裝置上的位置，例如第幾個磁區）、<b>送到哪</b>（記憶體位址）、<b>多少</b>（幾個 bytes）。</li><li><b>中斷（interrupt）</b>：裝置做完後「叮咚」通知 CPU。哪個裝置用幾號中斷，是開機設定時就決定好的，不用每次講。</li></ul></div><p class="tip"><b>判斷口訣</b>下單要講：做什麼、從哪裡、到哪裡、多少。<b>門鈴是幾號</b>（interrupt number）早就裝好了。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">Memory (buffer) address</p><p><b class="v">需要傳</b>資料要放到記憶體哪裡。</p></div></li><li class="ok"><span class="mk">B</span><div><p class="en">Interrupt number</p><p><b class="v">選這個</b>硬體設定時就固定了，不是每次 I/O 的參數。</p></div></li><li class="no"><span class="mk">C</span><div><p class="en">Device storage address</p><p><b class="v">需要傳</b>資料在裝置上的位置。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">Operation control (type)</p><p><b class="v">需要傳</b>要讀還是要寫。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">All of the above are parameters …</p><p><b class="v">錯</b>(B) 不是。</p></div></li></ol></div>
+</section>
+
+<section class="q nw" id="q1-15">
+  <div class="qh"><h3>1-(15)</h3><span class="tag">區域性</span><span class="bubs"><span class="bub">A</span><span class="bub">B</span><span class="bub on">C</span><span class="bub">D</span><span class="bub">E</span></span><span class="pts">2 分</span></div>
+  <div class="qa"><div class="qq">讓各層快取（caching）都能提升效能的基本原理是什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>快取（cache）</b>：容量小但很快的儲存空間，放「可能馬上會再用到」的東西。像書桌上放常用的書，其他留在圖書館。</li><li>如果程式每次都<b>隨機</b>拿資料，書桌上的書就幾乎派不上用場。</li><li><b>區域性（locality of reference）</b>：程式其實很有規律。<b>時間區域性</b>：剛用過的很快會再用（迴圈）。<b>空間區域性</b>：用了這個，很快會用隔壁的（陣列）。</li><li>因為有區域性，小小的快取就能接住大部分的存取。</li></ul></div><p class="tip"><b>判斷口訣</b>cache 為什麼有用？永遠回答 <b>locality</b>。</p></div>
+  
+  <div class="qb"><ol class="opts"><li class="no"><span class="mk">A</span><div><p class="en">The OS can buffer ahead when reading the disk</p><p><b class="v">錯</b>這是區域性的一種<b>應用</b>，而且只講硬碟，不是「所有層級」的原理。</p></div></li><li class="no"><span class="mk">B</span><div><p class="en">Memory is faster than disks</p><p><b class="v">錯</b>有快慢差別才<b>需要</b>快取，但如果沒有區域性，快取還是沒用。</p></div></li><li class="ok"><span class="mk">C</span><div><p class="en">Programs don't access memory randomly – they have “locality of reference”</p><p><b class="v">選這個</b>所有層級的快取都靠這個。</p></div></li><li class="no"><span class="mk">D</span><div><p class="en">It eliminates rotational latency</p><p><b class="v">錯</b>旋轉延遲是硬碟才有的。</p></div></li><li class="no"><span class="mk">E</span><div><p class="en">None of the above</p><p><b class="v">錯</b>(C) 正確。</p></div></li></ol></div>
+</section>
+</div></div>
+<section class="band part"><div class="wrap"><h2>第二大題　簡答題（4 題，每題 5 分，共 20 分）</h2><p>題目要求 3 到 5 句，越精簡越好。每題先寫定義，再寫重點差別或原因。</p></div></section>
+<div class="band" style="padding-block:0"><div class="wrap">
+<section class="q nw" id="q2-1">
+  <div class="qh"><h3>2-(1)</h3><span class="tag">動態載入與動態連結</span><span class="pts">5 分</span></div>
+  <div class="qa"><div class="qq">說明 dynamic loading 和 dynamic linking 的差別。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>函式庫（library）</b>：別人寫好的現成函式，例如 printf。</li><li><b>載入（loading）</b>：把程式從硬碟搬進記憶體。</li><li><b>連結（linking）</b>：把「呼叫 printf」這句話，接到 printf 真正的位置。</li><li>兩個都有「動態」，意思都是<b>拖到需要時才做</b>，但拖延的是不同的事。</li></ul></div><p class="tip"><b>判斷口訣</b>loading 拖延的是「<b>搬進記憶體</b>」；linking 拖延的是「<b>接上函式庫</b>」。共享函式庫（.dll、.so）= dynamic <b>linking</b>。</p></div>
+  
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p><b>Dynamic loading</b>：函式不會一開始就全部放進記憶體，等到<b>被呼叫時才載入</b>。好處是用不到的函式（例如錯誤處理）永遠不占記憶體。它由程式設計者安排，<b>不需要作業系統特別支援</b>。</p>
+<p><b>Dynamic linking</b>：把函式庫和程式的<b>連結延後到執行時</b>。執行檔裡只放一小段 stub，用來找到函式庫。好處是多個行程可以<b>共用同一份</b>函式庫，執行檔比較小，更新函式庫也不用重新連結程式。因為要讓不同行程共用記憶體，通常<b>需要作業系統幫忙</b>。</p><div class="scroll"><table class="t"><tr><th style="white-space:normal;text-align:left"></th><th style="white-space:normal;text-align:left">Dynamic loading</th><th style="white-space:normal;text-align:left">Dynamic linking</th></tr><tr><td style="white-space:normal;text-align:left">延後什麼</td><td style="white-space:normal;text-align:left">載入記憶體</td><td style="white-space:normal;text-align:left">和函式庫連結</td></tr><tr><td style="white-space:normal;text-align:left">做法</td><td style="white-space:normal;text-align:left">函式留在硬碟，呼叫時才載入</td><td style="white-space:normal;text-align:left">執行檔放 stub，執行時找到函式庫</td></tr><tr><td style="white-space:normal;text-align:left">重點好處</td><td style="white-space:normal;text-align:left">省記憶體</td><td style="white-space:normal;text-align:left">多個行程共用一份、好更新</td></tr><tr><td style="white-space:normal;text-align:left">作業系統</td><td style="white-space:normal;text-align:left">不用特別支援</td><td style="white-space:normal;text-align:left">通常需要</td></tr></table></div><div class="keys"><p><b class="k">得分關鍵</b>　兩個定義、各自的好處、需不需要作業系統支援。</p><p><b class="x">常見扣分</b>　兩個都只寫「執行時才做」，看不出差別。</p></div></div></div>
+</section>
+
+<section class="q nw" id="q2-2">
+  <div class="qh"><h3>2-(2)</h3><span class="tag">處理器親和性</span><span class="pts">5 分</span></div>
+  <div class="qa"><div class="qq">processor affinity（處理器親和性）的目的是什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li>現在的電腦有好幾個 CPU 核心，每個核心有<b>自己的快取</b>。</li><li>行程在某個核心跑一陣子，常用的資料就都在那個核心的快取裡，叫 <b>warm cache（熱快取）</b>。</li><li>如果換到別的核心，新核心的快取是空的，要重新從記憶體搬，會變慢。</li><li>像你每天坐同一個座位，東西都在抽屜裡；換座位就要全部重搬。</li></ul></div><p class="tip"><b>判斷口訣</b>affinity = 黏著同一顆 CPU，目的是<b>沿用快取裡的資料</b>。</p></div>
+  
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>processor affinity 是讓行程<b>盡量留在同一個處理器上執行</b>。行程跑過之後，它的資料已經在那個處理器的快取裡；如果搬到另一個處理器，舊快取要作廢、新快取要重新填，會產生很多 cache miss。目的就是<b>避免這個搬移成本，提高快取命中率</b>。</p>
+<p>分兩種：<b>soft affinity</b>（作業系統盡量不搬，但不保證）和 <b>hard affinity</b>（行程指定只能在某些處理器上跑）。在 NUMA 系統裡，它也能讓行程靠近自己的記憶體。缺點是會和負載平衡（load balancing）互相衝突。</p><div class="keys"><p><b class="k">得分關鍵</b>　「留在同一個 CPU」加上「快取」兩個關鍵字。</p><p><b class="x">常見扣分</b>　只寫「指定 CPU」，沒有說明為什麼要這樣做。</p></div></div></div>
+</section>
+
+<section class="q" id="q2-3">
+  <div class="qh"><h3>2-(3)</h3><span class="tag">優先權反轉</span><span class="pts">5 分</span></div>
+  <div class="qa"><div class="qq">簡述 priority inversion（優先權反轉）的概念。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>優先權排程</b>：重要的行程先跑，來了更重要的就把現在的擠下去（preempt，搶占）。</li><li>但是重要的行程可能要等<b>不重要的行程</b>手上的鎖，這時只能等它做完。</li><li>麻煩的是第三者：<b>中等</b>優先權的行程跑進來，把拿著鎖的低優先權行程擠下去。結果高優先權的要等中等的跑完，順序<b>反過來</b>了。</li><li>真實案例：1997 年火星探測車 Mars Pathfinder 就因為這個問題一直重新開機。</li></ul></div><p class="tip"><b>判斷口訣</b>三個角色缺一不可：<b>低的拿鎖、高的在等、中的插隊</b>。解法：priority inheritance（把高的優先權暫時借給低的）。</p></div>
+  <div class="qw"><div class="w" id="wpi"><h4>H 什麼時候才能做完？</h4><p class="sub">藍色是執行中，黃色是握著鎖執行，紅色是在等鎖。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="n" class=on>沒有處理</button><button type="button" data-k="i">priority inheritance</button></div><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="cells g" style="grid-template-columns:34px repeat(10,minmax(0,1fr))"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>priority inversion 是指<b>高優先權的行程，間接被較低優先權的行程擋住</b>。</p>
+<p>例如 L（低）握有一個鎖，H（高）需要這個鎖，只好等 L。這時不需要鎖的 M（中）就緒，搶占了 L，L 無法繼續、也就不能釋放鎖，於是 H 要等 M 跑完，等於 M 比 H 還優先。</p>
+<p>解法是 <b>priority inheritance protocol</b>：L 握著 H 要的鎖時，暫時繼承 H 的高優先權，M 就不能搶占它；L 釋放鎖後恢復原本的優先權。</p><div class="keys"><p><b class="k">得分關鍵</b>　三個行程的情境、為什麼「反轉」、提出 priority inheritance。</p><p><b class="x">常見扣分</b>　只寫「H 等 L 的鎖」。那是正常的等待，關鍵是 M 插隊讓等待變得很長。</p></div></div></div>
+</section>
+
+<section class="q" id="q2-4">
+  <div class="qh"><h3>2-(4)</h3><span class="tag">自旋鎖</span><span class="pts">5 分</span></div>
+  <div class="qa"><div class="qq">為什麼應用程式不使用 spin-lock？改用什麼？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>spin-lock（自旋鎖）</b>：拿不到鎖就一直重複檢查，像站在廁所門口每秒轉一次門把。</li><li><b>blocking lock（會睡覺的鎖）</b>：拿不到就去睡，CPU 給別人用，鎖開了再叫醒你。像抽號碼牌坐著等。</li><li>睡下去和叫醒要做 <b>context switch（切換行程）</b>，有固定成本。所以等待時間<b>非常短</b>時，空轉反而划算。</li><li>作業系統核心裡的臨界區間（critical section）很短，所以 kernel 會用 spin-lock；應用程式的等待時間無法預測。</li></ul></div><p class="tip"><b>判斷口訣</b>spin-lock = 空等燒 CPU。應用程式改用<b>會睡覺的鎖</b>：semaphore、mutex、condition variable。</p></div>
+  <div class="qw"><div class="w" id="wsp"><h4>單核心上，B 在等 A 的鎖</h4><p class="sub">每格是一段 CPU 時間。紅色是白白燒掉的。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="s" class=on>spin-lock</button><button type="button" data-k="b">會睡覺的鎖</button></div></div><div class="cells g" style="grid-template-columns:repeat(10,minmax(0,1fr))"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4><p>spin-lock 在拿不到鎖時會 <b>busy waiting</b>，一直占用 CPU 重複檢查，浪費的時間本來可以給別的行程。在<b>單核心</b>系統上更糟：空轉的行程占著 CPU，握有鎖的行程反而沒機會執行、無法釋放鎖，要等到時間片用完。而且應用程式隨時可能在握著鎖時被搶占，等待時間可能很長。</p>
+<p>應用程式改用<b>作業系統提供的阻塞式同步工具</b>，例如 <b>semaphore、mutex lock、condition variable</b>。拿不到鎖時，行程被放進等待佇列（waiting queue）睡覺，讓出 CPU；鎖釋放時由作業系統喚醒。</p>
+<p class="mini">補充：spin-lock 適合多處理器、而且鎖只握很短時間的情況（短於兩次 context switch），多用在 kernel 裡。</p><div class="keys"><p><b class="k">得分關鍵</b>　busy waiting 浪費 CPU；改用會 block 的 semaphore／mutex。兩個問題都要回答。</p><p><b class="x">常見扣分</b>　只回答前半題「為什麼」，漏掉「改用什麼」。</p></div></div></div>
+</section>
+</div></div>
+<section class="band part"><div class="wrap"><h2>第三到七大題　計算機結構（50 分）</h2><p>每小題 5 分，第 7 題 10 分。第 6 題快取是計算題，第 4 題要畫指令序列，這兩題最值得練熟。</p></div></section>
+<div class="band" style="padding-block:0"><div class="wrap">
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">CPU 效能公式</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">(1) 5 分：寫出 CPU performance equation（提示：CPU execution time = ? × ? × ?）。(2) 5 分：加入 multiply-accumulate 指令（Rd += Rs × Rt），把原本分開的乘法和加法合成一個，用在 AI 運算。公式裡的參數會怎麼變？</div><div class="concept"><h4>先懂這個</h4><ul><li><b>指令（instruction）</b>：CPU 看得懂的一個小動作，例如加、乘、讀記憶體。程式就是一長串指令。</li><li><b>時脈週期（clock cycle）</b>：CPU 的心跳，每跳一下做一步。1 GHz = 每秒 10 億下，一下是 1 ns。</li><li><b>CPI（cycles per instruction）</b>：平均每個指令要幾個心跳。</li><li>比喻：包水餃的總時間 = 幾顆 × 每顆幾個動作 × 每個動作幾秒。</li><li>AI 運算大量在做「乘完加起來」（向量內積），所以合成一個指令很有吸引力。</li></ul></div><p class="tip"><b>判斷口訣</b><b>IC × CPI × 週期時間</b>。加強大的指令：IC ↓，但 CPI、週期時間<b>可能 ↑</b>，三個乘起來才知道是賺還是賠。</p></div>
+  <div class="qw"><div class="w" id="w3"><h4>賺還是賠？</h4><p class="sub">示意：程式有 100 個指令，其中 30 組是「乘 + 加」。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="a" class=on>原本</button><button type="button" data-k="b">理想的 MAC</button><button type="button" data-k="c">MAC 要多等</button><button type="button" data-k="d">週期被拉長</button></div></div><div class="scroll"><table class="t tb"></table></div><div class="bars"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>(1) 公式</h4><p class="box">CPU time = Instruction count × CPI × Clock cycle time</p><p style="margin-top:8px">也就是 指令數 × 平均每指令週期數 × 時脈週期時間。最後一項也可以寫成「÷ clock rate」。單位：指令 × (週期／指令) × (秒／週期) = 秒。</p></div><div class="ans"><h4>(2) 加入 multiply-accumulate 的影響</h4><ul><li><b>Instruction count：下降。</b>一個乘法和一個加法變成一個指令，乘加越多降越多。</li>
+<li><b>CPI：可能上升。</b>MAC 比單純的加法複雜，可能要多個週期。而且它要<b>讀三個</b>暫存器（Rs、Rt、舊的 Rd），一般只有兩個讀取埠，不加埠就會多等一個週期（structural hazard）。後面的指令等 Rd 的時間也可能變長。</li>
+<li><b>Clock cycle time：可能變長。</b>如果硬把乘法和加法塞進同一個 EX 階段，這條路徑會變成最長的 critical path，所有指令都被拖慢。切成多級管線就可以不變，但延遲會反映在 CPI。</li></ul>
+<p>結論：只有當 IC 減少的比例，大於 CPI × cycle time 增加的比例，整體才會變快。AI 程式有大量乘加，通常划算。</p><div class="keys"><p><b class="k">得分關鍵</b>　三個參數各說明一句，並說出方向和原因。</p><p><b class="x">常見扣分</b>　只寫「指令變少所以變快」，漏掉 CPI 和 cycle time 可能變差。</p></div></div></div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">管線危障</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">(1) 5 分：什麼是 pipeline hazard？(2) 5 分：一個五級處理器（IF/ID/EX/MEM/WB，和課本一樣）的 critical path 在指令解碼器，想把 ID 切成兩級（IF/ID1/ID2/EX/MEM/WB）。列出可能<b>多出來</b>的 hazard，要寫出指令序列。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>管線（pipeline）</b>：像洗衣店，第一批在烘乾時，第二批就可以開始洗，不用等全部做完。</li><li>五級：<b>IF</b> 抓指令、<b>ID</b> 解碼並讀暫存器、<b>EX</b> 計算、<b>MEM</b> 讀寫記憶體、<b>WB</b> 把結果寫回暫存器。</li><li><b>Critical path</b>：最慢的那一級，決定心跳能多快。把最慢的切成兩半，心跳就能變快。</li><li><b>Forwarding（前饋）</b>：結果一算出來就直接送給需要的人，不用等寫回暫存器。<b>Stall</b>：停一拍等待。</li><li><b>分支（branch）</b>：例如 beq，「相等就跳走」。結果出來之前，後面已經抓進來的指令可能是錯的，要丟掉（flush）。</li></ul></div><p class="tip"><b>判斷口訣</b>管線<b>越深，分支答案越晚出來，丟掉的越多</b>。另外檢查「寫回」和「讀取」的距離有沒有變遠。</p></div>
+  <div class="qw"><div class="w" id="w4"><h4>管線時脈圖</h4><p class="sub">直的一欄是一個週期。紅色是被丟掉、停拍或讀錯的地方，黃色是關鍵的時間點。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="b5" class=on>分支：五級</button><button type="button" data-k="b6">分支：六級</button><button type="button" data-k="r5">隔 3 個：五級</button><button type="button" data-k="r6">隔 3 個：六級</button><button type="button" data-k="l6">load-use：六級</button></div></div><div class="scroll"><div class="cells g" style="min-width:320px"></div></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>(1) 什麼是 pipeline hazard</h4><p>管線中，<b>下一個指令無法在下一個週期照常執行</b>的情況。不處理會得到錯誤結果，或必須 stall。分三種：</p><ul><li><b>Structural hazard（結構）</b>：兩個指令同時要用同一個硬體，例如只有一個記憶體時，IF 和 MEM 搶。</li><li><b>Data hazard（資料）</b>：需要的資料前面的指令還沒算好，例如 <code>add $1,…</code> 後面馬上用 $1。</li><li><b>Control hazard（控制）</b>：分支結果還沒出來，不知道下一個該抓哪個指令。</li></ul></div><div class="ans"><h4>(2) 切成 ID1、ID2 之後</h4><p>先寫假設：有完整的 forwarding；分支在 ID 階段判斷（課本改良後的做法），切開後要等到 ID2 才知道結果。</p>
+<h5>① Control hazard 變嚴重（最主要）</h5><pre>beq $1, $2, L
+add $3, $4, $5    # 抓錯，要丟掉
+sub $6, $7, $8    # 抓錯，要丟掉（多出來的）
+L: or $9, $10, $11</pre><p>原本丟 1 個，現在丟 <b>2 個</b>。jump 指令如果也等到 ID2 才算出目標，同樣多丟 1 個。（如果分支在 EX 才判斷，就是從 2 個變 3 個。）</p>
+<h5>② 多一種 data hazard：相隔 3 個指令</h5><pre>add <b>$1</b>, $2, $3
+or  $4, $5, $6
+and $7, $8, $9
+sub $10, <b>$1</b>, $11</pre><p>如果暫存器在 <b>ID1</b> 就讀：add 在第 6 個週期才寫回 $1，但 sub 在第 5 個週期就讀了，讀到舊的值。原本五級時，兩件事剛好在同一週期（前半寫、後半讀），沒有問題。解法：多加一條 WB → ID2 的 forwarding，或 stall 1 個週期。如果安排在 <b>ID2</b> 才讀暫存器，這個問題就不會出現。</p>
+<h5>③ 沒有變的</h5><p>load-use（<code>lw $1</code> 後面馬上用 $1）還是 stall 1 個週期，因為 EX、MEM 之間的距離沒有改變。</p><div class="keys"><p><b class="k">得分關鍵</b>　寫出假設、寫出指令序列、說明<b>多</b>了幾個週期。</p><p><b class="x">常見扣分</b>　只列出一般的三種 hazard，沒有說「多出來」的是什麼；沒有寫指令序列。</p></div></div></div>
+</section>
+
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">分支預測 BHT</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">(1) 5 分：什麼是 BHT？(2) 5 分：用一個簡單的例子，說明為什麼 2-bit BHT 可以比 1-bit BHT 好。</div><div class="concept"><h4>先懂這個</h4><ul><li>上一題說分支要等結果，等待很浪費，所以 CPU 會<b>先猜</b>，猜對就沒有損失，猜錯再丟掉重來。</li><li><b>taken（T）</b>：要跳走。<b>not taken（N）</b>：不跳，繼續往下。</li><li>迴圈結尾的分支很好猜：幾乎每次都跳回去，只有最後一次不跳。</li><li><b>1-bit</b>：只記上一次的結果，這次就猜一樣的。</li><li><b>2-bit</b>：有四個狀態，要<b>連錯兩次</b>才改變想法。像很了解朋友的人，不會因為他遲到一次就認定他愛遲到。</li></ul></div><p class="tip"><b>判斷口訣</b>迴圈每跑一輪：1-bit 錯 <b>2</b> 次（出去一次、回來一次），2-bit 只錯 <b>1</b> 次（出去那次）。</p></div>
+  <div class="qw"><div class="w" id="w5"><h4>兩種預測器同場比賽</h4><p class="sub">為了看得清楚，迴圈縮短成 4 圈（T T T N），跑 3 輪。紅色是猜錯。兩邊都從「會跳」開始。</p><div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="cells g" style="grid-template-columns:42px repeat(12,minmax(0,1fr))"></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>(1) 什麼是 BHT</h4><p><b>Branch History Table（分支歷史表）</b>，又叫 branch prediction buffer。是 CPU 裡一塊小型記憶體，用<b>分支指令位址的低位元</b>當索引，每一格存 1 或 2 個 bit，記錄這個分支<b>最近有沒有跳</b>。抓到分支時先查表預測方向，照預測繼續抓指令；結果出來後再更新表格，猜錯就把抓錯的指令清掉。它是動態預測（dynamic prediction），目的是減少 control hazard 的損失。</p><p class="mini">BHT 只記「會不會跳」，「跳去哪裡」由 BTB（branch target buffer）記。</p></div><div class="ans"><h4>(2) 例子：會重複執行的迴圈</h4><p>內層迴圈每次跑 10 圈，結尾的分支結果是 9 次 T、1 次 N，外層讓它一直重複：T T T T T T T T T N, T T …</p>
+<ul><li><b>1-bit</b>：最後一次 N 猜錯，狀態變成「不跳」；下一輪的第一次 T 又猜錯。每 10 次錯 <b>2</b> 次，準確率 <b>80%</b>。</li><li><b>2-bit</b>：遇到 N 猜錯一次，但只從「強烈跳」退到「弱跳」，還是猜跳；下一輪第一次 T 就猜對。每 10 次錯 <b>1</b> 次，準確率 <b>90%</b>。</li></ul>
+<p>所以 2-bit 不會因為偶爾一次的例外就改變預測，對迴圈這種「大部分一樣」的分支比較準。</p><div class="keys"><p><b class="k">得分關鍵</b>　說出迴圈例子、兩種各錯幾次、原因（要連錯兩次才換方向）。</p><p><b class="x">常見扣分</b>　1-bit 只算錯 1 次，忘了重新進入迴圈時的那一次。</p></div></div></div>
+</section>
+
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">快取 miss 與 3C</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">依序存取 word 位址（十進位）：8, 11, 21, 22, 17, 30, 134, 38, 43, 48。<br>(1) 5 分：direct-mapped cache 有 10 個 block，每個 block 只有 1 個 word，有幾次 miss？寫出每次 miss 的種類（3C）。<br>(2) 5 分：每個 block 改成 10 個 word，重做一次。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>word</b>：記憶體的一格資料。<b>block（區塊）</b>：快取一次搬進來的一整包。</li><li><b>direct-mapped（直接對映）</b>：每個 block 只能放在一個固定位置。位置 = <b>block 編號 mod 10</b>（除以 10 的餘數）。</li><li><b>block 編號</b> = 位址 ÷ 每個 block 幾個 word（取整數）。</li><li><b>hit</b>：要的資料剛好在快取裡。<b>miss</b>：不在，要去記憶體拿。</li><li><b>3C</b>：miss 的三種原因。<b>Compulsory（強制）</b>：這個 block 第一次出現，一定沒有。<b>Capacity（容量）</b>：快取太小，裝不下全部。<b>Conflict（衝突）</b>：空間其實夠，但大家搶同一格，被擠掉了。</li></ul></div><p class="tip"><b>判斷口訣</b>先問「這個 <b>block</b> 以前來過嗎？」沒來過 → compulsory。來過但不見了 → 如果快取還有空位，就是 conflict；真的裝滿了才是 capacity。</p></div>
+  <div class="qw"><div class="w" id="w6"><h4>一個一個放進快取</h4><p class="sub">上排是索引 0–9，下排是那一格目前放的 block。黃色是 compulsory，紅色是 conflict，藍色是 hit。</p><div class="ctl"><div class="sw" data-sw><button type="button" data-k="1" class=on>(1) 1 個 word</button><button type="button" data-k="10">(2) 10 個 word</button></div><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div><div class="cells g" style="grid-template-columns:repeat(10,minmax(0,1fr))"></div><div class="scroll"><table class="t tb"></table></div><p class="msg"></p></div></div>
+  <div class="qb"><div class="ans"><h4>(1) 每個 block 1 個 word：10 次 miss</h4><p>block 編號 = 位址，索引 = 位址 mod 10。</p><div class="scroll"><table class="t"><tr><th>位址</th><th>索引</th><th>結果</th></tr><tr><td>8</td><td>8</td><td>miss，compulsory</td></tr><tr><td>11</td><td>1</td><td>miss，compulsory</td></tr><tr><td>21</td><td>1</td><td>miss，compulsory</td></tr><tr><td>22</td><td>2</td><td>miss，compulsory</td></tr><tr><td>17</td><td>7</td><td>miss，compulsory</td></tr><tr><td>30</td><td>0</td><td>miss，compulsory</td></tr><tr><td>134</td><td>4</td><td>miss，compulsory</td></tr><tr><td>38</td><td>8</td><td>miss，compulsory</td></tr><tr><td>43</td><td>3</td><td>miss，compulsory</td></tr><tr><td>48</td><td>8</td><td>miss，compulsory</td></tr></table></div><p style="margin-top:8px">10 個位址都不一樣，每個都是第一次出現 → <span class="box">10 次 miss，全部是 compulsory</span>。</p><p class="mini">21 把 11 擠掉、38 把 8 擠掉，但被擠掉的後來都沒有再用到，所以不算 conflict miss。</p></div><div class="ans"><h4>(2) 每個 block 10 個 word：7 次 miss</h4><p>block 編號 = ⌊位址 / 10⌋，索引 = block 編號 mod 10。</p><div class="scroll"><table class="t"><tr><th>位址</th><th>block</th><th>索引</th><th>結果</th></tr><tr><td>8</td><td>0</td><td>0</td><td>miss，compulsory</td></tr><tr><td>11</td><td>1</td><td>1</td><td>miss，compulsory</td></tr><tr><td>21</td><td>2</td><td>2</td><td>miss，compulsory</td></tr><tr><td>22</td><td>2</td><td>2</td><td><b>hit</b></td></tr><tr><td>17</td><td>1</td><td>1</td><td><b>hit</b></td></tr><tr><td>30</td><td>3</td><td>3</td><td>miss，compulsory</td></tr><tr><td>134</td><td>13</td><td>3</td><td>miss，compulsory（擠掉 block 3）</td></tr><tr><td>38</td><td>3</td><td>3</td><td>miss，<b>conflict</b></td></tr><tr><td>43</td><td>4</td><td>4</td><td>miss，compulsory</td></tr><tr><td>48</td><td>4</td><td>4</td><td><b>hit</b></td></tr></table></div><p style="margin-top:8px"><span class="box">7 次 miss：6 次 compulsory、1 次 conflict</span>，3 次 hit。</p>
+<p>38 為什麼是 conflict：block 3 在存取 30 時來過，被 134（block 13，13 mod 10 = 3）擠掉。這時快取 10 格只用了 4 格，空間很夠，如果可以隨便放（fully associative）就不會 miss。</p><p>比較：block 變大，利用<b>空間區域性</b>，把 compulsory miss 從 10 次降到 6 次。</p><div class="keys"><p><b class="k">得分關鍵</b>　列出 block 編號、索引、hit／miss、種類。</p><p><b class="x">常見扣分</b>　(1) 把 21 寫成 conflict，它是第一次來，是 compulsory；(2) 忘了先除以 10；134 的索引算成 4。</p></div></div></div>
+</section>
+
+<section class="q nw" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">Apple M1</span><span class="pts">10 分</span></div>
+  <div class="qa"><div class="qq">列出 3 個<b>技術上</b>的理由，說明為什麼 Apple 要自己開發處理器 SoC（例如 M1），取代 Mac 上的 Intel CPU。</div><div class="concept"><h4>先懂這個</h4><ul><li><b>SoC（System on Chip）</b>：把 CPU、GPU、記憶體控制器、AI 加速器等全部做在同一顆晶片上。以前 Mac 的這些功能分散在好幾顆晶片。</li><li><b>每瓦效能（performance per watt）</b>：用一樣的電能做多少事。筆電靠電池、散熱空間小，這個特別重要。</li><li><b>ISA（指令集架構）</b>：CPU 看得懂的語言。Intel 用 x86，iPhone 和 M1 用 ARM。</li><li><b>製程（nm）</b>：電晶體做得多小，越小通常越省電。M1 是 5 奈米。</li><li>題目寫 <b>technical</b>，所以不要寫「省錢」「不想被 Intel 賺」這種商業理由。</li></ul></div><p class="tip"><b>判斷口訣</b>三個方向各寫一個：<b>省電</b>（每瓦效能）、<b>整合</b>（統一記憶體 + 專用加速器）、<b>自己掌控</b>（軟硬體一起設計、和 iPhone 同架構）。</p></div>
+  
+  <div class="qb"><div class="ans"><h4>參考答案（開放題，合理即可，選 3 個寫）</h4><ol><li><b>每瓦效能更好。</b>M1 用 ARM 架構和 5 奈米製程，採用 4 個高效能核心加 4 個高效率核心，輕的工作交給省電核心。在筆電的功耗和散熱限制下，可以有更高的持續效能和更長的電池續航。</li>
+<li><b>SoC 高度整合與統一記憶體（unified memory）。</b>CPU、GPU、Neural Engine 在同一顆晶片上，共用同一塊記憶體，<b>不用在各自的記憶體之間複製資料</b>，延遲低、頻寬高，也省電。</li>
+<li><b>可以放進專用加速器。</b>Apple 能依照自己的需求加入 Neural Engine（AI 運算）、影音編解碼引擎、影像處理器、Secure Enclave（安全），這些工作用專用硬體做，比通用 CPU 快又省電。</li>
+<li><b>軟硬體一起設計。</b>自己掌握晶片規格和時程，可以針對 macOS 和編譯器最佳化，不必配合 Intel 的產品規劃和製程進度。</li>
+<li><b>和 iPhone、iPad 使用相同架構。</b>同樣是 ARM，核心設計、開發工具和 App 可以共用，iPhone App 能直接在 Mac 上執行。</li></ol>
+<p class="mini">M1 規格（5 奈米、160 億個電晶體、4 + 4 核心、16 核 Neural Engine、統一記憶體）依 <a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/" style="color:var(--red)">Apple 2020 年 11 月新聞稿</a>。</p><div class="keys"><p><b class="k">得分關鍵</b>　每個理由寫「做了什麼 → 帶來什麼好處」，用上 performance per watt、unified memory、accelerator 這些關鍵字。</p><p><b class="x">常見扣分</b>　寫成本、利潤等商業理由；三個理由其實是同一件事；只寫「比較快」沒有原因。</p></div></div></div>
+</section>
+</div></div><footer class="band foot"><div class="wrap"><p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。有爭議的題目：1-(1)（B 在早期也算理由）、1-(4)（E 也不是優點，但敘述本身錯誤）、4-(2)（依分支在哪一級判斷、暫存器在 ID1 或 ID2 讀取而不同）。1-(12) 的 Dynamic Memory Access 應為 Direct Memory Access。</p><p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p></div></footer>
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+const neg=v=>v===Infinity?'∞':v<0?'−'+(-v):String(v);
+/* shared graph drawer: e.off shifts a line sideways so two opposite arrows do not overlap */
+function graphSVG(nodes,edges,opt={}){const {dir=false,w=340,h=230}=opt;let g='';
+  if(dir)g+=`<defs><marker id="ar${opt.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  edges.forEach(e=>{const a=nodes[e.u],b=nodes[e.v],dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy),r=opt.r||16,o=e.off||0,px=-dy/D*o,py=dx/D*o;
+    const x1=a.x+dx/D*r+px,y1=a.y+dy/D*r+py,x2=b.x-dx/D*(r+(dir?2:0))+px,y2=b.y-dy/D*(r+(dir?2:0))+py;
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ed ${e.cls||''}" ${dir?`marker-end="url(#ar${opt.id})"`:''}/>`;
+    if(e.w!==undefined){const mx=(a.x+b.x)/2+(e.ox||0),my=(a.y+b.y)/2+(e.oy||0);g+=`<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" class="ew${e.w<0?' neg':''}" style="font-size:14px">${typeof e.w==='number'?neg(e.w):e.w}</text>`}});
+  Object.entries(nodes).forEach(([k,n])=>{g+=`<g class="gn ${n.cls||''}"><circle cx="${n.x}" cy="${n.y}" r="${opt.r||16}"/><text x="${n.x}" y="${n.y}">${n.t??k}</text>${n.tag!==undefined&&n.tag!==''?`<text x="${n.x+(n.tx||0)}" y="${n.y+(n.ty??-25)}" class="tag2">${n.tag}</text>`:''}</g>`});
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label||'圖'}">${g}</svg>`}
+const arrH=(a,f=()=>'')=>a.map((x,i)=>`<span class="${f(x,i)}">${x}</span>`).join('');
+/* complete-tree layout from heap index (1-based) */
+function hpos(i,w,top,dy){const d=Math.floor(Math.log2(i)),n=2**d;return{x:w*(i-n+.5)/n,y:top+d*dy}}
+
+const pill=(t,c='')=>`<span class="${c}">${t}</span>`;
+/* 1-3 */
+try{const root=$('#w3x');const S=[['<b>PID 100</b>　程式：shell<br>等你打指令','',0,0,'一開始只有 shell 一個行程。'],['<b>PID 100</b>　程式：shell','<b>PID 101</b>　程式：shell（複製品）',0,2,'shell 呼叫 fork()：多了一個子行程 101，內容和爸爸一樣。行程數 1 → 2。'],['<b>PID 100</b>　程式：shell<br>wait() 等小孩','<b>PID 101</b>　程式：<b>ls</b>',0,1,'子行程呼叫 exec("ls")：程式換成 ls，但 PID 還是 101，行程數沒有增加 → 選 (E)。'],['<b>PID 100</b>　程式：shell<br>印出下一個提示符號','PID 101　已結束',0,3,'ls 做完就結束，shell 繼續等下一個指令。']];
+  stepper(root,4,i=>{const s=S[i];$('.prc',root).innerHTML=`<div class="b">${s[0]}</div><div class="${['f','b','y','f'][i]}">${s[1]||'（還沒有）'}</div>`;$('.msg',root).textContent=s[4]})
+}catch(e){console.error(e)}
+/* 1-6 */
+try{const root=$('#w6x');const R={n:[['讀頁表（記憶體）',100],['讀資料（記憶體）',100]],h:[['查 TLB：有',10],['讀資料（記憶體）',100]],s:[['查 TLB：沒有',10],['讀頁表（記憶體）',100],['讀資料（記憶體）',100]]};
+  const M={n:'每次都要讀兩次記憶體，200 ns。',h:'跳過頁表，110 ns，幾乎只要一次記憶體的時間。',s:'比沒有 TLB 多花 10 ns，共 210 ns。但因為區域性，絕大部分都會命中，平均還是快很多。'};
+  const show=k=>{$('.bars',root).innerHTML=R[k].map(([t,v])=>`<div class="bar cur"><i style="width:${v/2.1}%"></i><span>${t}　${v} ns</span></div>`).join('');$('.msg',root).textContent=M[k]};swBind(root,show);show('n')
+}catch(e){console.error(e)}
+/* 1-7 */
+try{const root=$('#w7x');const M=['第 0、1 頁在記憶體裡（valid = 1），第 2 頁在硬碟（valid = 0）。','程式讀第 2 頁，硬體看到 valid = 0 → page fault，交給作業系統。','作業系統確認這一頁是合法的，只是不在記憶體，找一個空的頁框 7，從硬碟搬進來。','更新頁表：頁框 = 7、valid = 1。','重新執行剛才那條指令，這次就讀得到了。'];
+  stepper(root,5,i=>{const done=i>=3;$('.pt',root).innerHTML=`<tr><th>頁</th><th>頁框</th><th>valid</th><th>實際在哪</th></tr><tr><td>0</td><td>4</td><td class="ok">1</td><td>記憶體</td></tr><tr><td>1</td><td>9</td><td class="ok">1</td><td>記憶體</td></tr><tr class="${i?'cur':''}"><td>2</td><td>${done?7:'–'}</td><td class="${done?'ok':'no'}">${done?1:0}</td><td>${i<2?'硬碟':i===2?'硬碟 → 頁框 7':'記憶體'}</td></tr>`;$('.msg',root).textContent=M[i]})
+}catch(e){console.error(e)}
+/* 2-3: H needs the lock for 1 unit then 1 more; M runs 3 units; L holds the lock for 3 units in total */
+try{const root=$('#wpi');
+  const sim=inh=>{const H={at:2,w:['.','k','.']},Mx={at:3,w:['.','.','.']},L={at:0,w:['.','k','k','k']};const P={H,M:Mx,L},base={H:3,M:2,L:1},pos={H:0,M:0,L:0};let lock=null;const out=[];
+    for(let t=0;t<10;t++){const need=p=>P[p].w[pos[p]]==='k',ready=p=>P[p].at<=t&&pos[p]<P[p].w.length,blk=p=>ready(p)&&need(p)&&lock&&lock!==p;
+      const pr=p=>inh&&p===lock&&['H','M','L'].some(x=>x!==p&&blk(x))?Math.max(base[p],...['H','M','L'].filter(x=>blk(x)).map(x=>base[x])):base[p];
+      const c=['H','M','L'].filter(p=>ready(p)&&!blk(p)).sort((a,b)=>pr(b)-pr(a))[0];const r={};['H','M','L'].forEach(p=>r[p]=blk(p)?'w':'');
+      if(c){if(need(c))lock=c;r[c]=need(c)?'k':'.';pos[c]++;if(lock===c&&(pos[c]>=P[c].w.length||P[c].w[pos[c]]!=='k'))lock=null}out.push(r)}return out};
+  const R={n:sim(false),i:sim(true)};const end=o=>o.reduce((a,r,t)=>r.H&&r.H!=='w'?t:a,0);
+  let k='n';const st=stepper(root,10,i=>{const o=R[k];$('.g',root).innerHTML='<span class="lb"></span>'+o.map((_,t)=>`<span class="ix">${t}</span>`).join('')+['H','M','L'].map(p=>`<span class="lb">${p}</span>`+o.map((r,t)=>t>i?'<span class="x"></span>':`<span class="${{'.':'b',k:'y',w:'r','':'x'}[r[p]]}">${{'.':'跑',k:'鎖',w:'等','':''}[r[p]]}</span>`).join('')).join('');
+    const r=o[i],run=['H','M','L'].find(p=>r[p]&&r[p]!=='w');$('.msg',root).textContent=`時間 ${i}：${run||'沒有人'}${run?' 在執行':''}${r.H==='w'?'，H 在等鎖':''}。`+(i===9?(k==='n'?`M 插隊，H 到時間 ${end(o)} 才做完。`:`L 借用 H 的優先權，M 插不進來，H 在時間 ${end(o)} 就做完。`):'')});
+  swBind(root,x=>{k=x;st.go(9)})
+}catch(e){console.error(e)}
+/* 2-4 */
+try{const root=$('#wsp');const R={s:[['A 鎖','y'],['A 鎖','y'],['B 轉','r'],['B 轉','r'],['B 轉','r'],['A 鎖','y'],['A 放','y'],['B 跑','b'],['B 跑','b'],['C 跑','b']],b:[['A 鎖','y'],['A 鎖','y'],['B 睡','g'],['A 鎖','y'],['A 放','y'],['B 跑','b'],['B 跑','b'],['C 跑','b'],['C 跑','b'],['C 跑','b']]};
+  const M={s:'B 空轉時占著唯一的 CPU，A 沒機會跑，當然不可能放鎖，要等 B 的時間片用完。3 格全部浪費。',b:'B 一發現拿不到鎖就去睡，CPU 馬上給 A 用完、放鎖，B 再被叫醒。省下的時間可以多跑 C。'};
+  const show=k=>{$('.g',root).innerHTML=R[k].map(([t,c])=>`<span class="${c}">${t}</span>`).join('');$('.msg',root).textContent=M[k]};swBind(root,show);show('s')
+}catch(e){console.error(e)}
+/* 3 */
+try{const root=$('#w3');const R={a:[100,1,1,'基準：100 個指令，每個 1 週期、週期 1 ns → 100 ns。'],b:[70,1,1,'30 組乘加合併，指令剩 70 個，其他不變 → 70 ns，最理想。'],c:[70,1.2,1,'MAC 偶爾要多等，平均 CPI 升到 1.2 → 84 ns，還是比 100 快。'],d:[70,1,1.5,'乘加硬塞在同一級，週期變成 1.5 ns，所有指令都變慢 → 105 ns，反而比原本慢！']};
+  const show=k=>{const[ic,cpi,t,m]=R[k];$('.tb',root).innerHTML=`<tr><th>IC</th><th>CPI</th><th>週期</th><th>CPU time</th></tr><tr><td style="text-align:center" class="${ic<100?'ok':''}">${ic}</td><td class="${cpi>1?'no':''}">${cpi}</td><td class="${t>1?'no':''}">${t} ns</td><td class="hl">${Math.round(ic*cpi*t)} ns</td></tr>`;
+    $('.bars',root).innerHTML=Object.keys(R).map(x=>{const v=Math.round(R[x][0]*R[x][1]*R[x][2]);return `<div class="bar ${x===k?'cur':''}"><i style="width:${v/1.1}%"></i><span>${{a:'原本',b:'理想的 MAC',c:'MAC 要多等',d:'週期被拉長'}[x]}　${v} ns</span></div>`}).join('');$('.msg',root).textContent=m};swBind(root,show);show('a')
+}catch(e){console.error(e)}
+/* 4: each row = [label, start cycle, stages, class map] */
+try{const root=$('#w4');const F=['IF','ID','EX','MEM','WB'],G=['IF','ID1','ID2','EX','MEM','WB'];
+  const R={b5:{n:7,r:[['beq',1,F,{1:'y'}],['add',2,['IF','丟'],{0:'r',1:'r'}],['L: or',3,F,{0:'b'}]],m:'beq 在第 2 週期的 ID 就知道要跳，第 3 週期抓到正確的指令。只丟 1 個。'},
+   b6:{n:9,r:[['beq',1,G,{2:'y'}],['add',2,['IF','ID1','丟'],{0:'r',1:'r',2:'r'}],['sub',3,['IF','丟'],{0:'r',1:'r'}],['L: or',4,G,{0:'b'}]],m:'beq 到第 3 週期的 ID2 才知道要跳，第 4 週期才抓到正確的指令。丟 2 個，多 1 個。'},
+   r5:{n:8,r:[['add $1',1,F,{4:'y'}],['or',2,F,{}],['and',3,F,{}],['sub $1',4,F,{1:'y'}]],m:'第 5 週期：add 的 WB 前半寫入 $1，sub 的 ID 後半讀 $1，剛好來得及，沒有 hazard。'},
+   r6:{n:9,r:[['add $1',1,G,{5:'y'}],['or',2,G,{}],['and',3,G,{}],['sub $1',4,G,{1:'r'}]],m:'sub 在第 5 週期的 ID1 就讀 $1，但 add 第 6 週期才寫入 → 讀到舊值，這是新的 hazard。把 WB 的值送到 ID2 就能解決。'},
+   l6:{n:8,r:[['lw $1',1,G,{4:'y'}],['add $1',2,['IF','ID1','ID2','停','EX','MEM','WB'],{3:'r',4:'y'}]],m:'lw 第 5 週期的 MEM 結束才拿到資料，add 停 1 拍，第 6 週期的 EX 用前饋拿到。和五級一樣停 1 拍，沒有變嚴重。'}};
+  const show=k=>{const d=R[k],g=$('.g',root);g.style.gridTemplateColumns=`50px repeat(${d.n},minmax(0,1fr))`;g.innerHTML='<span class="lb"></span>'+Array.from({length:d.n},(_,i)=>`<span class="ix">${i+1}</span>`).join('')+d.r.map(([l,s,st,c])=>`<span class="lb" style="white-space:nowrap;font-size:12.5px">${l}</span>`+Array.from({length:d.n},(_,i)=>{const j=i-s+1;return j>=0&&j<st.length?`<span class="${c[j]||'g'}" style="font-size:12px">${st[j]}</span>`:'<span class="x"></span>'}).join('')).join('');$('.msg',root).textContent=d.m};swBind(root,show);show('b5')
+}catch(e){console.error(e)}
+/* 5 */
+try{const root=$('#w5');const O='TTTNTTTNTTTN'.split('');let a=1,b=3;const S=O.map(o=>{const pa=a?'T':'N',pb=b>=2?'T':'N',sb=b;a=o==='T'?1:0;b=o==='T'?Math.min(3,b+1):Math.max(0,b-1);return{o,pa,pb,sb,na:a,nb:b}});const nm=['強烈不跳','弱不跳','弱跳','強烈跳'];
+  stepper(root,12,i=>{const r=(l,f)=>`<span class="lb">${l}</span>`+S.map((s,j)=>f(s,j)).join('');$('.g',root).innerHTML=r('實際',(s,j)=>`<span class="${j===i?'ring':''} g">${s.o}</span>`)+r('1-bit',(s,j)=>j>i?'<span class="x"></span>':`<span class="${s.pa===s.o?'b':'r'}">${s.pa}</span>`)+r('2-bit',(s,j)=>j>i?'<span class="x"></span>':`<span class="${s.pb===s.o?'b':'r'}">${s.pb}</span>`);
+    const s=S[i],e=k=>S.slice(0,i+1).filter(x=>x[k]!==x.o).length;$('.msg',root).textContent=`第 ${i+1} 次實際是 ${s.o}。1-bit 猜 ${s.pa} ${s.pa===s.o?'✓':'✗'}；2-bit 在「${nm[s.sb]}」猜 ${s.pb} ${s.pb===s.o?'✓':'✗'}，之後變成「${nm[s.nb]}」。到目前為止 1-bit 錯 ${e('pa')} 次，2-bit 錯 ${e('pb')} 次。`})
+}catch(e){console.error(e)}
+/* 6 */
+try{const root=$('#w6');const Q=[8,11,21,22,17,30,134,38,43,48];
+  const run=w=>{const C=Array(10).fill(null),seen=new Set();let lru=[];return Q.map(a=>{const b=Math.floor(a/w),i=b%10,hit=C[i]===b,fa=lru.includes(b),old=C[i];const t=hit?'hit':!seen.has(b)?'compulsory':fa?'conflict':'capacity';lru=lru.filter(x=>x!==b);lru.push(b);lru=lru.slice(-10);seen.add(b);C[i]=b;return{a,b,i,t,old,C:C.slice()}})};
+  const R={1:run(1),10:run(10)};let k='1';
+  const st=stepper(root,10,n=>{const o=R[k],s=o[n];$('.g',root).innerHTML=s.C.map((_,j)=>`<span class="ix">${j}</span>`).join('')+s.C.map((v,j)=>`<span class="${j===s.i?(s.t==='hit'?'b':s.t==='conflict'?'r':'y'):''}">${v===null?'':v}</span>`).join('');
+    $('.tb',root).innerHTML='<tr><th>位址</th><th>block</th><th>索引</th><th>結果</th></tr>'+o.slice(0,n+1).map((x,j)=>`<tr class="${j===n?'cur':''}"><td>${x.a}</td><td>${x.b}</td><td>${x.i}</td><td class="${x.t==='hit'?'ok':x.t==='conflict'?'no':''}">${x.t==='hit'?'hit':'miss '+x.t}</td></tr>`).join('');
+    const ms=o.slice(0,n+1).filter(x=>x.t!=='hit').length;$('.msg',root).textContent=`位址 ${s.a}：`+(k==='10'?`⌊${s.a}/10⌋ = block ${s.b}，`:'')+`${s.b} mod 10 = 第 ${s.i} 格。`+(s.t==='hit'?'已經在裡面，hit。':s.t==='conflict'?`以前來過，被 block ${s.old} 擠掉了 → conflict miss。`:`第一次出現 → compulsory miss${s.old!==null?`，順便把 ${k==='10'?'block ':''}${s.old} 擠掉`:''}。`)+` 目前 miss ${ms} 次。`});
+  swBind(root,x=>{k=x;st.setCount(10)})
+}catch(e){console.error(e)}
+
+}
+</script>
+</body>
+</html>
