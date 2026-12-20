@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中山 110 離散數學詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+
+/* nsysu-110-sw widgets */
+.svgw svg{max-width:460px;margin:0 auto}
+.g2 svg,.g3 svg{display:block;margin:0 auto;max-width:100%}
+.dk{font:700 14px "JetBrains Mono","Noto Sans TC",monospace;fill:var(--ink)}
+.dk.mu{font-weight:500;font-size:13px;fill:var(--mute)}
+.keys b.k,.keys b.x{margin-right:8px}
+.tip b~b{margin-right:0}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.gn.cur text{fill:var(--onhl)}
+.fdg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px}
+.fdt{border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.fdt h5{margin:0 0 6px;font-size:15px}
+.fd{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 8px;border-radius:6px;border:1.5px solid transparent}
+.fd b{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
+.fd.pp span{color:var(--blue);font-weight:700}
+.fd.off{opacity:.45}
+.fd.new{background:var(--hlbg);border-color:var(--hl)}
+.none{color:var(--mute);font-size:14px;margin:0}
+.pipe{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:10px;max-width:640px;border:2px solid var(--blue);border-radius:99px;padding:6px 18px;background:var(--bluebg);font-size:14px}
+.pipe b{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--blue);white-space:pre}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;min-height:60px}
+.chain i{font-style:normal;color:var(--mute)}
+.bx{display:grid;justify-items:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;line-height:1.4}
+.bx small{font:500 13px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.bx.in{border-color:var(--ink)}
+.bx.da{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.frs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px}
+.fr{border:2px solid var(--line);border-radius:10px;padding:10px 6px;display:grid;gap:2px;justify-items:center;text-align:center}
+.fr small{font-size:13px;color:var(--mute);line-height:1.4}
+.fr b{font:700 16px/1.5 "JetBrains Mono","Noto Sans TC",monospace}
+.fr.hit{border-color:var(--blue);background:var(--bluebg)}
+.fr.miss{border-color:var(--red);background:var(--redbg)}
+.fr.lock{border-style:dashed}
+.br{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px;max-width:520px}
+.br.fut{opacity:.2}
+.bl{font:700 13px "JetBrains Mono","Noto Sans TC",monospace}
+.bb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.bb i{font:500 15px/30px "JetBrains Mono",monospace;text-align:center;border:1.5px solid var(--line);border-radius:5px;color:var(--mute)}
+.bb i.one{font-weight:700;color:var(--blue);border-color:var(--blue);background:var(--bluebg)}
+.bb i.one.now{background:var(--hl);color:var(--onhl);border-color:var(--hl)}
+.xr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:48px}
+.xr span{display:grid;place-items:center;min-width:32px;height:38px;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;font:700 17px "JetBrains Mono",monospace;transition:opacity .2s}
+.xr i{font:500 14px "JetBrains Mono",monospace;color:var(--mute)}
+.xr .gone{opacity:.28;text-decoration:line-through}
+.xr .gone.now{opacity:1;background:var(--redbg);border-color:var(--red);color:var(--red)}
+.xr .keep{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ht{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.ht{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.sl{border:1.5px solid var(--line);border-radius:7px;text-align:center;padding:3px 0 6px}
+.sl small{display:block;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.sl b{display:block;min-height:26px;font:700 17px/26px "JetBrains Mono",monospace}
+.sl.has{border-color:var(--blue);background:var(--bluebg)}
+.sl.hit{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.sl.put{border-color:var(--hl);background:var(--hl);color:var(--onhl)}
+.sl.put small{color:var(--onhl)}
+@media (prefers-reduced-motion:reduce){.xr span{transition:none}}
+
+/* nsysu-110 math + hw widgets */
+.tri{display:grid;gap:5px;max-width:560px}
+.tr{display:grid;grid-template-columns:52px minmax(0,1fr) 30px;gap:8px;align-items:center;font:500 14px "JetBrains Mono",monospace;padding:2px 4px;border-radius:6px}
+.tr div{display:flex;gap:2px}
+.tr div i{height:16px;flex:0 1 16px;background:var(--blue);border-radius:2px}
+.tr b{text-align:right}
+.tr.cur{background:var(--hlbg)}.tr.fut{opacity:.18}
+.cage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cg{border:2px solid var(--line);border-radius:10px;padding:8px}
+.cg small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.cg div{display:flex;flex-wrap:wrap;gap:5px}
+.cg button{min-width:40px;padding:4px 0;flex:0 0 40px;font:700 15px "JetBrains Mono",monospace}
+.cg.one{border-color:var(--blue);background:var(--bluebg)}
+.cg.bad{border-color:var(--red);background:var(--redbg)}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:520px}
+.slots .off{opacity:.3}
+.stars{display:flex;flex-wrap:wrap;gap:4px 3px;max-width:820px}
+.stars button{width:24px;height:34px;min-height:34px;padding:0;border:0;background:radial-gradient(circle,var(--blue) 0 7px,transparent 7.5px)}
+.stars button:hover{background:radial-gradient(circle,var(--ink) 0 8px,transparent 8.5px)}
+.stars .bar{width:24px;height:34px;background:linear-gradient(90deg,transparent 9px,var(--red) 9px 15px,transparent 15px)}
+.g5h svg,.g2c svg{display:block;margin:0 auto;max-width:100%}
+.bx.mi{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.frs.two{grid-template-columns:1fr 1fr}
+.lanes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:340px;margin-bottom:14px}
+.lanes i{height:20px;border-radius:4px;border:1.5px solid var(--line)}
+.lanes i.on{background:var(--blue);border-color:var(--blue)}
+.lanes i.x{background:var(--panel)}
+.wf{display:grid;gap:4px;max-width:640px}
+.wf div{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px;padding:3px 6px;border-radius:6px}
+.wf div.cur{background:var(--hlbg)}.wf div.fut{opacity:.22}
+.wf u{display:block;height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
+.wf u i{display:block;height:100%;background:var(--blue)}
+.wf b{font:700 14px "JetBrains Mono",monospace;text-align:right}
+.segs{display:flex;gap:2px;margin:4px 0 12px;max-width:760px}
+.segs div{min-width:26px;display:grid;justify-items:center;padding:6px 0;border:1.5px solid var(--line);border-radius:6px;text-align:center;overflow:hidden}
+.segs b{font:700 16px/1.3 "JetBrains Mono",monospace}
+.segs span{font-size:13px;line-height:1.3}
+.sb{background:var(--bluebg);border-color:var(--blue)!important;color:var(--blue)}
+.sr{background:var(--redbg);border-color:var(--red)!important;color:var(--red)}
+.sy{background:var(--hlbg);border-color:var(--hl)!important;min-width:44px!important}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中山 110 離散數學</h1>
+      <p class="lead">資工系碩士班甲組。8 題計算和證明，每題從零講起，附可以直接寫上答案卷的參考答案。鴿籠原理、骰子點數和、輾轉相除法、隔板法都有可以動手玩的圖。</p>
+    </div>
+    <div class="rules">
+      <div><b>題型</b>8 大題問答，共 100 分，考 100 分鐘。第 1、3 題各 20 分，其他各 10 分。</div>
+      <div><b>過程</b>考卷寫明：<b>沒有寫詳細步驟，那一題就沒有分數</b>。只寫答案等於白寫。</div>
+      <div><b>計算機</b>不可以使用。組合數和次方可以留著不乘開，但最好也寫出結果。</div>
+      <div><b>印錯</b>第 6 題的 a₀ 印了兩次，第二個應該是 a₁ = 3300。第 2 題沒寫「證明」兩個字，但就是要你證明。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+        <div class="csec"><h4>計數與證明（1–4）</h4>
+          <a class="row" href="#q1"><span class="n">1</span><span class="at"><i>a</i>161,028　<i>b</i>60,922,260</span></a>
+          <a class="row" href="#q2"><span class="n">2</span><span class="at">證明：取 n 大於 1 的最小因數，它一定是質數</span></a>
+          <a class="row" href="#q3"><span class="n">3</span><span class="at"><i>a</i>證明：168 個奇數當鴿籠<br><i>b</i>從 {1,…,2n} 選 n+1 個，必有 x|y 或 y|x</span></a>
+          <a class="row" href="#q4"><span class="n">4</span><span class="at">(5⁷ − 5)/4 = 19,530</span></a>
+        </div>
+        <div class="csec"><h4>機率、遞迴、數論（5–8）</h4>
+          <a class="row" href="#q5"><span class="n">5</span><span class="at">21,018,470 / 6¹¹ ≈ 0.0579</span></a>
+          <a class="row" href="#q6"><span class="n">6</span><span class="at">aₙ = 2940 + 60·3ⁿ + 180n <span class="flag">印錯</span></span></a>
+          <a class="row" href="#q7"><span class="n">7</span><span class="at">[25]</span></a>
+          <a class="row" href="#q8"><span class="n">8</span><span class="at">C(41, 4) = 101,270</span></a>
+        </div>
+      </div>
+      <div class="legend"><span><span class="flag">印錯</span>題目本身有錯字</span></div>
+    </div>
+    <aside class="cheat">
+      <h2>入門小抄</h2>
+      <p>這份考卷會用到的符號，括號是題號。</p>
+      <dl class="cs">
+        <dt>Σ i</dt><dd>1 + 2 + … + n = n(n+1)/2<small>（1）</small></dd>
+        <dt>Σ i²</dt><dd>1² + 2² + … + n² = n(n+1)(2n+1)/6<small>（1）</small></dd>
+        <dt>Z⁺</dt><dd>正整數 1, 2, 3, …<small>（2）</small></dd>
+        <dt>p | n</dt><dd>p 整除 n，也就是 n 是 p 的倍數。例如 3 | 12<small>（2、3）</small></dd>
+        <dt>prime</dt><dd>質數：大於 1，而且只有 1 和自己兩個因數<small>（2）</small></dd>
+        <dt>composite</dt><dd>合數：大於 1 而且可以拆成兩個更小的數相乘<small>（2）</small></dd>
+        <dt>鴿籠原理</dt><dd>n+1 隻鴿子進 n 個籠子，一定有一籠至少兩隻<small>（3）</small></dd>
+        <dt>Σⁿ</dt><dd>用字母集合 Σ 組成、長度剛好 n 的所有字串<small>（4）</small></dd>
+        <dt>C(n, k)</dt><dd>從 n 個裡面選 k 個，不管順序，有幾種選法<small>（5、8）</small></dd>
+        <dt>Z₈₂</dt><dd>只看除以 82 的餘數，83 就當成 1<small>（7）</small></dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一部分　計數與證明（1–4，60 分）</h2><p>證明題先寫「令……」把東西取好名字，再一步一步推。每一步都要有理由。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<!-- Q1 -->
+<section class="q" id="q1">
+  <div class="qh"><h3>第 1 題</h3><span class="tag">雙層迴圈跑幾次</span><span class="pts">2 小題 × 10 分</span></div>
+  <div class="qa">
+    <pre>for i := 1 to 567 do
+  for j := 1 to i do
+    print i*j</pre>
+    <p class="qq">(a) 第三行的 print 執行幾次？　(b) 把第二行的 i 換成 i²，再算一次。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>for 迴圈</b>：for i := 1 to 567 表示 i 依序等於 1, 2, 3, …, 567，每個值都做一次裡面的事。</li>
+      <li><b>雙層迴圈</b>像時鐘：外圈（i）每走一格，內圈（j）要完整跑一輪。</li>
+      <li>這題內圈跑的次數<b>跟著 i 變</b>：i = 1 跑 1 次、i = 2 跑 2 次……所以要把每一輪的次數<b>加起來</b>，不能用 567 × 567。</li>
+      <li>print 的內容 i*j 和次數無關，是干擾。</li>
+      <li>1 加到 n 的公式：把數列頭尾配對，每對都是 n+1，共 n/2 對 → n(n+1)/2。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>內圈跑到 i → 加總 i；內圈跑到 i² → 加總 i²。次數 = 把內圈的上限對 i 加總。</p>
+  </div>
+  <div class="qw"><div class="w" id="w1">
+    <h4>一格就是一次 print</h4>
+    <p class="sub">用 5 代替 567 來看規律。每一列是外圈的一輪。</p>
+    <div class="pick" data-sw><button type="button" data-k="a" class="on">(a) j 到 i</button><button type="button" data-k="b">(b) j 到 i²</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="tri"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a)</h5>
+    <p>固定 i 時，內層迴圈 j 從 1 到 i，print 執行 i 次。對所有 i 加總：</p>
+    <pre>1 + 2 + … + 567
+= 567 × 568 ÷ 2
+= 567 × 284</pre>
+    <p>= <span class="box m">161,028 次</span></p>
+    <h5>(b)</h5>
+    <p>固定 i 時，print 執行 i² 次。加總：</p>
+    <pre>1² + 2² + … + 567²
+= 567 × 568 × 1135 ÷ 6
+= 189 × 284 × 1135</pre>
+    <p>= <span class="box m">60,922,260 次</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出「固定 i 時內層執行幾次」，再寫加總公式。只寫數字沒有分數。</p>
+      <p><b class="k">手算技巧</b>先約分再乘。567 ÷ 3 = 189，568 ÷ 2 = 284，剛好把 6 約掉。189 × 284 = 53,676，再乘 1135。</p>
+      <p><b class="x">常見錯誤</b>(b) 把外層也改成 567²。題目只改第二行。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q2 -->
+<section class="q" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">合數一定有質因數</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">If n ∈ Z⁺ and n is composite, then there is a prime p such that p | n.<br>（若 n 是正整數而且是合數，則存在質數 p 整除 n。請證明。）</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>合數</b>可以拆成兩個比自己小、又大於 1 的數相乘，例如 12 = 3 × 4。質數拆不開，例如 7。</li>
+      <li>「p | n」是 p 整除 n，就是 n = p × 某個整數。</li>
+      <li><b>整除會傳遞</b>：a | b 而且 b | c，就有 a | c。例如 2 | 6、6 | 30，所以 2 | 30。</li>
+      <li><b>良序原理（well-ordering principle）</b>：一堆正整數只要不是空的，裡面一定有<b>最小</b>的一個。</li>
+      <li><b>反證法</b>：先假設結論是錯的，推出矛盾，就知道結論是對的。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>要證明「存在質因數」，就抓<b>大於 1 的最小因數</b>。它如果還能拆，就會出現更小的因數，矛盾，所以它是質數。</p>
+  </div>
+  <div class="qw"><div class="w" id="w2">
+    <h4>最小的因數都是質數</h4>
+    <p class="sub">列出 n 大於 1 的所有因數。黃色是最小的那個，藍色是質數。</p>
+    <div class="pick" data-sw><button type="button" data-k="12">12</button><button type="button" data-k="35">35</button><button type="button" data-k="91" class="on">91</button><button type="button" data-k="360">360</button><button type="button" data-k="1001">1001</button></div>
+    <div class="chips"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>證明：</b></p>
+    <ol>
+      <li>令 S = { d ∈ Z⁺ : d &gt; 1 且 d | n }，也就是 n 所有大於 1 的因數。</li>
+      <li>n 是合數，所以 n &gt; 1 且 n | n，得 n ∈ S，S 不是空集合。</li>
+      <li>由良序原理，S 有最小元素，令它是 p。以下證明 p 是質數。</li>
+      <li>假設 p 不是質數。因為 p &gt; 1，所以 p 是合數，可寫成 p = a·b，其中 1 &lt; a &lt; p。</li>
+      <li>a | p 且 p | n，由整除的傳遞性得 a | n。又 a &gt; 1，所以 a ∈ S。</li>
+      <li>但 a &lt; p，和「p 是 S 的最小元素」矛盾。</li>
+    </ol>
+    <p>所以 p 是質數，而且 p | n。得證。∎</p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>說明 S 不是空的（才能用良序原理），並寫出矛盾在哪。</p>
+      <p><b class="k">另一種寫法</b>用強歸納法：n = a·b，1 &lt; a &lt; n。a 是質數就完成；a 是合數，由歸納假設 a 有質因數 p，所以 p | a | n。</p>
+      <p><b class="x">常見錯誤</b>直接寫「由質因數分解定理可知」。那個定理的證明本身就用到這一題，會變成循環論證。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q3 -->
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">鴿籠原理</span><span class="pts">2 小題 × 10 分</span></div>
+  <div class="qa">
+    <p class="qq">(a) 證明：從 {1, 2, 3, …, 336} 選 169 個整數，一定有兩個數 x, y，滿足 x | y 或 y | x。<br>(b) 寫一個把 (a) 推廣的敘述。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>鴿籠原理（pigeonhole principle）</b>：169 隻鴿子飛進 168 個籠子，至少有一籠擠了兩隻。</li>
+      <li>這題鴿子是選出來的 169 個數。要自己設計 <b>168 個籠子</b>，而且同一籠的兩個數一定要有整除關係。</li>
+      <li>看到 336 = 2 × 168，就想到<b>奇數</b>：1 到 336 裡奇數剛好 168 個。</li>
+      <li>每個數都能一直除以 2，除到變成奇數。例如 40 = 2³ × 5，奇數部分是 5。<b>奇數部分</b>就是籠子的名字。</li>
+      <li>同一籠的數只差在 2 的次方，例如 5、10、20、40，小的一定整除大的。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>「從 1 到 2n 選 n+1 個」+「整除」→ 用奇數部分當籠子。「選 n+1 個」+「相鄰或互質」→ 用 {1,2}, {3,4}, … 當籠子。</p>
+  </div>
+  <div class="qw"><div class="w" id="w3">
+    <h4>小型版：從 1 到 12 選 7 個</h4>
+    <p class="sub">點數字來選或取消。每個籠子的名字是奇數部分。試試看能不能選 7 個又不撞在一起。</p>
+    <div class="pick pre"><button type="button" data-s="6,7,8,9,10,11,12">選 6–12（7 個）</button><button type="button" data-s="7,8,9,10,11,12">選 7–12（6 個）</button><button type="button" data-s="">清空</button></div>
+    <div class="cage"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>(a)</h5>
+    <ol>
+      <li>每個正整數 x 都可以寫成 x = 2ᵏ · m，其中 k ≥ 0、m 是奇數（一直除以 2 直到除不盡）。</li>
+      <li>若 1 ≤ x ≤ 336，則 m 是 {1, 3, 5, …, 335} 其中之一，共 336 ÷ 2 = 168 個奇數。</li>
+      <li>選了 169 個數，但 m 只有 168 種可能。由鴿籠原理，至少有兩個不同的數 x、y 的 m 相同。</li>
+      <li>寫成 x = 2ᵏ·m、y = 2ʲ·m，k ≠ j。若 k &lt; j，則 y = 2ʲ⁻ᵏ · x，所以 x | y；若 k &gt; j，同理 y | x。</li>
+    </ol>
+    <p>得證。∎</p>
+    <h5>(b)</h5>
+    <p><span class="box">對任意正整數 n，從 {1, 2, …, 2n} 選出 n+1 個整數，一定有兩個數 x, y 滿足 x | y 或 y | x。</span></p>
+    <p>(a) 就是 n = 168 的情況。證明相同：1 到 2n 有 n 個奇數，選 n+1 個就有兩個數的奇數部分相同。</p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>明確寫出「鴿子是什麼、籠子是什麼、為什麼同一籠會整除」。</p>
+      <p><b class="k">加分</b>說明 n+1 不能再少：選 {n+1, …, 2n} 共 n 個，任兩個都不整除，因為最小的兩倍 2n+2 已經超過 2n。</p>
+      <p><b class="x">常見錯誤</b>只舉例子。證明要對任何一種選法都成立。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q4 -->
+<section class="q" id="q4">
+  <div class="qh"><h3>第 4 題</h3><span class="tag">字串與真前綴</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">Σ = {v, w, x, y, z}，A = Σ¹ ∪ Σ² ∪ … ∪ Σ⁸。A 裡有多少個字串以 xy 為 proper prefix？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>Σ 是<b>字母集合</b>，這裡有 5 個字母。Σⁿ 是「長度剛好 n」的所有字串，共 5ⁿ 個，因為每一格都有 5 種選擇。</li>
+      <li>A 是長度 1 到 8 的所有字串。</li>
+      <li><b>前綴（prefix）</b>：字串開頭的一段。xyz 的前綴有 x、xy、xyz。</li>
+      <li><b>真前綴（proper prefix）</b>：前綴但<b>不等於整個字串</b>。所以 xy 這個字串本身<b>不算</b>，後面至少要再接一個字母。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>「proper」= 不能等於自己。開頭固定 2 格，剩下的格子每格 5 種，再把長度 3 到 8 加起來。</p>
+  </div>
+  <div class="qw"><div class="w" id="w4">
+    <h4>前兩格固定，後面隨便填</h4>
+    <p class="sub">灰色格子是還沒用到的長度。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="slots"></div>
+    <div class="cnt"><span>這個長度<b class="c1"></b></span><span>累計<b class="c2"></b></span></div>
+    <p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>以 xy 為真前綴的字串可寫成 xy·s，其中 s 不是空字串。總長度最多 8，所以 1 ≤ |s| ≤ 6。</p>
+    <p>|s| = k 時，每一格有 5 種選擇，共 5ᵏ 個。加總：</p>
+    <pre>5 + 5² + 5³ + 5⁴ + 5⁵ + 5⁶
+= 5 (5⁶ − 1) ÷ (5 − 1)
+= (78125 − 5) ÷ 4</pre>
+    <p>= <span class="box m">19,530 個</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>寫出「proper 所以 s 不可為空」。</p>
+      <p><b class="x">常見錯誤</b>把 xy 本身也算進去，得到 19,531。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二部分　機率、遞迴、數論（5–8，40 分）</h2><p>這四題都有固定流程。把流程背起來，再小心計算。最後都可以代回去驗算。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<!-- Q5 -->
+<section class="q" id="q5">
+  <div class="qh"><h3>第 5 題</h3><span class="tag">骰子點數和、排容原理</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">公平的骰子擲 11 次，點數總和是 35 的機率是多少？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>機率 = <b>符合的情況數 ÷ 全部的情況數</b>。每次 6 種，擲 11 次共 6¹¹ 種，每種機會相同。</li>
+      <li>問題變成：x₁ + x₂ + … + x₁₁ = 35，每個 x 在 1 到 6 之間，有幾組解？</li>
+      <li><b>先處理下限</b>：每顆先給 1 點，剩 35 − 11 = 24 點要分，每顆再拿 0 到 5 點。</li>
+      <li>如果<b>沒有上限</b>，24 個相同的東西分給 11 個人：C(24 + 10, 10) = C(34, 10)（隔板法，見<a href="#q8" style="color:var(--blue)">第 8 題</a>）。</li>
+      <li><b>再處理上限</b>：有人拿到 6 點以上就不合法，要扣掉。扣的時候「兩個人都超過」會被扣兩次，所以要加回來。這種一減一加就是<b>排容原理</b>。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>每顆先扣 1 → 沒上限用隔板 → 有 k 顆「超過」就先拿走 6k 點，正負號輪流。符號是 (−1)ᵏ · C(11, k) · C(34 − 6k, 10)。</p>
+  </div>
+  <div class="qw"><div class="w" id="w5">
+    <h4>骰子越多，分布越像鐘形</h4>
+    <p class="sub">每一條的高度是那個總和的機率。最後一步紅色的就是 35。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 少一顆</button><button type="button" data-a="next">多一顆 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="g5h"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>全部情況共 6¹¹ 種。要求 x₁ + … + x₁₁ = 35，1 ≤ xᵢ ≤ 6 的整數解個數。</p>
+    <p>令 yᵢ = xᵢ − 1，變成 y₁ + … + y₁₁ = 24，0 ≤ yᵢ ≤ 5。</p>
+    <p>若指定 k 個 yᵢ ≥ 6，先各拿走 6，剩 24 − 6k，解數是 C(34 − 6k, 10)。由排容原理：</p>
+    <div class="scroll"><table class="t">
+      <tr><th>k</th><th>式子</th><th>值</th></tr>
+      <tr><td>0</td><td>C(34,10)</td><td>+131,128,140</td></tr>
+      <tr><td>1</td><td>11 · C(28,10)</td><td>−144,354,210</td></tr>
+      <tr><td>2</td><td>55 · C(22,10)</td><td>+35,565,530</td></tr>
+      <tr><td>3</td><td>165 · C(16,10)</td><td>−1,321,320</td></tr>
+      <tr><td>4</td><td>330 · C(10,10)</td><td>+330</td></tr>
+      <tr class="cur"><td>合計</td><td></td><td>21,018,470</td></tr>
+    </table></div>
+    <p style="margin-top:12px">機率 = <span class="box m">21,018,470 ÷ 6¹¹ ≈ 0.0579</span></p>
+    <div class="keys">
+      <p><b class="k">考場寫法</b>沒有計算機，可以把答案留成 [C(34,10) − 11·C(28,10) + 55·C(22,10) − 165·C(16,10) + 330·C(10,10)] ÷ 6¹¹，過程完整最重要。</p>
+      <p><b class="k">生成函數寫法</b>這個數字也是 (x + x² + … + x⁶)¹¹ 展開後 x³⁵ 的係數，展開計算完全一樣。</p>
+      <p><b class="x">常見錯誤</b>忘了每顆至少 1 點，直接用 C(45, 10)；或只扣一次沒有加回來。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q6 -->
+<section class="q" id="q6">
+  <div class="qh"><h3>第 6 題</h3><span class="tag">非齊次遞迴關係</span><span class="flag">印錯</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">解 aₙ₊₂ − 4aₙ₊₁ + 3aₙ = −360，n ≥ 0，a₀ = 3000，<b>a₀</b> = 3300。<br>（a₀ 不能同時是兩個值，第二個應該是 <b>a₁ = 3300</b>。）</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>遞迴關係</b>：每一項用前面幾項算出來。「解」它就是找到直接代 n 就能算的公式。</li>
+      <li>答案分兩塊相加：<b>齊次解</b>（把右邊當成 0 的解）+ <b>特解</b>（負責湊出右邊的 −360）。</li>
+      <li><b>齊次解</b>：猜 aₙ = rⁿ，代入得到特徵方程式 r² − 4r + 3 = 0，解出 r。每個 r 給一項 c·rⁿ。</li>
+      <li><b>特解</b>：右邊是常數，本來猜常數 A。但 <b>r = 1 已經是根</b>，代表常數會讓左邊變 0，所以要多乘一個 n，改猜 A·n。</li>
+      <li>最後用 a₀、a₁ 解出 c₁、c₂。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>右邊是常數時，先看 r = 1 是不是根：不是 → 猜 A；是一重根 → 猜 An；是二重根 → 猜 An²。</p>
+  </div>
+  <div class="qw"><div class="w" id="w6">
+    <h4>用公式和遞迴各算一次</h4>
+    <p class="sub">兩欄一樣就表示公式正確。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="scroll"><table class="t rec"></table></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>假設：</b>題目的 a₀ 重複出現，第二個應為 a₁ = 3300。</p>
+    <ol>
+      <li><b>齊次解：</b>r² − 4r + 3 = (r − 1)(r − 3) = 0，r = 1, 3。<br>aₙ⁽ʰ⁾ = c₁ + c₂·3ⁿ。</li>
+      <li><b>特解：</b>1 是特徵根，所以設 aₙ⁽ᵖ⁾ = A·n。代入：<br>A(n+2) − 4A(n+1) + 3An = −2A = −360，得 A = 180。</li>
+      <li><b>通解：</b>aₙ = c₁ + c₂·3ⁿ + 180n。</li>
+      <li><b>代初值：</b><br>n = 0：c₁ + c₂ = 3000<br>n = 1：c₁ + 3c₂ + 180 = 3300，即 c₁ + 3c₂ = 3120<br>相減得 2c₂ = 120，c₂ = 60，c₁ = 2940。</li>
+    </ol>
+    <p><span class="box m">aₙ = 2940 + 60·3ⁿ + 180n，n ≥ 0</span></p>
+    <p>驗算：a₂ = 2940 + 540 + 360 = 3840；由遞迴 4·3300 − 3·3000 − 360 = 3840 ✓</p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>說明為什麼特解要猜 An，並在最前面寫出 a₁ = 3300 的假設。</p>
+      <p><b class="x">常見錯誤</b>特解猜常數 A，代入得到 A − 4A + 3A = 0 = −360，矛盾，卡住。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q7 -->
+<section class="q" id="q7">
+  <div class="qh"><h3>第 7 題</h3><span class="tag">模反元素、輾轉相除法</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">用 Euclidean algorithm（輾轉相除法）在 Z₈₂ 裡求 [23]⁻¹。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>Z₈₂</b> 是只看「除以 82 的餘數」的世界，像時鐘走到 82 就歸零。</li>
+      <li><b>[23]⁻¹</b> 是 23 的反元素：找一個數 x，讓 23 × x 除以 82 餘 1。</li>
+      <li>只有和 82 <b>互質</b>（最大公因數是 1）的數才有反元素。</li>
+      <li><b>輾轉相除法</b>：一直用「除數 ÷ 餘數」，最後不是 0 的餘數就是最大公因數。</li>
+      <li>把過程<b>倒著代回去</b>，就能寫成 1 = 23 × s + 82 × t。除以 82 看餘數，82 × t 消失，剩 23 × s ≡ 1，s 就是答案。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先往下除到餘 1，再從最後一行往上代。每次只把「餘數」換掉，其他數字不要乘開。s 是負的就加 82。</p>
+  </div>
+  <div class="qw"><div class="w" id="w7">
+    <h4>先往下除，再往上代</h4>
+    <p class="sub">黃色是目前這一步。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="eu"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>輾轉相除：</b></p>
+    <pre>82 = 3 × 23 + 13
+23 = 1 × 13 + 10
+13 = 1 × 10 + 3
+10 = 3 × 3  + 1</pre>
+    <p>gcd(82, 23) = 1，所以反元素存在。</p>
+    <p><b>倒代回去：</b></p>
+    <pre>1 = 10 − 3 × 3
+  = 10 − 3(13 − 10)
+  = 4 × 10 − 3 × 13
+  = 4(23 − 13) − 3 × 13
+  = 4 × 23 − 7 × 13
+  = 4 × 23 − 7(82 − 3 × 23)
+  = 25 × 23 − 7 × 82</pre>
+    <p>兩邊取 mod 82：25 × 23 ≡ 1 (mod 82)，所以</p>
+    <p><span class="box m">[23]⁻¹ = [25]</span></p>
+    <p>驗算：23 × 25 = 575 = 7 × 82 + 1 ✓</p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>題目指定方法，所以一定要寫出除法過程和倒代過程。用猜的或用歐拉定理可能沒分。</p>
+      <p><b class="x">常見錯誤</b>倒代時正負號弄錯。最後乘回去驗算，十秒就能抓到。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- Q8 -->
+<section class="q" id="q8">
+  <div class="qh"><h3>第 8 題</h3><span class="tag">隔板法（重複組合）</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">c₁ + c₂ + c₃ + c₄ + c₅ = 37，每個 cᵢ ≥ 0，有多少組整數解？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>想成 <b>37 顆一樣的糖果分給 5 個人</b>，可以有人拿 0 顆。</li>
+      <li>把 37 顆糖排成一排，插入 <b>4 個隔板</b>，就切成 5 段，每段就是一個人拿到的數量。</li>
+      <li>兩個隔板相鄰，代表中間那個人拿 0 顆，這是允許的。</li>
+      <li>所以總共有 37 + 4 = 41 個位置，選 4 個放隔板：C(41, 4) 種。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>r 個相同的東西分給 n 個人、可以是 0 → C(r + n − 1, n − 1)。每人至少 1 個就先各發 1 個，再用同一個公式。</p>
+  </div>
+  <div class="qw"><div class="w" id="w8">
+    <h4>移動隔板看看</h4>
+    <p class="sub">41 個位置，4 個是隔板（紅色），其他是糖果。點任一顆糖果，離它最近的隔板會移過去。</p>
+    <div class="pick pre"><button type="button" data-r="1">隨機換一組</button><button type="button" data-r="2">把隔板放在一起</button></div>
+    <div class="stars"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>每一組非負整數解，對應到 37 個相同物品和 4 個隔板的一種排列：第 i 段的物品數就是 cᵢ。這個對應是一對一的，所以解的個數等於從 41 個位置選 4 個放隔板：</p>
+    <pre>C(37 + 5 − 1, 5 − 1) = C(41, 4)
+= (41 × 40 × 39 × 38) ÷ 24
+= 41 × 5 × 13 × 38</pre>
+    <p>= <span class="box m">101,270 組</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>說明為什麼是 41 選 4（物品 + 隔板的排列），不要只丟公式。</p>
+      <p><b class="k">手算技巧</b>40 × 39 ÷ 24 = 65，再算 41 × 65 × 38。</p>
+      <p><b class="x">常見錯誤</b>用 C(36, 4)，那是每個 cᵢ ≥ 1 的情況。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<footer class="band foot"><div class="wrap">
+  <p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。要注意的題目：第 6 題初始條件印錯（第二個 a₀ 應為 a₁），第 2 題省略了「證明」二字。</p>
+  <p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p>
+</div></footer>
+
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+
+
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',fmt=n=>n.toLocaleString('en-US');
+
+/* Q1 loops */
+try{
+  const root=$('#w1');let k='a';
+  const st=stepper(root,5,i=>{let h='',sum=0;
+    for(let r=1;r<=5;r++){const c=k==='a'?r:r*r;if(r<=i+1)sum+=c;h+=`<div class="tr${r-1===i?' cur':''}${r-1>i?' fut':''}"><span>i = ${r}</span><div>${'<i></i>'.repeat(c)}</div><b>${c}</b></div>`}
+    $('.tri',root).innerHTML=h;const n=i+1,c=k==='a'?n:n*n;
+    $('.msg',root).textContent=`i = ${n}：內圈跑 ${c} 次，累計 ${sum}。公式 `+(k==='a'?`${n} × ${n+1} ÷ 2 = ${sum}`:`${n} × ${n+1} × ${2*n+1} ÷ 6 = ${sum}`)+'，一樣。'+(i===4?(k==='a'?'把 5 換成 567 就是 161,028。':'把 5 換成 567 就是 60,922,260。'):'')});
+  swBind(root,x=>{k=x;st.setCount(5)});
+}catch(e){console.error(e)}
+
+/* Q2 smallest divisor */
+try{
+  const root=$('#w2');
+  const show=n=>{const D=[];for(let d=2;d<=n;d++)if(n%d===0)D.push(d);const pr=d=>{for(let i=2;i*i<=d;i++)if(d%i===0)return false;return true};
+    $('.chips',root).innerHTML=D.map((d,i)=>`<span style="${i===0?'background:var(--hl);color:var(--onhl);border-color:var(--hl)':pr(d)?'color:var(--blue);border-color:var(--blue)':''}"><em>${d}</em></span>`).join('');
+    $('.msg',root).textContent=`${n} 大於 1 的最小因數是 ${D[0]}，它是質數。如果 ${D[0]} 還能拆成更小的 a × b，a 也會是 ${n} 的因數，那最小的就不會是 ${D[0]} 了。`};
+  swBind(root,x=>show(+x));show(91);
+}catch(e){console.error(e)}
+
+/* Q3 pigeonhole */
+try{
+  const root=$('#w3');let S=new Set([6,7,8,9,10,11,12]);const odd=x=>{while(x%2===0)x/=2;return x};
+  function draw(){let h='';[1,3,5,7,9,11].forEach(m=>{const N=[];for(let x=m;x<=12;x*=2)N.push(x);const c=N.filter(x=>S.has(x)).length;
+      h+=`<div class="cg${c>1?' bad':c?' one':''}"><small>奇數部分 ${m}</small><div>${N.map(x=>`<button type="button" data-n="${x}" class="${S.has(x)?'on':''}" aria-pressed="${S.has(x)}">${x}</button>`).join('')}</div></div>`});
+    $('.cage',root).innerHTML=h;
+    const A=[...S].sort((a,b)=>a-b),hit=[];A.forEach((x,i)=>A.slice(i+1).forEach(y=>{if(odd(x)===odd(y))hit.push(`${x} | ${y}`)}));
+    const other=[];A.forEach((x,i)=>A.slice(i+1).forEach(y=>{if(y%x===0&&odd(x)!==odd(y))other.push(`${x} | ${y}`)}));
+    $('.msg',root).textContent=`選了 ${A.length} 個。`+(hit.length?`同一籠的有 ${hit.join('、')}，有整除關係。`:other.length?`沒有同籠，但 ${other.join('、')} 也是整除。`:'目前任兩個都不整除。')+(A.length>=7?'只有 6 個籠子，選 7 個一定會有兩個同籠。':A.length===6&&!hit.length&&!other.length?'6 個是極限，再多選一個一定會撞。':'')}
+  $('.cage',root).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;S.has(n)?S.delete(n):S.add(n);draw();const f=$(`button[data-n="${n}"]`,root);f&&f.focus()});
+  $('.pre',root).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S=new Set(b.dataset.s?b.dataset.s.split(',').map(Number):[]);draw()});
+  draw();
+}catch(e){console.error(e)}
+
+/* Q4 strings */
+try{
+  const root=$('#w4');
+  stepper(root,7,i=>{const L=i+2,f=L-2,c=f?5**f:0;let s=0;for(let j=1;j<=f;j++)s+=5**j;
+    $('.slots',root).innerHTML=Array.from({length:8},(_,j)=>`<div class="sl${j<2?' has':j<L?' put':' off'}"><small>${j+1}</small><b>${j===0?'x':j===1?'y':j<L?'5':''}</b></div>`).join('');
+    $('.c1',root).textContent=fmt(c);$('.c2',root).textContent=fmt(s);
+    $('.msg',root).textContent=f===0?'長度 2：只有 xy 自己。真前綴不能等於整個字串，所以不算，0 個。':`長度 ${L}：後面 ${f} 格，每格 5 種選擇 → 5${SUPD[f]} = ${fmt(c)} 個。累計 ${fmt(s)}。`+(i===6?'這就是答案。':'')});
+}catch(e){console.error(e)}
+
+/* Q5 dice */
+try{
+  const root=$('#w5'),box=$('.g5h',root);let cur=10;const D=[[1]];/* D[k][s]=ways */
+  for(let k=1;k<=11;k++){const a=[];D[k-1].forEach((c,s)=>{for(let f=1;f<=6;f++)a[s+f]=(a[s+f]||0)+c});for(let s=0;s<a.length;s++)a[s]=a[s]||0;D.push(a)}
+  function draw(i){cur=i;const k=i+1,a=D[k],tot=6**k,lo=k,hi=6*k,mx=Math.max(...a),w=Math.max(280,Math.min(760,box.clientWidth||340)),H=190,bw=(w-20)/(hi-lo+1);let g='';
+    for(let s=lo;s<=hi;s++){const h=a[s]/mx*130,x=10+(s-lo)*bw;g+=`<rect x="${x+bw*.1}" y="${165-h}" width="${bw*.8}" height="${h}" fill="var(--${k===11&&s===35?'red':'blue'})" ${k===11&&s!==35?'opacity=".45"':''}/>`}
+    const tx=(s,t,c)=>`<text x="${10+(s-lo+.5)*bw}" y="${t?22:184}" text-anchor="middle" class="dk${c||' mu'}">${t||s}</text>`;
+    g+=`<line x1="8" x2="${w-8}" y1="165" y2="165" stroke="var(--mute)"/>`+tx(lo)+tx(hi);if(k===11)g+=`<text x="${10+(35-lo+.5)*bw}" y="184" text-anchor="middle" class="dk" style="fill:var(--red)">35</text>`;
+    box.innerHTML=`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${k} 顆骰子的總和分布">${g}</svg>`;
+    $('.msg',root).textContent=k===11?`11 顆：總和從 11 到 66，中間是 38.5。總和 35 有 ${fmt(a[35])} 種，除以 6¹¹ = ${fmt(tot)}，約 ${(a[35]/tot*100).toFixed(2)}%。`:`${k} 顆骰子：總和從 ${lo} 到 ${hi}，共 ${fmt(tot)} 種情況。`}
+  stepper(root,11,draw);let pw=box.clientWidth;new ResizeObserver(()=>{if(box.clientWidth!==pw){pw=box.clientWidth;draw(cur)}}).observe(box);
+}catch(e){console.error(e)}
+
+/* Q6 recurrence */
+try{
+  const root=$('#w6');const a=[3000,3300];for(let i=0;i<4;i++)a.push(4*a[i+1]-3*a[i]-360);
+  stepper(root,6,i=>{
+    $('.rec',root).innerHTML='<tr><th>n</th><th>遞迴算</th><th>2940 + 60·3ⁿ + 180n</th></tr>'+a.map((v,n)=>`<tr class="${n===i?'cur':''}"${n>i?' style="opacity:.25"':''}><td>${n}</td><td>${fmt(v)}</td><td>${n>i?'':fmt(2940+60*3**n+180*n)}</td></tr>`).join('');
+    $('.msg',root).textContent=i<2?`a${'₀₁'[i]} = ${fmt(a[i])} 是題目給的。公式：2940 + ${60*3**i} + ${180*i} = ${fmt(a[i])} ✓`:`遞迴：4 × ${fmt(a[i-1])} − 3 × ${fmt(a[i-2])} − 360 = ${fmt(a[i])}。公式：2940 + ${fmt(60*3**i)} + ${180*i} = ${fmt(2940+60*3**i+180*i)} ✓`});
+}catch(e){console.error(e)}
+
+/* Q7 Euclid */
+try{
+  const root=$('#w7');
+  const L=[['往下除',null],['82 = 3 × 23 + 13','82 除以 23，商 3 餘 13。'],['23 = 1 × 13 + 10','換 23 除以 13，餘 10。'],['13 = 1 × 10 + 3','13 除以 10，餘 3。'],['10 = 3 × 3 + 1','10 除以 3，餘 1。最大公因數是 1，反元素存在。'],['往上代',null],['1 = 10 − 3 × 3','把最後一行移項，1 單獨放一邊。'],['1 = 4 × 10 − 3 × 13','把 3 換成 13 − 10：10 − 3(13 − 10) = 4 × 10 − 3 × 13。'],['1 = 4 × 23 − 7 × 13','把 10 換成 23 − 13：4(23 − 13) − 3 × 13 = 4 × 23 − 7 × 13。'],['1 = 25 × 23 − 7 × 82','把 13 換成 82 − 3 × 23：4 × 23 − 7 × 82 + 21 × 23 = 25 × 23 − 7 × 82。23 前面的 25 就是反元素。']];
+  const idx=L.map((l,i)=>l[1]?i:-1).filter(i=>i>=0);
+  stepper(root,idx.length,i=>{$('.eu',root).innerHTML=L.map((l,j)=>l[1]===null?`<div class="hd">${l[0]}</div>`:`<div class="${j===idx[i]?'cur':''}"${j>idx[i]?' style="opacity:.2"':''}>${l[0].replace('25','<u>25</u>')}</div>`).join('');$('.msg',root).textContent=L[idx[i]][1]});
+}catch(e){console.error(e)}
+
+/* Q8 stars and bars */
+try{
+  const root=$('#w8');let B=[8,17,24,33];
+  function draw(){const s=new Set(B);$('.stars',root).innerHTML=Array.from({length:41},(_,i)=>s.has(i)?'<span class="bar" aria-label="隔板"></span>':`<button type="button" data-i="${i}" aria-label="位置 ${i+1}"></button>`).join('');
+    const p=[-1,...B,41],c=p.slice(1).map((v,i)=>v-p[i]-1);$('.msg',root).textContent=`${c.map((v,i)=>`c${'₁₂₃₄₅'[i]} = ${v}`).join('，')}。${c.join(' + ')} = ${c.reduce((a,b)=>a+b)}。每一種隔板位置剛好對應一組解。`}
+  $('.stars',root).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;let m=0;B.forEach((v,j)=>{if(Math.abs(v-i)<Math.abs(B[m]-i))m=j});B[m]=i;B.sort((a,b)=>a-b);draw()});
+  $('.pre',root).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='2')B=[10,11,12,13];else{const s=new Set();while(s.size<4)s.add(Math.floor(Math.random()*41));B=[...s].sort((a,b)=>a-b)}draw()});
+  draw();
+}catch(e){console.error(e)}
+}
+</script>
+</body>
+</html>

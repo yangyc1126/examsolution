@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>中山 110 計算機結構詳解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* answer-card + red/blue pen booklet, same system as the other papers */
+
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c20;--mute:#5e5b5c;--line:#ead8d5;--red:#c93222;--redbg:#fcefed;--blue:#1d4ed0;--bluebg:#ebf0ff;--hl:#ffd93b;--hlbg:#fff5c4;--lead:#26262b;--panel:#f7f5f4;--onhl:#1c1c20;--band:#c93222;--green:#2f8a62}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131315;--ink:#edebe7;--mute:#a7a3a1;--line:#3b3234;--red:#ff6d5b;--redbg:#2c1a18;--blue:#8eabff;--bluebg:#18203b;--hl:#e8c02b;--hlbg:#3a3216;--lead:#e9e6e1;--panel:#1d1c1e;--band:#a8301f;--green:#5cc595}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.m{font-size:.95em;white-space:nowrap}
+.box.m{white-space:normal}
+pre{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:26px;font-weight:900}
+p{margin:0 0 10px}
+.top{padding-bottom:20px}
+.topg{display:grid;gap:20px}
+.lead{font-size:17px;color:var(--mute);max-width:40em;margin-top:12px}
+.rules{display:grid;gap:6px;font-size:14px}
+.rules div{border-left:4px solid var(--red);padding:4px 12px;background:var(--redbg);border-radius:0 6px 6px 0}
+.rules b{color:var(--red);margin-right:6px}
+.hero{display:grid;gap:28px;padding-top:8px}
+@media(min-width:900px){.topg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card{border:2px solid var(--red);border-radius:8px;scroll-margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.card-h span{font-size:13px;font-weight:500}
+.card h4{margin:2px 0 4px;color:var(--red);font-size:14px;line-height:1.35}
+.csec{padding:8px 12px 10px}
+.csec+.csec{border-top:1.5px solid var(--red)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none;border-radius:4px}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--redbg)}
+.n{width:22px;flex:none;text-align:right;font:700 14px/1.6 "JetBrains Mono",monospace;color:var(--red)}
+.at{font:500 13.5px/1.6 "JetBrains Mono","Noto Sans TC",monospace;flex:1}
+.at i{font-style:normal;color:var(--red);font-weight:700;margin-right:2px}
+.tfs{display:flex;flex-wrap:wrap;gap:6px}
+.tfm{display:inline-flex;align-items:center;gap:3px}
+.tfm i{font:700 13px "JetBrains Mono",monospace;color:var(--red);font-style:normal}
+.bub{flex:none;width:22px;height:26px;border:1.5px solid var(--red);border-radius:50%;display:inline-grid;place-items:center;font:500 13px/1 "JetBrains Mono",monospace;color:var(--red)}
+.bub.on{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.bub.alt{background:repeating-linear-gradient(135deg,var(--hl) 0 3px,transparent 3px 6px);border-color:var(--lead);color:var(--ink);border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend .bub{width:16px;height:20px;vertical-align:middle;margin-right:4px}
+.cheat h2{font-size:24px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0;font-size:15px;align-items:baseline}
+.cs dt{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);white-space:nowrap}
+.cs dd{margin:0;line-height:1.55}
+.cs dd small{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.part{background:var(--band);color:#fff}
+.part h2{font-size:clamp(26px,3.4vw,38px)}
+.part p{margin:6px 0 0;opacity:.92;max-width:52em}
+.q{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "a" "w" "b";padding-block:40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.q.nw{grid-template-areas:"h" "a" "b"}
+@media(min-width:900px){.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "w w" "a b"}.q.nw{grid-template-areas:"h h" "a b"}}
+.qh{grid-area:h;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qh .tag{font-size:15px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:2px 12px}
+.qh .pts{margin-left:auto;font:700 14px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.qa{grid-area:a}.qb{grid-area:b}.qw{grid-area:w}
+.qq{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.qq ol{margin:4px 0 0;padding-left:1.4em}
+.concept{background:var(--panel);border-radius:10px;padding:14px 16px;margin:12px 0}
+.concept h4{margin:0 0 6px;font-size:16px}
+.concept ul,.concept ol{margin:0;padding-left:1.3em}
+.concept li{margin-bottom:5px}
+.tip{background:var(--hlbg);border-radius:8px;padding:10px 14px;margin-top:12px}
+.tip b{margin-right:8px}
+.ans{border:1.5px solid var(--blue);border-radius:12px;padding:14px 16px}
+.ans>h4{margin:0 0 8px;color:var(--blue);font-size:17px}
+.ans h5{margin:14px 0 4px;font-size:16px;color:var(--blue)}
+.ans h5:first-of-type{margin-top:4px}
+.ans ol,.ans ul{margin:0 0 8px;padding-left:1.3em}
+.ans li{margin-bottom:4px}
+.box{display:inline-block;white-space:normal;max-width:100%;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;color:var(--blue);margin:2px 0}
+.keys{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px}
+.keys p{margin:0 0 4px}
+.keys b.k{color:var(--blue)}
+.keys b.x{color:var(--red)}
+.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opts>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.mk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px "JetBrains Mono",monospace;border:2px solid}
+.ok .mk{color:var(--blue);border-color:var(--blue)}
+.no .mk{color:var(--red);border-color:var(--red)}
+.ok{background:var(--bluebg)}
+.en{font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.5;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.v{font-weight:700;margin-right:6px}
+.ok .v{color:var(--blue)}
+.no .v{color:var(--red)}
+.opts p:last-child{margin:0}
+.w{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.w h4{margin:0 0 4px;font-size:17px}
+.w .sub{font-size:14px;color:var(--mute);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl .sn{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+button{font:500 14px "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.msg{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);margin:12px 0 0}
+.opl{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--red);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}
+.mx td,.mx th{padding:5px 9px;text-align:right;min-width:38px;transition:background .25s}
+.mx th{font-size:13px;color:var(--mute);font-weight:500;text-align:center;border-bottom:1px dashed var(--line)}
+.mx tr.hl td{background:var(--hlbg)}
+.mx td.pv,.mx th.pv{background:var(--bluebg);color:var(--blue);font-weight:700}
+.mx th.fr{color:var(--red);font-weight:700}
+.mx td.piv{outline:2px solid var(--blue);outline-offset:-3px;border-radius:50%}
+.mx td.vr{border-left:1.5px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){.mx td{transition:none}}
+.mat{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;padding:2px 6px;font:500 14px/1.5 "JetBrains Mono",monospace;gap:0 12px;text-align:right;margin:4px 4px}
+.mats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto}
+.vb svg{display:block;touch-action:pan-y}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.axl{font:700 14px "JetBrains Mono",monospace;fill:var(--mute)}
+.pl{fill:var(--bluebg);stroke:var(--blue);stroke-width:1;stroke-opacity:.5;opacity:.85}
+.vec{stroke-width:3;fill:none!important}
+.vb .lab{font:700 14px "JetBrains Mono","Noto Sans TC",monospace}
+.cB{stroke:var(--blue);fill:var(--blue)}.tB{fill:var(--blue)}
+.cR{stroke:var(--red);fill:var(--red)}.tR{fill:var(--red)}
+.cG{stroke:var(--green);fill:var(--green)}.tG{fill:var(--green)}
+.cI{stroke:var(--ink);fill:var(--ink)}.tI{fill:var(--ink)}
+.dash{stroke-dasharray:6 5}
+.slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.slide input{flex:1;accent-color:var(--red);min-height:32px}
+.eu{font:500 15px/1.6 "JetBrains Mono","Noto Sans TC",monospace;display:grid;gap:4px}
+.eu div{padding:4px 10px;border-radius:6px;border-left:3px solid transparent}
+.eu div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.eu div.hd{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--red);font-size:14px;padding-bottom:0}
+.eu u{text-decoration:none;color:var(--blue);font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pbox{border:2px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;gap:6px;justify-items:center;transition:border-color .2s,background .2s}
+.pbox.full{border-color:var(--blue);background:var(--bluebg)}
+.pbox small{font-size:13px;color:var(--mute)}
+.pbox button{width:100%;max-width:60px;padding:4px 0;font:700 16px "JetBrains Mono",monospace;min-height:40px}
+.cnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.cnt b{font:700 22px "JetBrains Mono",monospace;color:var(--red);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips span{font:500 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips span em{font-style:normal;font-weight:700}
+.g1 em{color:var(--blue)}.g2 em{color:var(--red)}
+.chips.g1 span{border-color:var(--blue)}.chips.g2 span{border-color:var(--red)}
+.ghd{font-size:14px;font-weight:700;margin-top:6px}
+table.t{border-collapse:collapse;font-size:14px;width:100%}
+.t th,.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t .hl{background:var(--hlbg);font-weight:700}
+.ge{stroke-width:2.2}
+.ge.g{stroke:var(--blue)}
+.ge.c{stroke:var(--red);stroke-dasharray:5 4}
+.gnode circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.gnode text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.back{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:5}
+.foot{font-size:13px;color:var(--mute)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--red);font-weight:700;text-decoration:none}
+
+.bubs{display:flex;gap:4px;flex:none}
+.row .tp{font-size:13px;color:var(--mute);line-height:1.5;padding-top:2px;flex:1}
+.flag{display:inline-block;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.flag.alt{background:var(--hl);color:var(--onhl)}
+.qh .flag{font-size:14px;padding:2px 8px}
+.qh .bubs .bub{width:26px;height:30px;font-size:14px}
+.dq{background:var(--hlbg)}
+.dq .mk{color:var(--onhl);border-color:var(--hl);background:var(--hl)}
+.dq .v{color:var(--ink)}
+.code{font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border-radius:10px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.code div{padding:0 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.code div.cur{background:var(--hlbg);border-left-color:var(--red)}
+.code div.dim{opacity:.38}
+.code .cm{color:var(--mute)}
+.code .ok{color:var(--blue);font-weight:700}
+.code .bad{color:var(--red);font-weight:700;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.code div{transition:none}}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:8px 0}
+.bits span{display:grid;place-items:center;height:34px;border-radius:4px;font:700 14px "JetBrains Mono",monospace;border:1.5px solid var(--line);transition:background .2s}
+.bits .s{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.bits .e{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.bits .f{background:var(--hlbg);border-color:var(--hl)}
+.bits .off{opacity:.25}
+.bitl{display:grid;grid-template-columns:1fr 5fr 10fr;gap:2px;font-size:13px;color:var(--mute);text-align:center}
+.vecs{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0}
+.vecs b{color:var(--blue)}
+table.t td.ok{color:var(--blue);font-weight:700}
+table.t td.no{color:var(--red);font-weight:700}
+table.t tr.cur td{background:var(--hlbg)}
+table.t tr.done td{color:var(--mute)}
+.svgw svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .25s,stroke .25s}
+.gn text{font:700 15px "JetBrains Mono",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.gn.vis circle{fill:var(--bluebg);stroke:var(--blue)}
+.gn.cur circle{fill:var(--hl);stroke:var(--ink)}
+.gn.ap circle{fill:var(--redbg);stroke:var(--red);stroke-width:3}
+.gn .tag2{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.ed{stroke:var(--line);stroke-width:2;fill:none}
+.ed.tree{stroke:var(--blue);stroke-width:3.5}
+.ed.back{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.ed.hot{stroke:var(--hl);stroke-width:5}
+.ew{font:700 13px "JetBrains Mono",monospace;fill:var(--mute)}
+.ew.neg{fill:var(--red)}
+.gantt rect.P1{fill:var(--blue)}
+.gantt rect.P2{fill:var(--red)}
+.gantt rect.P3{fill:var(--hl)}
+.gantt text{font:700 12px "JetBrains Mono",monospace}
+.gantt .lbl{fill:var(--ink)}
+.gantt .tick{fill:var(--mute);font-weight:500}
+.gantt .dl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+.gantt .now{stroke:var(--red);stroke-width:2}
+.wire{stroke-width:3;fill:none;stroke:var(--mute)}
+.wire.h{stroke:var(--red)}
+.wire.l{stroke:var(--blue)}
+.gate{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ckt text{font:700 13px "JetBrains Mono",monospace;fill:var(--ink)}
+.ckt .v1{fill:var(--red)}.ckt .v0{fill:var(--blue)}
+.cmp2{display:grid;gap:10px}
+@media(min-width:600px){.cmp2{grid-template-columns:1fr 1fr}}
+.vt{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.vt h5{margin:0 0 6px;font-size:14px}
+.vt .code{margin:4px 0;font-size:13px}
+.out{font:700 15px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px;min-height:40px;overflow-x:auto;white-space:pre}
+.inrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.inrow input[type=text],.inrow input[type=number]{font:500 15px "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:110px;min-height:40px}
+
+.card .n{width:30px}
+.opth{font-weight:700;margin:14px 0 8px;color:var(--red)}
+.opth:first-child{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick button{min-width:44px}
+.trc{display:grid;gap:4px;font-size:15px;margin:10px 0 0;padding-left:1.4em}
+.trc li.cur{background:var(--hlbg);border-radius:6px}
+.trc li.fut{opacity:.3}
+.strr{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px;font:700 13px "JetBrains Mono",monospace;text-align:center}
+.strr span{padding:3px 0;border-radius:3px}
+.strr .ix{color:var(--mute);font-weight:500;font-size:11px}
+.strr .pre{background:var(--bluebg);color:var(--blue)}
+.strr .suf{background:var(--redbg);color:var(--red)}
+.strr .both{background:linear-gradient(var(--bluebg) 50%,var(--redbg) 50%)}
+.strr .fv{font-size:12px}
+.strr .ask{outline:2px solid var(--hl);outline-offset:-1px}
+.g5 .ed{stroke:var(--mute);opacity:.7}
+.g5 .ed.tree{stroke:var(--blue);opacity:1}
+.strr .cur{background:var(--hl);color:var(--onhl)}
+
+/* nsysu-110-sw widgets */
+.svgw svg{max-width:460px;margin:0 auto}
+.g2 svg,.g3 svg{display:block;margin:0 auto;max-width:100%}
+.dk{font:700 14px "JetBrains Mono","Noto Sans TC",monospace;fill:var(--ink)}
+.dk.mu{font-weight:500;font-size:13px;fill:var(--mute)}
+.keys b.k,.keys b.x{margin-right:8px}
+.tip b~b{margin-right:0}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.gn.cur text{fill:var(--onhl)}
+.fdg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px}
+.fdt{border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.fdt h5{margin:0 0 6px;font-size:15px}
+.fd{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 8px;border-radius:6px;border:1.5px solid transparent}
+.fd b{font:700 14px "JetBrains Mono",monospace;color:var(--mute)}
+.fd.pp span{color:var(--blue);font-weight:700}
+.fd.off{opacity:.45}
+.fd.new{background:var(--hlbg);border-color:var(--hl)}
+.none{color:var(--mute);font-size:14px;margin:0}
+.pipe{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:10px;max-width:640px;border:2px solid var(--blue);border-radius:99px;padding:6px 18px;background:var(--bluebg);font-size:14px}
+.pipe b{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--blue);white-space:pre}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;min-height:60px}
+.chain i{font-style:normal;color:var(--mute)}
+.bx{display:grid;justify-items:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;line-height:1.4}
+.bx small{font:500 13px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute)}
+.bx.in{border-color:var(--ink)}
+.bx.da{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.frs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px}
+.fr{border:2px solid var(--line);border-radius:10px;padding:10px 6px;display:grid;gap:2px;justify-items:center;text-align:center}
+.fr small{font-size:13px;color:var(--mute);line-height:1.4}
+.fr b{font:700 16px/1.5 "JetBrains Mono","Noto Sans TC",monospace}
+.fr.hit{border-color:var(--blue);background:var(--bluebg)}
+.fr.miss{border-color:var(--red);background:var(--redbg)}
+.fr.lock{border-style:dashed}
+.br{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px;max-width:520px}
+.br.fut{opacity:.2}
+.bl{font:700 13px "JetBrains Mono","Noto Sans TC",monospace}
+.bb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.bb i{font:500 15px/30px "JetBrains Mono",monospace;text-align:center;border:1.5px solid var(--line);border-radius:5px;color:var(--mute)}
+.bb i.one{font-weight:700;color:var(--blue);border-color:var(--blue);background:var(--bluebg)}
+.bb i.one.now{background:var(--hl);color:var(--onhl);border-color:var(--hl)}
+.xr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:48px}
+.xr span{display:grid;place-items:center;min-width:32px;height:38px;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;font:700 17px "JetBrains Mono",monospace;transition:opacity .2s}
+.xr i{font:500 14px "JetBrains Mono",monospace;color:var(--mute)}
+.xr .gone{opacity:.28;text-decoration:line-through}
+.xr .gone.now{opacity:1;background:var(--redbg);border-color:var(--red);color:var(--red)}
+.xr .keep{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ht{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.ht{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.sl{border:1.5px solid var(--line);border-radius:7px;text-align:center;padding:3px 0 6px}
+.sl small{display:block;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.sl b{display:block;min-height:26px;font:700 17px/26px "JetBrains Mono",monospace}
+.sl.has{border-color:var(--blue);background:var(--bluebg)}
+.sl.hit{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.sl.put{border-color:var(--hl);background:var(--hl);color:var(--onhl)}
+.sl.put small{color:var(--onhl)}
+@media (prefers-reduced-motion:reduce){.xr span{transition:none}}
+
+/* nsysu-110 math + hw widgets */
+.tri{display:grid;gap:5px;max-width:560px}
+.tr{display:grid;grid-template-columns:52px minmax(0,1fr) 30px;gap:8px;align-items:center;font:500 14px "JetBrains Mono",monospace;padding:2px 4px;border-radius:6px}
+.tr div{display:flex;gap:2px}
+.tr div i{height:16px;flex:0 1 16px;background:var(--blue);border-radius:2px}
+.tr b{text-align:right}
+.tr.cur{background:var(--hlbg)}.tr.fut{opacity:.18}
+.cage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cg{border:2px solid var(--line);border-radius:10px;padding:8px}
+.cg small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.cg div{display:flex;flex-wrap:wrap;gap:5px}
+.cg button{min-width:40px;padding:4px 0;flex:0 0 40px;font:700 15px "JetBrains Mono",monospace}
+.cg.one{border-color:var(--blue);background:var(--bluebg)}
+.cg.bad{border-color:var(--red);background:var(--redbg)}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:520px}
+.slots .off{opacity:.3}
+.stars{display:flex;flex-wrap:wrap;gap:4px 3px;max-width:820px}
+.stars button{width:24px;height:34px;min-height:34px;padding:0;border:0;background:radial-gradient(circle,var(--blue) 0 7px,transparent 7.5px)}
+.stars button:hover{background:radial-gradient(circle,var(--ink) 0 8px,transparent 8.5px)}
+.stars .bar{width:24px;height:34px;background:linear-gradient(90deg,transparent 9px,var(--red) 9px 15px,transparent 15px)}
+.g5h svg,.g2c svg{display:block;margin:0 auto;max-width:100%}
+.bx.mi{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.frs.two{grid-template-columns:1fr 1fr}
+.lanes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:340px;margin-bottom:14px}
+.lanes i{height:20px;border-radius:4px;border:1.5px solid var(--line)}
+.lanes i.on{background:var(--blue);border-color:var(--blue)}
+.lanes i.x{background:var(--panel)}
+.wf{display:grid;gap:4px;max-width:640px}
+.wf div{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px;padding:3px 6px;border-radius:6px}
+.wf div.cur{background:var(--hlbg)}.wf div.fut{opacity:.22}
+.wf u{display:block;height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
+.wf u i{display:block;height:100%;background:var(--blue)}
+.wf b{font:700 14px "JetBrains Mono",monospace;text-align:right}
+.segs{display:flex;gap:2px;margin:4px 0 12px;max-width:760px}
+.segs div{min-width:26px;display:grid;justify-items:center;padding:6px 0;border:1.5px solid var(--line);border-radius:6px;text-align:center;overflow:hidden}
+.segs b{font:700 16px/1.3 "JetBrains Mono",monospace}
+.segs span{font-size:13px;line-height:1.3}
+.sb{background:var(--bluebg);border-color:var(--blue)!important;color:var(--blue)}
+.sr{background:var(--redbg);border-color:var(--red)!important;color:var(--red)}
+.sy{background:var(--hlbg);border-color:var(--hl)!important;min-width:44px!important}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap topg">
+    <div>
+      <a class="home" href="../">← 詳解櫃</a>
+      <h1>中山 110 計算機結構</h1>
+      <p class="lead">資工系碩士班甲組、乙組。快取、TLB、多核心、GPU、記憶體階層設計，每題從零講起。第 4 題題目很長而且有模糊的地方，這裡把每個假設都寫清楚。</p>
+    </div>
+    <div class="rules">
+      <div><b>題型</b>4 大題，共 100 分，考 100 分鐘。第 1 題選擇 10 分、第 2 題 30 分、第 3 題 20 分、第 4 題 40 分。</div>
+      <div><b>選擇題</b>考卷要求<b>對你沒選的選項寫出理由</b>。只寫答案不夠，錯的三個都要解釋。</div>
+      <div><b>計算機</b>不可以使用。時間先換成 cycle，數字會好算很多。</div>
+      <div><b>爭議</b>4.1 的 page table 和 4.3 的 miss rate 有不同解讀，作答時先寫假設。</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap hero">
+    <div>
+      <div class="card" id="card">
+        <div class="card-h">答案卡 <span>點任一列看詳解</span></div>
+        <div class="csec"><h4>選擇題（1）</h4>
+          <a class="row" href="#q11"><span class="n">1.1</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub on">c</span><span class="bub">d</span></span><span class="tp">定址位元數</span></a>
+          <a class="row" href="#q12"><span class="n">1.2</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub on">c</span><span class="bub">d</span></span><span class="tp">TLB miss</span></a>
+          <a class="row" href="#q13"><span class="n">1.3</span><span class="bubs"><span class="bub on">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub">d</span></span><span class="tp">Snoopy 協定</span></a>
+          <a class="row" href="#q14"><span class="n">1.4</span><span class="bubs"><span class="bub">a</span><span class="bub on">b</span><span class="bub">c</span><span class="bub">d</span></span><span class="tp">cache miss 種類</span></a>
+          <a class="row" href="#q15"><span class="n">1.5</span><span class="bubs"><span class="bub">a</span><span class="bub">b</span><span class="bub">c</span><span class="bub on">d</span></span><span class="tp">快取設計</span></a>
+        </div>
+        <div class="csec"><h4>計算與設計（2–4）</h4>
+          <a class="row" href="#q2"><span class="n">2.1</span><span class="at">CPI = 11</span></a>
+          <a class="row" href="#q2"><span class="n">2.2</span><span class="at">speedup = 1.25</span></a>
+          <a class="row" href="#q3"><span class="n">3</span><span class="at">57.12 GFLOP/s</span></a>
+          <a class="row" href="#q41"><span class="n">4.1</span><span class="at">page table 1290、L1 TLB 430、L2 TLB 860 bits <span class="flag alt">假設</span></span></a>
+          <a class="row" href="#q42"><span class="n">4.2</span><span class="at"><i>a</i>108,544 bits　<i>b</i>212,992 bits</span></a>
+          <a class="row" href="#q43"><span class="n">4.3</span><span class="at">建議 Policy 3：兩層，L1、L2 都用 2-way <span class="flag alt">假設</span></span></a>
+        </div>
+      </div>
+      <div class="legend"><span><span class="bub on">c</span>答案</span><span><span class="flag alt">假設</span>題目有模糊處，先寫假設再作答</span></div>
+    </div>
+    <aside class="cheat">
+      <h2>入門小抄</h2>
+      <p>這份考卷會用到的名詞，括號是題號。</p>
+      <dl class="cs">
+        <dt>bit / byte</dt><dd>一個 0 或 1 是 1 bit；8 bits = 1 byte<small>（全部）</small></dd>
+        <dt>word</dt><dd>CPU 一次處理的資料大小。1.1 是 8 bytes，第 4 題是 4 bytes<small>（1、4）</small></dd>
+        <dt>cache</dt><dd>快取：放在 CPU 旁邊、又小又快的記憶體<small>（1、2、4）</small></dd>
+        <dt>hit / miss</dt><dd>要的資料在快取裡 / 不在<small>（1、2、4）</small></dd>
+        <dt>n-way</dt><dd>每一組（set）有 n 個位子，資料可以放其中任一個<small>（1、4）</small></dd>
+        <dt>tag</dt><dd>標籤：記錄「這格放的是哪個位址的資料」<small>（1、4）</small></dd>
+        <dt>TLB</dt><dd>虛擬位址轉實體位址的小抄<small>（1、4）</small></dd>
+        <dt>CPI</dt><dd>平均一個指令要幾個時脈週期，越小越好<small>（2、4）</small></dd>
+        <dt>5 GHz</dt><dd>每秒 50 億個週期，一個週期 0.2 ns<small>（2、4）</small></dd>
+        <dt>speedup</dt><dd>加速比 = 舊時間 ÷ 新時間<small>（2）</small></dd>
+        <dt>SIMD</dt><dd>一個指令同時處理很多筆資料<small>（3）</small></dd>
+        <dt>GFLOP/s</dt><dd>每秒做幾個十億次浮點運算<small>（3）</small></dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="band part"><div class="wrap"><h2>第一大題　選擇題（1.1–1.5，10 分）</h2><p>每題 2 分，單選。考卷要求解釋沒選的選項，下面每個選項都附上可以直接抄的理由。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<section class="q nw" id="q11">
+  <div class="qh"><h3>1.1</h3><span class="tag">定址位元數</span><span class="bubs"><span class="bub on">c</span></span><span class="pts">2 分</span></div>
+  <div class="qa">
+    <p class="qq">記憶體 128 MB，一個 word 是 8 bytes。要能指到任何一個 <b>word</b>，至少需要幾個 bits？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>位址就是門牌號碼。n 個 bits 可以編出 2ⁿ 個不同的門牌。</li>
+      <li>1 MB = 2²⁰ bytes，所以 128 MB = 2⁷ × 2²⁰ = 2²⁷ bytes。</li>
+      <li>一個 word 8 = 2³ bytes。以 word 為單位編號，共 2²⁷ ÷ 2³ = 2²⁴ 個門牌 → 24 bits。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>先看清楚「一個門牌管多大」。問 word 就要先除以 word 大小；問 byte 才是 27。</p>
+  </div>
+  <div class="qb"><ul class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">8 bits</p><p><b class="v">不選</b>只能編 2⁸ = 256 個 word，遠遠不夠。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">16 bits</p><p><b class="v">不選</b>只能編 2¹⁶ = 65,536 個 word，也就是 512 KB，不夠。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">24 bits</p><p><b class="v">選</b>2²⁷ ÷ 2³ = 2²⁴ 個 word，剛好 24 bits。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">32 bits</p><p><b class="v">不選</b>夠用，但題目問「至少」，24 就夠了。</p></div></li>
+  </ul></div>
+</section>
+
+<section class="q" id="q12">
+  <div class="qh"><h3>1.2</h3><span class="tag">TLB miss</span><span class="bubs"><span class="bub on">c</span></span><span class="pts">2 分</span></div>
+  <div class="qa">
+    <p class="qq">發生 TLB miss 時，哪個敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>程式用<b>虛擬位址</b>，記憶體用<b>實體位址</b>，中間要翻譯。翻譯對照表叫<b>分頁表（page table）</b>，放在主記憶體。</li>
+      <li><b>TLB</b> 是分頁表的小抄，只記最近用過的幾筆翻譯。</li>
+      <li><b>TLB miss</b> 只代表「小抄上沒有這筆翻譯」，和「資料在哪裡」是兩回事。</li>
+      <li>就像通訊錄快捷鍵沒有他的電話，不代表他不在家。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>TLB 管「翻譯」，cache 和主記憶體管「資料」。看到 TLB miss 就推論資料一定不在哪裡，都是錯的。</p>
+  </div>
+  <div class="qw"><div class="w" id="w12">
+    <h4>TLB miss 之後會發生什麼</h4>
+    <p class="sub">切換兩種情況，看資料可能在哪裡。</p>
+    <div class="pick" data-sw><button type="button" data-k="a" class="on">資料其實在 cache</button><button type="button" data-k="b">page fault</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="chain"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><ul class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">The data must be not in the cache.</p><p><b class="v">不選</b>資料可能就在 cache 裡，只是翻譯的小抄沒有這一筆。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">The data must be not in the main memory.</p><p><b class="v">不選</b>只要分頁表顯示這一頁有效，資料就在主記憶體。真的不在時叫 page fault，比 TLB miss 少見得多。</p></div></li>
+    <li class="ok"><span class="mk">c</span><div><p class="en">The CPU is failed to get the physical address of the required data.</p><p><b class="v">選</b>TLB 存的就是實體頁號，miss 就是當下沒能從 TLB 拿到實體位址，要再去查分頁表。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">The CPU must send a request to access the main memory immediately.</p><p><b class="v">不選</b>分頁表的內容也可能被 cache 住，先查 cache 就好，不一定要馬上去主記憶體。</p></div></li>
+  </ul></div>
+</section>
+
+<section class="q" id="q13">
+  <div class="qh"><h3>1.3</h3><span class="tag">快取一致性：Snoopy</span><span class="bubs"><span class="bub on">a</span></span><span class="pts">2 分</span></div>
+  <div class="qa">
+    <p class="qq">關於 Snoopy coherence protocol（監聽協定），哪個敘述正確？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>多核心時，每個 CPU 有自己的 cache，同一筆資料可能有好幾份影本。</li>
+      <li>有人改了自己那一份，別人手上的就變成<b>舊資料</b>。這就是<b>快取一致性（cache coherence）問題</b>。</li>
+      <li><b>Snoopy</b>：大家都接在同一條<b>匯流排（bus）</b>上，互相偷聽。誰要讀、誰要寫，都會廣播。</li>
+      <li>聽到<b>別人要寫</b>（write miss）：我的影本快要過期，標成<b>無效（invalidate）</b>。</li>
+      <li>聽到<b>別人要讀</b>（read miss）：大家一起看沒關係，影本<b>留著</b>。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>別人要寫 → 我作廢；別人要讀 → 我分享。</p>
+  </div>
+  <div class="qw"><div class="w" id="w13">
+    <h4>CPU 1 廣播，CPU 0 怎麼反應</h4>
+    <p class="sub">CPU 0 一開始就有資料 X 的影本。</p>
+    <div class="pick" data-sw><button type="button" data-k="w" class="on">CPU 1 要寫 X</button><button type="button" data-k="r">CPU 1 要讀 X</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="frs two"></div><div class="pipe"><span>匯流排</span><b class="pc"></b></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><ul class="opts">
+    <li class="ok"><span class="mk">a</span><div><p class="en">Invalidate the block if it receives a write miss signal … from the bus.</p><p><b class="v">選</b>別人要寫同一個 block，自己的影本會過期，所以要作廢。如果自己的是改過的（modified），要先寫回或交給對方，再作廢。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Invalidate the block if it receives a read miss signal …</p><p><b class="v">不選</b>別人只是要讀，影本可以共用，狀態變成或維持 shared，不用作廢。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">The Snoopy coherence protocol is an atomic operation.</p><p><b class="v">不選</b>atomic 是「一口氣做完、中間不能被打斷」。協定包含偵測 miss、搶匯流排、收回應等好幾步，實際硬體上不是 atomic。課本為了好講解才假設它是。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">… is proper to apply to a single-core system.</p><p><b class="v">不選</b>單核心只有一份 cache，沒有別的影本要同步，不需要這個協定。</p></div></li>
+  </ul></div>
+</section>
+
+<section class="q nw" id="q14">
+  <div class="qh"><h3>1.4</h3><span class="tag">cache miss 的種類</span><span class="bubs"><span class="bub on">b</span></span><span class="pts">2 分</span></div>
+  <div class="qa">
+    <p class="qq">關於 cache miss，哪個敘述正確？</p>
+    <div class="concept"><h4>先懂這個：4 個 C</h4><ul>
+      <li><b>Compulsory（強制）</b>：第一次用到，以前從沒搬進來過。像第一天開學，課本一定不在桌上。</li>
+      <li><b>Capacity（容量）</b>：cache 太小，裝不下全部要用的資料。</li>
+      <li><b>Conflict（衝突）</b>：cache 還有空位，但好幾筆資料搶同一組（set），互相踢來踢去。</li>
+      <li><b>Coherence（一致性）</b>：影本被別的核心作廢，再用就 miss。</li>
+    </ul></div>
+    <div class="scroll"><table class="t">
+      <tr><th>做法</th><th>減少哪一種</th></tr>
+      <tr><td>加大 block</td><td>compulsory（太大會有反效果）</td></tr>
+      <tr><td>加大 cache</td><td>capacity</td></tr>
+      <tr><td>提高 associativity</td><td>conflict</td></tr>
+    </table></div>
+    <p class="tip"><b>判斷口訣</b>先把 4 個 C 的定義和「用什麼辦法減少」配好，選項通常是把兩個配錯。</p>
+  </div>
+  <div class="qb"><ul class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">Compulsory miss indicates that the cache cannot contain all blocks required.</p><p><b class="v">不選</b>這是 <b>capacity</b> miss 的定義。compulsory 是第一次存取造成的。</p></div></li>
+    <li class="ok"><span class="mk">b</span><div><p class="en">Coherence miss only happens in multi-core systems.</p><p><b class="v">選</b>要有別的核心把你的影本作廢，才會有 coherence miss。單核心沒有這種情況。</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">The miss rate will go down while the block size is made very large.</p><p><b class="v">不選</b>block 變大一開始會降低 miss rate，但<b>非常大</b>時，cache 裡能放的 block 數變很少，互相搶位子，miss rate 反而上升。</p></div></li>
+    <li class="no"><span class="mk">d</span><div><p class="en">Increasing the associativity decreases miss rate due to lower compulsory miss.</p><p><b class="v">不選</b>前半句對，原因錯。降低的是 <b>conflict</b> miss，第一次存取怎麼樣都會 miss。</p></div></li>
+  </ul></div>
+</section>
+
+<section class="q nw" id="q15">
+  <div class="qh"><h3>1.5</h3><span class="tag">快取設計</span><span class="bubs"><span class="bub on">d</span></span><span class="pts">2 分</span></div>
+  <div class="qa">
+    <p class="qq">關於快取設計，哪個敘述正確？（考卷 (a) 的 set-accusative 是 set-associative 的筆誤。）</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>位址切三段：<b>tag | index | offset</b>。offset 選 block 裡的哪個位置，index 選哪一組，剩下的都是 tag。</li>
+      <li>平均存取時間 = <b>hit time</b> + miss rate × <b>miss penalty</b>。每種優化技巧只改善其中一項，考試愛考配對。</li>
+      <li><b>bandwidth（頻寬）</b>：單位時間能處理幾個存取要求。<b>pipeline</b> 像洗衣店，洗、烘、摺同時進行，每件還是要那麼久，但每小時出貨變多。</li>
+    </ul></div>
+    <div class="scroll"><table class="t">
+      <tr><th>技巧</th><th>主要改善</th></tr>
+      <tr><td>way prediction</td><td>hit time</td></tr>
+      <tr><td>pipelined cache</td><td>bandwidth</td></tr>
+      <tr><td>loop interchange</td><td>miss rate</td></tr>
+      <tr><td>多層 cache</td><td>miss penalty</td></tr>
+    </table></div>
+    <p class="tip"><b>判斷口訣</b>優化技巧題先問：它改善的是 hit time、miss rate、miss penalty，還是 bandwidth？</p>
+  </div>
+  <div class="qb"><ul class="opts">
+    <li class="no"><span class="mk">a</span><div><p class="en">With identical entries, we need more tag bits in a multi-word cache than in set-associative cache.</p><p><b class="v">不選</b>block 數相同時，multi-word 的 offset 變長，tag 變<b>短</b>；set-associative 的組數變少、index 變短，tag 變<b>長</b>。剛好相反。</p></div></li>
+    <li class="no"><span class="mk">b</span><div><p class="en">Through interchanging the loops in a code, the cache miss rate cannot be degraded.</p><p><b class="v">不選</b>把內外迴圈對調，讓存取順著記憶體的排列走，可以大幅降低 miss rate。（這裡的 degraded 是「降低」的意思。）</p></div></li>
+    <li class="no"><span class="mk">c</span><div><p class="en">Through the way prediction technique, the miss penalty can be reduced.</p><p><b class="v">不選</b>way prediction 先猜資料在哪一路，猜中就很快，減少的是 <b>hit time</b>，不是 miss penalty。</p></div></li>
+    <li class="ok"><span class="mk">d</span><div><p class="en">If we pipeline the cache access, the cache bandwidth can be improved.</p><p><b class="v">選</b>上一個存取還沒結束，下一個就能開始，單位時間處理的要求變多。代價是單次 hit 的週期數變多。</p></div></li>
+  </ul></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第二、三大題　CPI、多核心、GPU（50 分）</h2><p>第一步都是把 ns 換成 cycle：5 GHz 時 1 ns = 5 cycles。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<section class="q" id="q2">
+  <div class="qh"><h3>第 2 題</h3><span class="tag">CPI 與 Amdahl 定律</span><span class="pts">10 + 20 分</span></div>
+  <div class="qa">
+    <p class="qq">base CPI = 1.0（全部命中時），時脈 5 GHz，主記憶體存取 100 ns，第一層快取<b>每個指令</b>的 miss rate 是 2%。<br>2.1 只有一層快取，CPI 是多少？<br>2.2 從單核心變雙核心，其他設計不變，60% 的指令必須循序執行，加速比是多少？</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>CPI</b>：平均一個指令花幾個 cycle。全部命中時是 1，有 miss 就要停下來等。</li>
+      <li><b>ns 換 cycle</b>：5 GHz = 1 ns 有 5 個 cycle，100 ns = 500 cycles。</li>
+      <li>100 個指令裡有 2 個 miss，每個等 500 cycles，平均每個指令多等 0.02 × 500 = 10。</li>
+      <li><b>循序（sequential）</b>的部分只能一個核心做，多一個核心也幫不上忙。其餘可以兩人分工，時間減半。</li>
+      <li><b>Amdahl 定律</b>：加速比 = 1 ÷（不能加速的比例 + 能加速的比例 ÷ 核心數）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>60% 要放在「不能加速」那一邊。就算有無限多核心，最多也只能快 1 ÷ 0.6 = 1.67 倍。</p>
+  </div>
+  <div class="qw"><div class="w" id="w2">
+    <h4>加核心能快多少</h4>
+    <p class="sub">紅色是循序的部分，怎麼加核心都不會變短。</p>
+    <div class="g2c"></div>
+    <label class="slide">核心數 <input type="range" min="1" max="16" value="2" aria-label="核心數"><b class="hv m"></b></label>
+    <p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <h5>2.1</h5>
+    <p>miss penalty = 100 ns × 5 GHz = 500 cycles</p>
+    <p>CPI = 1.0 + 2% × 500 = <span class="box m">11</span></p>
+    <h5>2.2</h5>
+    <p>循序比例 0.6，可平行比例 0.4，核心數 2。由 Amdahl 定律：</p>
+    <pre>speedup = 1 ÷ (0.6 + 0.4 ÷ 2)
+        = 1 ÷ 0.8</pre>
+    <p>= <span class="box m">1.25 倍</span></p>
+    <p>也可以用 2.1 的結果看：平均每個指令從 11 cycles 變成 0.6 × 11 + 0.4 × 11 ÷ 2 = 8.8 cycles，11 ÷ 8.8 = 1.25，一樣。</p>
+    <div class="keys">
+      <p><b class="k">假設</b>兩個核心的 CPI 都維持 11（題目說其他設定不變），忽略核心之間的同步和一致性成本，可平行的部分平均分給兩個核心。</p>
+      <p><b class="x">常見錯誤</b>把 60% 當成可平行的部分，得到 1 ÷ (0.4 + 0.3) = 1.43。</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="q" id="q3">
+  <div class="qh"><h3>第 3 題</h3><span class="tag">GPU 吞吐量</span><span class="pts">20 分</span></div>
+  <div class="qa">
+    <p class="qq">GPU 有 10 個 SIMD 處理器，SIMD 指令寬度 32，每個處理器有 8 條 lane（每 4 cycles 產生 32 個結果）。分歧使得平均 80% 的 thread 有效；70% 的 SIMD 指令是單精度運算，20% 是 load/store；平均指令發出率 0.85；時脈 1.5 GHz。求 GFLOP/s。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>SIMD</b>：一個口令、很多人同時做一樣的動作。寬度 32 = 一個指令管 32 筆資料。</li>
+      <li><b>lane（車道）</b>：真正在算的硬體，這裡有 8 條。32 筆資料要分 4 個 cycle 過完，所以每 cycle 產生 <b>8 個</b>結果。</li>
+      <li><b>FLOP</b>：一次浮點運算（加、乘等）。load/store 是搬資料，<b>不算</b> FLOP。</li>
+      <li><b>divergence（分歧）</b>：遇到 if，有些 thread 不走這條路，只好閒著，所以只有 80% 有效。</li>
+      <li>方法：先算<b>最高速度</b>，再把每一種浪費<b>乘上比例</b>打折。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>時脈 × 處理器數 × lane 數 = 最高速度，然後連乘各種折扣。寬度 32 已經反映在「32 ÷ 4 = 8」，不要再乘一次。load/store 的 20% 是干擾。</p>
+  </div>
+  <div class="qw"><div class="w" id="w3">
+    <h4>從最高速度一路打折</h4>
+    <p class="sub">下面的格子是一個 SIMD 指令：橫的是 8 條 lane，直的是 4 個 cycle。</p>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="lanes"></div>
+    <div class="wf"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p>每個 SIMD 處理器每 cycle 產生 32 ÷ 4 = 8 個結果。</p>
+    <pre>吞吐量 = 1.5 GHz × 10 × (32 ÷ 4)
+       × 0.85（發出率）
+       × 0.80（有效 thread）
+       × 0.70（單精度運算）
+     = 120 × 0.476</pre>
+    <p>= <span class="box m">57.12 GFLOP/s</span></p>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>每個係數都註明是什麼，並說明 load/store 不算浮點運算。</p>
+      <p><b class="k">手算技巧</b>0.85 × 0.8 = 0.68，0.68 × 0.7 = 0.476，再乘 120。</p>
+      <p><b class="x">常見錯誤</b>用 70% + 20% = 90%；或用 32 × 10 × 1.5 = 480 當最高速度，忘了 32 筆要花 4 個 cycle。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<section class="band part"><div class="wrap"><h2>第四大題　記憶體階層設計（40 分）</h2><p>先把規格整理成表，再一小題一小題算。4.1 和 4.2 的結果會用在 4.3 的成本。</p></div></section>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+
+<section class="q nw" id="q4">
+  <div class="qh"><h3>第 4 題規格</h3><span class="tag">先整理題目</span></div>
+  <div class="qa">
+    <div class="scroll"><table class="t">
+      <tr><th>設計</th><th>L1（8 KB）</th><th>L2（16 KB）</th></tr>
+      <tr><td>Policy 1</td><td>2-way</td><td>沒有</td></tr>
+      <tr><td>Policy 2</td><td>direct mapping</td><td>2-way</td></tr>
+      <tr><td>Policy 3</td><td>2-way</td><td>2-way</td></tr>
+    </table></div>
+    <p class="qq" style="margin-top:12px">共同規格：32-bit 機器、base CPI 1.0、5 GHz、block = 1 word、page = 2¹² bytes。TLB 和 page table 每筆要多存 dirty、reference、valid 各 1 bit，都用 fully associative。L1 TLB 有 10 筆、L2 TLB 有 20 筆、page table 有 30 筆。</p>
+  </div>
+  <div class="qb"><div class="concept" style="margin-top:0"><h4>先懂這個</h4><ul>
+    <li><b>direct mapping</b>：每筆資料只有一個固定位子，像對號入座。便宜，但容易互搶。</li>
+    <li><b>2-way</b>：每筆資料有兩個位子可以選，比較不會互搶。</li>
+    <li><b>fully associative</b>：隨便坐。找的時候要比對全部的標籤，所以<b>沒有 index</b>，整個編號都當標籤。</li>
+    <li>「8 KB cache」只算<b>資料</b>的容量。真正要做的硬體還包括 tag 和 valid bit，所以實際位元數會更多。4.1、4.2 就是在算這個。</li>
+    <li>32-bit 機器：位址 32 bits，一個 word 32 bits = 4 bytes。</li>
+  </ul></div></div>
+</section>
+
+<section class="q" id="q41">
+  <div class="qh"><h3>4.1</h3><span class="tag">TLB 與 page table 的位元數</span><span class="flag alt">假設</span><span class="pts">10 分</span></div>
+  <div class="qa">
+    <p class="qq">求 page table、L1 的 TLB、L2 的 TLB 各需要多少 bits。</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>一頁 2¹² bytes，所以位址的最右邊 <b>12 bits</b> 是「頁裡面的第幾個 byte」（page offset），翻譯時不變。</li>
+      <li>剩下 32 − 12 = <b>20 bits</b> 是頁號。虛擬的叫 <b>VPN</b>，實體的叫 <b>PPN</b>。翻譯就是把 VPN 換成 PPN。</li>
+      <li>TLB 一筆要存：<b>標籤</b>（VPN，用來比對「是不是這一頁」）+ <b>答案</b>（PPN）+ 狀態位元。</li>
+      <li>fully associative 沒有 index，所以 20 bits 的 VPN <b>全部</b>當標籤。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>TLB 一筆 = VPN 標籤 + PPN + 狀態位元 = 20 + 20 + 3 = 43。再乘筆數。</p>
+  </div>
+  <div class="qw"><div class="w" id="w4">
+    <h4>位址怎麼切、一筆要存什麼</h4>
+    <p class="sub">切換不同的結構，4.1 和 4.2 都在這裡。每一段的寬度和位元數成比例。</p>
+    <div class="pick" data-sw></div>
+    <div class="bl">位址 32 bits</div><div class="segs ad"></div>
+    <div class="bl">每一筆存的內容</div><div class="segs en2"></div>
+    <p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>假設：</b>實體位址也是 32 bits；page table 依題意用 fully associative，所以每筆都要存 VPN 當標籤。</p>
+    <p>page offset = 12 bits，VPN = PPN = 32 − 12 = 20 bits。</p>
+    <p>每筆 = 20（VPN 標籤）+ 20（PPN）+ 1（dirty）+ 1（reference）+ 1（valid）= 43 bits。</p>
+    <ul>
+      <li>page table：30 × 43 = <span class="box m">1290 bits</span></li>
+      <li>L1 的 TLB：10 × 43 = <span class="box m">430 bits</span></li>
+      <li>L2 的 TLB：20 × 43 = <span class="box m">860 bits</span></li>
+    </ul>
+    <div class="keys">
+      <p><b class="k">為什麼 page table 也有標籤</b>一般的 page table 用 VPN 當索引直接查，不用存標籤，每筆 23 bits。但那樣需要 2²⁰ 筆；題目說只有 30 筆而且 fully associative，只能用比對的，所以要存 VPN。</p>
+      <p><b class="x">另一種答案</b>如果老師仍當成一般的 page table，會是 30 × 23 = 690 bits。寫清楚假設就好。</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="q nw" id="q42">
+  <div class="qh"><h3>4.2</h3><span class="tag">快取的總位元數</span><span class="pts">2 小題 × 5 分</span></div>
+  <div class="qa">
+    <p class="qq">求 (a) L1（8 KB、2-way）、(b) L2（16 KB、2-way）需要多少 bits。（位址切法的圖在 4.1 的互動圖，點「L1 2-way」「L2 2-way」。）</p>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li><b>第一步：幾個 block？</b>資料容量 ÷ 4 bytes。8 KB ÷ 4 = 2048 個。</li>
+      <li><b>第二步：幾組（set）？</b>2-way 是兩個 block 一組，2048 ÷ 2 = 1024 組 = 2¹⁰ → index 10 bits。</li>
+      <li><b>第三步：tag 多長？</b>位址 32 − index 10 − offset 2 = 20 bits。offset 是 2，因為一個 word 有 4 = 2² bytes。</li>
+      <li><b>第四步：每個 block 存什麼？</b>valid 1 + tag + 資料 32。</li>
+      <li>最後乘的是 <b>block 數</b>（2048），不是組數（1024）。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>block 數 → set 數 → index → tag → 每格幾 bits → 乘 block 數。容量加倍，index 多 1，tag 就少 1。</p>
+  </div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>假設：</b>每個 cache block 存 valid bit、tag、data。dirty 和 reference bit 依題意放在 TLB 和 page table，不另外加在 cache。</p>
+    <div class="scroll"><table class="t">
+      <tr><th></th><th>(a) L1 8 KB</th><th>(b) L2 16 KB</th></tr>
+      <tr><td>block 數</td><td>2048</td><td>4096</td></tr>
+      <tr><td>set 數</td><td>1024 = 2¹⁰</td><td>2048 = 2¹¹</td></tr>
+      <tr><td>tag</td><td>32−10−2 = 20</td><td>32−11−2 = 19</td></tr>
+      <tr><td>每個 block</td><td>1+20+32 = 53</td><td>1+19+32 = 52</td></tr>
+      <tr class="cur"><td>總位元數</td><td>2048 × 53</td><td>4096 × 52</td></tr>
+    </table></div>
+    <p style="margin-top:12px">(a) <span class="box m">108,544 bits</span>（= 106 Kbits）</p>
+    <p>(b) <span class="box m">212,992 bits</span>（= 208 Kbits）</p>
+    <div class="keys">
+      <p><b class="x">常見錯誤</b>忘了乘 2 路，只算 1024 × 53；或把 8 KB 當成 8 Kbits。</p>
+      <p><b class="k">另一種答案</b>如果 cache 也加上 dirty 和 reference 各 1 bit，會是 2048 × 55 = 112,640 和 4096 × 54 = 221,184 bits。題目只說 TLB 和 page table 要加，所以這裡不加。</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="q" id="q43">
+  <div class="qh"><h3>4.3</h3><span class="tag">效能與成本的取捨</span><span class="flag alt">假設</span><span class="pts">20 分</span></div>
+  <div class="qa">
+    <p class="qq">綜合效能和製造成本，建議客戶用哪個 Policy？</p>
+    <div class="scroll"><table class="t">
+      <tr><th>項目</th><th>時間</th><th>cycles</th></tr>
+      <tr><td>L2 存取</td><td>5 ns</td><td>25</td></tr>
+      <tr><td>主記憶體 + 傳輸</td><td>100 + 50 ns</td><td>750</td></tr>
+      <tr><td>硬碟 + 傳輸</td><td>1000 + 50 ns</td><td>5250</td></tr>
+      <tr><td>TLB miss 處理</td><td>10 ns</td><td>50</td></tr>
+    </table></div>
+    <div class="scroll"><table class="t" style="margin-top:12px">
+      <tr><th>miss rate</th><th>direct</th><th>2-way</th></tr>
+      <tr><td>L1 和它的 TLB</td><td>2%</td><td>1%</td></tr>
+      <tr><td>L2 和它的 TLB</td><td>0.5%</td><td>0.1%</td></tr>
+      <tr><td>主記憶體</td><td colspan="2">0.1%</td></tr>
+    </table></div>
+    <div class="concept"><h4>先懂這個</h4><ul>
+      <li>資料找法是<b>一層一層往下</b>：L1 沒有 → L2 → 主記憶體 → 硬碟。越下面越慢。</li>
+      <li>每一層的代價 = <b>走到那一層的機率 × 那一層的時間</b>。走到硬碟的機率，是前面每層都 miss 的機率相乘。</li>
+      <li>CPI = 1 + TLB miss 的代價 + 每一層的代價。</li>
+      <li>「lowest level cache」是離 CPU 最遠的那一層：Policy 1 是 L1，Policy 2、3 是 L2。TLB 就放在那裡，所以 TLB 的 miss rate 也看那一層。</li>
+      <li>成本 = 總位元數 × 0.01 美元。</li>
+    </ul></div>
+    <p class="tip"><b>判斷口訣</b>設計題三步：算每個方案的 CPI、算每個方案的錢、說出「多花多少換到快多少」。最後一定要下結論。</p>
+  </div>
+  <div class="qw"><div class="w" id="w43">
+    <h4>CPI 是怎麼加起來的</h4>
+    <p class="sub">切換方案和 miss rate 的讀法，長條越短越快。</p>
+    <div class="pick" data-sw><button type="button" data-k="1">Policy 1</button><button type="button" data-k="2">Policy 2</button><button type="button" data-k="3" class="on">Policy 3</button></div>
+    <div class="pick rd"><button type="button" data-r="l" class="on">逐層相乘（本頁採用）</button><button type="button" data-r="g">每指令直接算</button></div>
+    <div class="ctl"><button type="button" data-a="prev">← 上一步</button><button type="button" data-a="next">下一步 →</button><button type="button" data-a="play">▶ 從頭播放</button><span class="sn"></span></div>
+    <div class="cpi"></div><p class="msg"></p>
+  </div></div>
+  <div class="qb"><div class="ans"><h4>參考答案</h4>
+    <p><b>假設：</b></p>
+    <ul>
+      <li>每個指令平均一次記憶體存取；L1 命中和 TLB 命中的時間已含在 base CPI 1.0。</li>
+      <li>每個 miss rate 是「到達那一層的存取裡，有多少比例 miss」（local miss rate）。</li>
+      <li>主記憶體、硬碟、page table 三個方案都一樣，所以只比較 cache 的成本。</li>
+    </ul>
+    <h5>效能（1 ns = 5 cycles）</h5>
+    <pre>Policy 1
+= 1 + 1%×50 + 1%×(750 + 0.1%×5250)
+= 1 + 0.5 + 7.5525 ≈ 9.05
+
+Policy 2
+= 1 + 0.1%×50
+  + 2%×[25 + 0.1%×(750+0.1%×5250)]
+= 1 + 0.05 + 0.5151 ≈ 1.57
+
+Policy 3
+= 1 + 0.1%×50
+  + 1%×[25 + 0.1%×(750+0.1%×5250)]
+= 1 + 0.05 + 0.2576 ≈ 1.31</pre>
+    <h5>成本</h5>
+    <p>direct-mapped L1：tag = 32 − 11 − 2 = 19，2048 × (1 + 19 + 32) = 106,496 bits。</p>
+    <div class="scroll"><table class="t">
+      <tr><th>方案</th><th>cache bits</th><th>成本（USD）</th><th>CPI</th></tr>
+      <tr><td>Policy 1</td><td>108,544</td><td>1,085.44</td><td>9.05</td></tr>
+      <tr><td>Policy 2</td><td>319,488</td><td>3,194.88</td><td>1.57</td></tr>
+      <tr class="cur"><td>Policy 3</td><td>321,536</td><td>3,215.36</td><td>1.31</td></tr>
+    </table></div>
+    <h5>建議</h5>
+    <p><span class="box">採用 Policy 3：兩層快取，L1 和 L2 都用 2-way set associative。</span></p>
+    <ul>
+      <li>和 Policy 2 比：只多 20.48 美元（約 0.6%），就快約 1.2 倍，很划算。</li>
+      <li>和 Policy 1 比：成本約 3 倍，但快約 6.9 倍。CPI × 成本也是三者最低（約 4,204，Policy 1 約 9,826，Policy 2 約 5,000）。</li>
+      <li>如果客戶預算非常有限、只在意價格，才考慮 Policy 1。</li>
+    </ul>
+    <div class="keys">
+      <p><b class="k">得分關鍵</b>三個方案的 CPI 和成本都要算，最後用數字支持結論。假設一定要寫。</p>
+      <p><b class="k">加上 TLB 的成本</b>題目說 TLB 內嵌在 cache、不用額外記憶體，所以沒算。就算加上去，Policy 1 多 4.30，Policy 2、3 各多 12.90 美元，結論不變。</p>
+      <p><b class="x">另一種讀法</b>若把每個 miss rate 都當成「每個指令」的比例直接相加（和第 2 題一樣），CPI 會是 14.25、7.55、7.30。速度排名相同，Policy 3 還是比 Policy 2 划算；但這時 CPI × 成本最低的變成 Policy 1，要改用「效能優先」來說明為什麼選 Policy 3。</p>
+      <p><b class="x">TLB 命中時間</b>題目沒給。若硬要算成每次都先花 5 ns 去 L2 查 TLB，兩層的方案每個指令會多 25 cycles，反而輸給 Policy 1。那等於每次都在等 L2，L1 就白做了，所以要寫明「命中時間已含在 base CPI」。</p>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+
+<footer class="band foot"><div class="wrap">
+  <p>答案為依課本推導並以程式驗算的參考解，非校方公布答案。有模糊處的題目：4.1（page table 是否存 VPN 標籤）、4.2（cache 是否另加 dirty、reference bit）、4.3（miss rate 是逐層還是每指令、TLB 命中時間）。</p>
+  <p><a href="#card" style="color:var(--red)">回到答案卡</a>　<a href="../" style="color:var(--red)">回詳解櫃</a></p>
+</div></footer>
+
+<a class="back" id="backBtn" href="#card" hidden>↑ 答案卡</a>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+try{const bk=$('#backBtn');const bio=new IntersectionObserver(es=>{bk.hidden=es[0].isIntersecting||es[0].boundingClientRect.top>0});bio.observe($('#card'))}catch(e){const b=$('#backBtn');if(b)b.hidden=false}
+
+/* generic stepper: wires prev/next/play inside root; render(i) draws step i */
+function stepper(root,count,render){
+  let i=count-1,tm=null;
+  const sn=$('.sn',root),prev=$('[data-a=prev]',root),next=$('[data-a=next]',root),play=$('[data-a=play]',root);
+  function go(k){i=Math.max(0,Math.min(count-1,k));render(i);if(sn)sn.textContent=`${i+1} / ${count}`;if(prev)prev.disabled=i===0;if(next)next.disabled=i===count-1}
+  function stop(){if(tm){clearInterval(tm);tm=null}}
+  prev&&prev.addEventListener('click',()=>{stop();go(i-1)});
+  next&&next.addEventListener('click',()=>{stop();go(i+1)});
+  play&&play.addEventListener('click',()=>{stop();go(0);tm=setInterval(()=>{if(i>=count-1){stop();return}go(i+1)},RM()?1400:1100)});
+  go(i);
+  return {go,setCount(c){stop();count=c;go(c-1)},stop};
+}
+
+
+
+const swBind=(root,fn)=>{const sw=$('[data-sw]',root);sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',sw).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)})};
+
+
+
+const fmt=n=>n.toLocaleString('en-US'),f4=x=>String(+x.toFixed(4));
+
+/* 1.2 TLB miss */
+try{
+  const root=$('#w12');let k='a';
+  const V={a:[['CPU','給出虛擬位址，要一筆資料。'],['TLB ✗','小抄沒有這筆翻譯 → TLB miss。這時只知道「還沒拿到實體位址」。'],['分頁表 ✓','去查分頁表（它的內容可能就在 cache 裡），找到實體頁號，順便抄進 TLB。'],['cache ✓','用實體位址去找資料，結果就在 cache 裡！所以 TLB miss 不代表資料不在 cache，(a)(b) 都錯。']],
+    b:[['CPU','給出虛擬位址，要一筆資料。'],['TLB ✗','小抄沒有這筆翻譯 → TLB miss。'],['分頁表 ✗','分頁表說這一頁不在主記憶體 → page fault。這才是「資料不在主記憶體」。'],['硬碟','作業系統從硬碟把整頁搬進來，再重做一次。page fault 是另一個事件，不是每次 TLB miss 都會發生。']]};
+  const st=stepper(root,4,i=>{$('.chain',root).innerHTML=V[k].map((s,j)=>`<span class="bx${j===i?(s[0].includes('✗')?' mi':' da'):''}"${j>i?' style="opacity:.25"':''}>${s[0]}</span>`).join('<i>→</i>');$('.msg',root).textContent=V[k][i][1]});
+  swBind(root,x=>{k=x;st.setCount(4)});
+}catch(e){console.error(e)}
+
+/* 1.3 snoop */
+try{
+  const root=$('#w13');let k='w';
+  const V={w:[['Shared','X = 5','hit','Invalid','沒有 X','','（安靜）','CPU 0 的 cache 有 X 的影本，值是 5。CPU 1 沒有。'],
+      ['Shared','X = 5','hit','Invalid','沒有 X','','write miss：X','CPU 1 想把 X 改成 9，先在匯流排上廣播 write miss。'],
+      ['Invalid','作廢','miss','Invalid','沒有 X','','write miss：X','CPU 0 偷聽到了。自己的 5 馬上要過期 → 標成 Invalid。這就是選項 (a)。'],
+      ['Invalid','作廢','miss','Modified','X = 9','hit','（安靜）','CPU 1 拿到資料並改成 9，現在只有它有最新版。CPU 0 之後再讀 X 會 miss，這種就叫 coherence miss（1.4 題）。']],
+    r:[['Shared','X = 5','hit','Invalid','沒有 X','','（安靜）','CPU 0 的 cache 有 X 的影本，值是 5。CPU 1 沒有。'],
+      ['Shared','X = 5','hit','Invalid','沒有 X','','read miss：X','CPU 1 只是要讀 X，在匯流排上廣播 read miss。'],
+      ['Shared','X = 5','hit','Invalid','沒有 X','','read miss：X','CPU 0 偷聽到了，但別人只是要讀，值不會變 → 影本留著，不作廢。所以選項 (b) 錯。'],
+      ['Shared','X = 5','hit','Shared','X = 5','hit','（安靜）','兩邊都有一樣的 5，都是 Shared 狀態。']]};
+  const st=stepper(root,4,i=>{const s=V[k][i],b=(n,a,v,c)=>`<div class="fr ${c}"><small>CPU ${n} 的 cache</small><b>${v}</b><small>${a}</small></div>`;
+    $('.frs',root).innerHTML=b(0,s[0],s[1],s[2])+b(1,s[3],s[4],s[5]);$('.pc',root).textContent=s[6];$('.msg',root).textContent=s[7]});
+  swBind(root,x=>{k=x;st.setCount(4)});
+}catch(e){console.error(e)}
+
+/* 2 Amdahl */
+try{
+  const root=$('#w2'),box=$('.g2c',root),inp=$('input',root);
+  function draw(){const n=+inp.value,p=.4/n,t=.6+p,w=Math.max(280,Math.min(760,box.clientWidth||340)),X=v=>8+v*(w-16);
+    const bar=(y,q)=>`<rect x="${X(0)}" y="${y}" width="${X(.6)-X(0)}" height="30" fill="var(--red)" opacity=".8"/><rect x="${X(.6)}" y="${y}" width="${X(.6+q)-X(.6)}" height="30" fill="var(--blue)"/>`;
+    box.innerHTML=`<svg width="${w}" height="148" viewBox="0 0 ${w} 148" role="img" aria-label="執行時間比較"><text x="8" y="16" class="dk">1 核心：時間 1</text>${bar(24,.4)}<text x="8" y="80" class="dk">${n} 核心：時間 ${t.toFixed(3)}</text>${bar(88,p)}<text x="8" y="140" class="dk" style="fill:var(--red)">循序 0.6</text><text x="${w-8}" y="140" text-anchor="end" class="dk" style="fill:var(--blue)">可平行 0.4 ÷ ${n}</text></svg>`;
+    $('.hv',root).textContent=n;$('.msg',root).textContent=`加速比 = 1 ÷ (0.6 + 0.4 ÷ ${n}) = ${(1/t).toFixed(2)} 倍。`+(n===2?'這就是 2.2 的答案。':n>=8?'核心再多，也不會超過 1.67 倍。':'')}
+  inp.addEventListener('input',draw);draw();new ResizeObserver(draw).observe(box);
+}catch(e){console.error(e)}
+
+/* 3 GPU */
+try{
+  const root=$('#w3');const off=new Set([3,9,14,18,24,29]);
+  const S=[['1 條 lane',1.5,'1.5 GHz：每條 lane 每秒算 15 億次。'],['× 8 lanes',12,'一個處理器有 8 條 lane，每 cycle 產生 8 個結果，4 個 cycle 剛好 32 個。'],['× 10 處理器',120,'10 個處理器一起算：最高速度 120 GFLOP/s。'],['× 0.85 發出率',102,'有時要等記憶體，平均只有 85% 的 cycle 能發出指令：102。'],['× 0.80 有效',81.6,'遇到 if 時有些 thread 閒著（灰色格子），平均 80% 有效：81.6。'],['× 0.70 運算',57.12,'只有 70% 的指令是浮點運算，load/store 不算：57.12 GFLOP/s。']];
+  stepper(root,6,i=>{
+    $('.lanes',root).innerHTML=Array.from({length:32},(_,j)=>`<i class="${i===0?(j===0?'on':''):i>=4&&off.has(j)?'x':'on'}"></i>`).join('');
+    $('.wf',root).innerHTML=S.map((s,j)=>`<div class="${j===i?'cur':''}${j>i?' fut':''}"><span>${s[0]}</span><u><i style="width:${s[1]/120*100}%"></i></u><b>${s[1]}</b></div>`).join('');
+    $('.msg',root).textContent=S[i][2]});
+}catch(e){console.error(e)}
+
+/* 4.1 / 4.2 bit layouts */
+try{
+  const root=$('#w4');
+  const V={t:{n:'TLB／page table',a:[['VPN',20,'b'],['page offset',12,'m']],e:[['VPN 標籤',20,'b'],['PPN',20,'r'],['V D R',3,'y']],m:'fully associative 沒有 index，20 bits 的 VPN 全部當標籤。每筆 20 + 20 + 3 = 43 bits。page table 30 筆 = 1290，L1 TLB 10 筆 = 430，L2 TLB 20 筆 = 860。'},
+    l1:{n:'L1 2-way',a:[['tag',20,'b'],['index',10,'r'],['off',2,'m']],e:[['tag',20,'b'],['data',32,'r'],['V',1,'y']],m:'2048 個 block，分成 1024 組 → index 10 bits，tag 20 bits。每格 1 + 20 + 32 = 53，乘 2048 = 108,544 bits。'},
+    d1:{n:'L1 direct',a:[['tag',19,'b'],['index',11,'r'],['off',2,'m']],e:[['tag',19,'b'],['data',32,'r'],['V',1,'y']],m:'direct mapping 每組只有 1 個 block，共 2048 組 → index 11 bits，tag 19 bits。每格 52，乘 2048 = 106,496 bits（4.3 的 Policy 2 會用到）。'},
+    l2:{n:'L2 2-way',a:[['tag',19,'b'],['index',11,'r'],['off',2,'m']],e:[['tag',19,'b'],['data',32,'r'],['V',1,'y']],m:'4096 個 block，分成 2048 組 → index 11 bits，tag 19 bits。每格 52，乘 4096 = 212,992 bits。'}};
+  const sw=$('[data-sw]',root);sw.innerHTML=Object.keys(V).map((k,i)=>`<button type="button" data-k="${k}"${i===0?' class="on"':''}>${V[k].n}</button>`).join('');
+  const seg=a=>a.map(([t,n,c])=>`<div class="s${c}" style="flex:${n} 1 0"><b>${n}</b><span>${t}</span></div>`).join('');
+  const show=k=>{$('.ad',root).innerHTML=seg(V[k].a);$('.en2',root).innerHTML=seg(V[k].e);$('.msg',root).textContent=V[k].m};
+  swBind(root,show);show('t');
+}catch(e){console.error(e)}
+
+/* 4.3 CPI breakdown */
+try{
+  const root=$('#w43');let p='3',r='l';
+  function terms(){const one=p==='1',L1=p==='2'?.02:.01,pc=x=>(+(x*100).toFixed(4))+'%',T=[['base',1,'全部命中時每個指令 1 cycle。']],tr=one?.01:.001;
+    T.push(['TLB miss',tr*50,`TLB 在${one?' L1':' L2'}，miss rate ${pc(tr)} × 50 cycles = ${f4(tr*50)}。`]);
+    if(!one)T.push(['L2',L1*25,`L1 miss ${pc(L1)} 的存取要去 L2：${pc(L1)} × 25 = ${f4(L1*25)}。`]);
+    const mm=one?L1:(r==='l'?L1*.001:.001),dk=r==='l'?mm*.001:.001;
+    T.push(['主記憶體',mm*750,`${one?`L1 miss ${pc(L1)}`:r==='l'?`L1 和 L2 都 miss：${pc(L1)} × 0.1% = ${pc(mm)}`:'每個指令有 0.1% 在 L2 miss'}，× 750 = ${f4(mm*750)}。`]);
+    T.push(['硬碟',dk*5250,`${r==='l'?'再乘上主記憶體 miss 0.1%':'每個指令有 0.1% 要去硬碟'}，× 5250 = ${dk*5250<.0005?'幾乎是 0':f4(dk*5250)}。`]);return T}
+  const COST={1:'1,085.44',2:'3,194.88',3:'3,215.36'};
+  const st=stepper(root,5,i=>{const T=terms();let s=0;const h=T.map((t,j)=>{if(j<=i)s+=t[1];return `<div class="${j===i?'cur':''}${j>i?' fut':''}"><span>${t[0]}</span><u><i style="width:${Math.min(100,t[1]/8*100)}%"></i></u><b>${t[1]<.0005?'≈ 0':f4(t[1])}</b></div>`}).join('');
+    $('.cpi',root).innerHTML=`<div class="wf">${h}</div>`;
+    $('.msg',root).textContent=`${T[i][2]}累計 CPI = ${f4(s)}。`+(i===T.length-1?`Policy ${p} 的 cache 成本是 ${COST[p]} 美元。`:'')});
+  const re=()=>st.setCount(terms().length);
+  swBind(root,x=>{p=x;re()});
+  $('.rd',root).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('.rd button',root).forEach(x=>x.classList.toggle('on',x===b));r=b.dataset.r;re()});
+  re();
+}catch(e){console.error(e)}
+}
+</script>
+</body>
+</html>

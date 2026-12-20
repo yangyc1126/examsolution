@@ -75,5 +75,27 @@
     "url": "solutions/nsysu-110-sw.html",
     "quick": "1 輸出 1:hello\n2 FCFS 2975／LOOK 1425／C-LOOK 1475／SCAN 1775／C-SCAN 1925\n3 ≥ 80%　4 (a) 0 bytes (b) 2¹⁷+2²³+2³³+2⁴³+2⁵³ bytes\n5 (a) 160,000 (b) 3,200　6 (a) 4 (b) 34 85　7 CDBHGFEA\n8 [0]19 [1]35 [3]24 [5]3 [6]22 [8]16 [11]9\n9 (b) 根 8、左 3(2,6)、右 9　(c) 根 6、左 3(2,5)、右 8(右子 9)",
     "note": "全部問答題，沒寫倒扣。第 7 題中序印錯（A 重複、少了 C），要先寫假設；另一種改法答案是 DHGFECBA。第 2 題 (c)(e) 含回程。"
+  },
+  {
+    "id": "nsysu-110-hw",
+    "school": "中山",
+    "year": 110,
+    "dept": "資工系碩士班甲組、乙組",
+    "category": "硬體",
+    "subject": "計算機結構",
+    "url": "solutions/nsysu-110-hw.html",
+    "quick": "1.1 c　1.2 c　1.3 a　1.4 b　1.5 d\n2.1 CPI = 11　2.2 speedup = 1.25　3 57.12 GFLOP/s\n4.1 page table 1290、L1 TLB 430、L2 TLB 860 bits\n4.2 (a) 108,544 bits (b) 212,992 bits\n4.3 建議 Policy 3（L1、L2 都 2-way），CPI 約 1.31、3,215.36 USD",
+    "note": "選擇題要解釋沒選的選項。4.1 的 page table 要不要存 VPN 標籤、4.3 的 miss rate 怎麼解讀有爭議，要先寫假設。"
+  },
+  {
+    "id": "nsysu-110-math",
+    "school": "中山",
+    "year": 110,
+    "dept": "資工系碩士班甲組",
+    "category": "數學",
+    "subject": "離散數學",
+    "url": "solutions/nsysu-110-math.html",
+    "quick": "1 (a) 161,028 (b) 60,922,260　2 證明（最小因數）\n3 (a) 鴿籠原理、奇數部分 (b) {1..2n} 選 n+1 個　4 19,530\n5 21,018,470/6¹¹ ≈ 0.0579　6 aₙ = 2940 + 60·3ⁿ + 180n\n7 [25]　8 C(41,4) = 101,270",
+    "note": "沒寫詳細步驟不給分。第 6 題初始條件印錯，第二個 a₀ 應為 a₁ = 3300。"
   }
 ]
